@@ -61,8 +61,10 @@
             <div class="flex gap-2 overflow-x-auto hide-scrollbar text-xs font-semibold pt-1">
                 <button class="cat-pill px-3 py-1.5 rounded-full bg-gray-900 text-white whitespace-nowrap transition-all" data-cat="all" onclick="filterCategory('all', this)">Semua</button>
                 <button class="cat-pill px-3 py-1.5 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 whitespace-nowrap transition-all" data-cat="dashboards" onclick="filterCategory('dashboards', this)">Dashboards</button>
+                <button class="cat-pill px-3 py-1.5 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 whitespace-nowrap transition-all" data-cat="landing" onclick="filterCategory('landing', this)">Landing Pages</button>
                 <button class="cat-pill px-3 py-1.5 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 whitespace-nowrap transition-all" data-cat="travel" onclick="filterCategory('travel', this)">Transactions &amp; Flow</button>
                 <button class="cat-pill px-3 py-1.5 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 whitespace-nowrap transition-all" data-cat="games" onclick="filterCategory('games', this)">Games</button>
+                <button class="cat-pill px-3 py-1.5 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 whitespace-nowrap transition-all" data-cat="components" onclick="filterCategory('components', this)">Components</button>
                 <button class="cat-pill px-3 py-1.5 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 whitespace-nowrap transition-all" data-cat="experiments" onclick="filterCategory('experiments', this)">Layout Experiments</button>
             </div>
         </header>
@@ -71,7 +73,7 @@
         <main class="space-y-6" id="contentArea">
             
             <!-- SECTION: CORE & FEATURED PAGES -->
-            <div class="proto-section" data-section-cat="dashboards travel">
+            <div class="proto-section" data-section-cat="dashboards travel landing">
                 <div class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Core Pages</div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -124,6 +126,54 @@
                         </div>
                     </a>
 
+                    <!-- Game Top Up & Wallet Card -->
+                    <a href="dashboards/game-topup.html" class="proto-card block group" data-category="dashboards travel games" data-title="Game Top Up Wallet Mobile App 8 Mockup Screens" data-desc="Mobile top-up dashboard lengkap dengan 8 mockup screens: Beranda, Pilih Game, Topup Diamond, Checkout, Receipt, Riwayat, Promo & Akun.">
+                        <div class="bg-gradient-to-br from-[#2563eb] to-[#1d4ed8] rounded-2xl p-5 text-white shadow-lg shadow-blue-900/15 transform transition-transform active:scale-95 hover:scale-[1.01] h-full flex flex-col justify-between">
+                            <div class="flex justify-between items-start mb-6">
+                                <div class="bg-white/20 backdrop-blur-sm p-2 rounded-lg">
+                                    <i class="fa-solid fa-gamepad text-xl"></i>
+                                </div>
+                                <span class="bg-white/20 backdrop-blur-sm text-[10px] font-bold px-2 py-1 rounded-full uppercase">8 MOCKUP SCREENS</span>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold mb-1">Game Top Up &amp; Wallet</h3>
+                                <p class="text-blue-100 text-xs leading-relaxed">Mobile top-up dashboard: 8 Layar Mockup, Checkout &amp; Saldo Wallet.</p>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- LegacyBridge Landing Page Card -->
+                    <a href="landing/legacybridge/index.html" class="proto-card block group" data-category="landing" data-title="LegacyBridge AS/400 IBM i Document Automation Landing Page" data-desc="Landing page otomatisasi dokumen AS/400 (IBM i) dengan animasi konveyor dokumen, aliran biner hijau limau dan terminal 5250.">
+                        <div class="bg-gradient-to-br from-[#082419] to-[#103426] border border-[#194937] rounded-2xl p-5 text-white shadow-lg shadow-emerald-950/20 transform transition-transform active:scale-95 hover:scale-[1.01] h-full flex flex-col justify-between">
+                            <div class="flex justify-between items-start mb-6">
+                                <div class="w-9 h-9 rounded-lg bg-[#C8FF4D] text-[#082419] flex items-center justify-center shadow-sm">
+                                    <i class="fa-solid fa-terminal text-base"></i>
+                                </div>
+                                <span class="bg-[#C8FF4D]/15 text-[#C8FF4D] text-[10px] font-bold px-2 py-1 rounded-full uppercase border border-[#C8FF4D]/35">LANDING PAGE</span>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold mb-1">LegacyBridge</h3>
+                                <p class="text-[#A4B8AF] text-xs leading-relaxed">Otomatisasi dokumen AS/400 (IBM i) dengan animasi konveyor &amp; terminal 5250.</p>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- OpenBot Landing Page Card -->
+                    <a href="landing/openbot/index.html" class="proto-card block group" data-category="landing" data-title="OpenBot Persistent AI Teammates Multi Agent Landing Page" data-desc="Landing page persistent AI teammates dengan animasi laser beam, swarm graph, bento workflow, dan liquid-glass pricing.">
+                        <div class="bg-gradient-to-br from-[#131126] via-[#1b1738] to-[#0b0d17] border border-violet-500/25 rounded-2xl p-5 text-white shadow-lg shadow-indigo-950/25 transform transition-transform active:scale-95 hover:scale-[1.01] h-full flex flex-col justify-between">
+                            <div class="flex justify-between items-start mb-6">
+                                <div class="w-9 h-9 rounded-lg bg-violet-500/20 border border-violet-400/40 text-violet-200 flex items-center justify-center shadow-sm">
+                                    <i class="fa-solid fa-robot text-base"></i>
+                                </div>
+                                <span class="bg-violet-400/15 text-violet-200 text-[10px] font-bold px-2 py-1 rounded-full uppercase border border-violet-400/30">AI WORKSPACE</span>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold mb-1">OpenBot</h3>
+                                <p class="text-slate-300 text-xs leading-relaxed">Persistent AI teammates dengan animasi swarm graph, workflow &amp; multi-provider.</p>
+                            </div>
+                        </div>
+                    </a>
+
                 </div>
             </div>
 
@@ -131,7 +181,7 @@
             <div class="proto-section" data-section-cat="travel">
                 <div class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Transactions &amp; Flow</div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                     
                     <!-- Checkout -->
                     <a href="travel/checkout.html" class="proto-card flex items-center p-4 bg-white rounded-2xl border border-gray-100 shadow-sm hover:bg-gray-50 transition-colors active:bg-gray-100" data-category="travel" data-title="Checkout Transaction Summary" data-desc="Transaction summary page">
@@ -157,6 +207,19 @@
                         <i class="fa-solid fa-chevron-right text-gray-300 text-xs ml-2"></i>
                     </a>
 
+                    <!-- Game Top Up Flow -->
+                    <a href="dashboards/game-topup.html" class="proto-card flex items-center p-4 bg-white rounded-2xl border border-gray-100 shadow-sm hover:bg-gray-50 transition-colors active:bg-gray-100" data-category="travel" data-title="Game Top Up Flow Nominal Checkout Invoice Receipt" data-desc="Top-up nominal selection, checkout and receipt flow">
+                        <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 mr-3 flex-shrink-0">
+                            <i class="fa-solid fa-gem"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-sm font-bold text-gray-800 truncate">Game Top Up Flow</h4>
+                            <p class="text-xs text-gray-500 truncate">Nominal, Checkout &amp; Receipt Flow</p>
+                        </div>
+                        <span class="bg-blue-100 text-blue-700 text-[10px] font-bold px-2 py-0.5 rounded-full ml-1 flex-shrink-0">NEW</span>
+                        <i class="fa-solid fa-chevron-right text-gray-300 text-xs ml-2"></i>
+                    </a>
+
                 </div>
             </div>
 
@@ -165,6 +228,19 @@
                 <div class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Dashboard Experiments</div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+
+                    <!-- Game Top Up & Wallet Dashboard -->
+                    <a href="dashboards/game-topup.html" class="proto-card flex items-center p-4 bg-white rounded-2xl border border-gray-100 shadow-sm hover:bg-gray-50 transition-colors active:bg-gray-100" data-category="dashboards" data-title="Game Top Up Wallet Mobile App 8 Screens" data-desc="Mobile Top-Up & Wallet with 8 interactive mockup screens">
+                        <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 mr-3 flex-shrink-0">
+                            <i class="fa-solid fa-gamepad"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-sm font-bold text-gray-800 truncate">Game Top Up &amp; Wallet</h4>
+                            <p class="text-xs text-gray-500 truncate">8 Interactive Mockup Screens Flow</p>
+                        </div>
+                        <span class="bg-blue-100 text-blue-700 text-[10px] font-bold px-2 py-0.5 rounded-full ml-1 flex-shrink-0">NEW</span>
+                        <i class="fa-solid fa-chevron-right text-gray-300 text-xs ml-2"></i>
+                    </a>
                     
                     <!-- Sales Dashboard (Zendenta) -->
                     <a href="dashboards/dashboard-sales.html" class="proto-card flex items-center p-4 bg-white rounded-2xl border border-gray-100 shadow-sm hover:bg-gray-50 transition-colors active:bg-gray-100" data-category="dashboards" data-title="Sales Dashboard Zendenta" data-desc="Zendenta Sales UI Implementation">
@@ -256,6 +332,117 @@
                         </div>
                         <i class="fa-solid fa-chevron-right text-gray-300 text-xs ml-2"></i>
                     </a>
+
+                    <!-- Game Top Up & Voucher Store -->
+                    <a href="dashboards/game-topup.html" class="proto-card flex items-center p-4 bg-white rounded-2xl border border-gray-100 shadow-sm hover:bg-gray-50 transition-colors active:bg-gray-100" data-category="games" data-title="Game Top Up Voucher Store Mobile App Diamond ML FF PUBG" data-desc="Game Top-up store and voucher purchasing flow">
+                        <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 mr-3 flex-shrink-0">
+                            <i class="fa-solid fa-store"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-sm font-bold text-gray-800 truncate">Game Top Up Store</h4>
+                            <p class="text-xs text-gray-500 truncate">Vouchers, Diamonds &amp; 8 Screens Flow</p>
+                        </div>
+                        <span class="bg-blue-100 text-blue-700 text-[10px] font-bold px-2 py-0.5 rounded-full ml-1 flex-shrink-0">NEW</span>
+                        <i class="fa-solid fa-chevron-right text-gray-300 text-xs ml-2"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- SECTION: UI COMPONENTS & BLOCKS -->
+            <div class="proto-section" data-section-cat="components">
+                <div class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">UI Components &amp; AI Blocks</div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <a href="components/thinking-reasoning.html" class="proto-card flex items-center p-4 bg-white rounded-2xl border border-gray-100 shadow-sm hover:bg-gray-50 transition-colors active:bg-gray-100" data-category="components" data-title="Thinking Reasoning AI Agent Animated Stream Block" data-desc="Animated collapsible thinking block with shimmering gradient & stream reveal">
+                        <div class="w-10 h-10 rounded-full bg-violet-50 flex items-center justify-center text-violet-600 mr-3 flex-shrink-0">
+                            <i class="fa-solid fa-brain"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-sm font-bold text-gray-800 truncate">Thinking + Reasoning</h4>
+                            <p class="text-xs text-gray-500 truncate">Collapsible AI Thinking &amp; Reasoning stream</p>
+                        </div>
+                        <span class="bg-violet-100 text-violet-700 text-[10px] font-bold px-2 py-0.5 rounded-full ml-1 flex-shrink-0">NEW</span>
+                        <i class="fa-solid fa-chevron-right text-gray-300 text-xs ml-2"></i>
+                    </a>
+
+                    <a href="components/todo-list.html" class="proto-card flex items-center p-4 bg-white rounded-2xl border border-gray-100 shadow-sm hover:bg-gray-50 transition-colors active:bg-gray-100" data-category="components" data-title="To-dos Animated Interactive Checklist Task Progress" data-desc="Interactive collapsible animated to-do list with rolling odometer counter & step progression">
+                        <div class="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600 mr-3 flex-shrink-0">
+                            <i class="fa-solid fa-list-check"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-sm font-bold text-gray-800 truncate">To-dos Checklist</h4>
+                            <p class="text-xs text-gray-500 truncate">Collapsible animated task stream &amp; rolling count</p>
+                        </div>
+                        <span class="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full ml-1 flex-shrink-0">NEW</span>
+                        <i class="fa-solid fa-chevron-right text-gray-300 text-xs ml-2"></i>
+                    </a>
+
+                    <a href="components/approval-card.html" class="proto-card flex items-center p-4 bg-white rounded-2xl border border-gray-100 shadow-sm hover:bg-gray-50 transition-colors active:bg-gray-100" data-category="components" data-title="Approval Card AI Human in the Loop Questions Plan Command" data-desc="Interactive multi-variant approval card with questions, terminal commands and plan overview">
+                        <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 mr-3 flex-shrink-0">
+                            <i class="fa-solid fa-clipboard-check"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-sm font-bold text-gray-800 truncate">Approval Card</h4>
+                            <p class="text-xs text-gray-500 truncate">Human-in-the-loop Questions, Plan &amp; Command</p>
+                        </div>
+                        <span class="bg-blue-100 text-blue-700 text-[10px] font-bold px-2 py-0.5 rounded-full ml-1 flex-shrink-0">NEW</span>
+                        <i class="fa-solid fa-chevron-right text-gray-300 text-xs ml-2"></i>
+                    </a>
+
+                    <a href="components/image-generation.html" class="proto-card flex items-center p-4 bg-white rounded-2xl border border-gray-100 shadow-sm hover:bg-gray-50 transition-colors active:bg-gray-100" data-category="components" data-title="Image Generation AI Canvas Morphing Glow Aspect Ratio" data-desc="Animated image generation canvas with glowing dot matrix & aspect ratio controls">
+                        <div class="w-10 h-10 rounded-full bg-pink-50 flex items-center justify-center text-pink-600 mr-3 flex-shrink-0">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-sm font-bold text-gray-800 truncate">Image Generation</h4>
+                            <p class="text-xs text-gray-500 truncate">AI canvas with glowing morphing mesh &amp; ratio selector</p>
+                        </div>
+                        <span class="bg-pink-100 text-pink-700 text-[10px] font-bold px-2 py-0.5 rounded-full ml-1 flex-shrink-0">NEW</span>
+                        <i class="fa-solid fa-chevron-right text-gray-300 text-xs ml-2"></i>
+                    </a>
+
+                    <a href="components/orbs.html" class="proto-card flex items-center p-4 bg-white rounded-2xl border border-gray-100 shadow-sm hover:bg-gray-50 transition-colors active:bg-gray-100" data-category="components" data-title="Orbs AI Agent Micro Status Indicators Lattice Globe Ring Lens Morph" data-desc="25 Micro-animated AI agent status orbs with Lattice, Globe, Ring, Lens & Morph choreographies">
+                        <div class="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 mr-3 flex-shrink-0">
+                            <i class="fa-solid fa-circle-notch"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-sm font-bold text-gray-800 truncate">Orbs Status Indicators</h4>
+                            <p class="text-xs text-gray-500 truncate">25 animated AI status glyphs &amp; pill badges</p>
+                        </div>
+                        <span class="bg-indigo-100 text-indigo-700 text-[10px] font-bold px-2 py-0.5 rounded-full ml-1 flex-shrink-0">NEW</span>
+                        <i class="fa-solid fa-chevron-right text-gray-300 text-xs ml-2"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- SECTION: LANDING PAGES -->
+            <div class="proto-section" data-section-cat="landing">
+                <div class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Landing Pages &amp; Websites</div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <a href="landing/legacybridge/index.html" class="proto-card flex items-center p-4 bg-white rounded-2xl border border-gray-100 shadow-sm hover:bg-gray-50 transition-colors active:bg-gray-100" data-category="landing" data-title="LegacyBridge AS/400 IBM i Document Automation Landing Page" data-desc="AI Document Entry for AS/400 (IBM i) with live 5250 conveyor animation">
+                        <div class="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-700 mr-3 flex-shrink-0">
+                            <i class="fa-solid fa-terminal"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-sm font-bold text-gray-800 truncate">LegacyBridge</h4>
+                            <p class="text-xs text-gray-500 truncate">AS/400 Document Entry &amp; 5250 Animation</p>
+                        </div>
+                        <span class="bg-lime-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full ml-1 flex-shrink-0">NEW</span>
+                        <i class="fa-solid fa-chevron-right text-gray-300 text-xs ml-2"></i>
+                    </a>
+
+                    <a href="landing/openbot/index.html" class="proto-card flex items-center p-4 bg-white rounded-2xl border border-gray-100 shadow-sm hover:bg-gray-50 transition-colors active:bg-gray-100" data-category="landing" data-title="OpenBot Persistent AI Teammates Landing Page" data-desc="Meet your persistent AI teammates landing page with swarm canvas and workflows">
+                        <div class="w-10 h-10 rounded-full bg-violet-50 flex items-center justify-center text-violet-600 mr-3 flex-shrink-0">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-sm font-bold text-gray-800 truncate">OpenBot</h4>
+                            <p class="text-xs text-gray-500 truncate">Persistent AI Teammates &amp; Multi-Agent UI</p>
+                        </div>
+                        <span class="bg-violet-100 text-violet-700 text-[10px] font-bold px-2 py-0.5 rounded-full ml-1 flex-shrink-0">NEW</span>
+                        <i class="fa-solid fa-chevron-right text-gray-300 text-xs ml-2"></i>
+                    </a>
                 </div>
             </div>
 
@@ -302,6 +489,10 @@
         let currentFilter = 'all';
         let searchQuery = '';
 
+        document.addEventListener('DOMContentLoaded', () => {
+            applyFilter();
+        });
+
         function handleSearch(query) {
             searchQuery = query.toLowerCase().trim();
             document.getElementById('clearSearchBtn').classList.toggle('hidden', searchQuery.length === 0);
@@ -332,11 +523,12 @@
             let visibleCount = 0;
 
             cards.forEach(card => {
-                const cardCat = card.getAttribute('data-category');
+                const cardCat = card.getAttribute('data-category') || '';
                 const title = (card.getAttribute('data-title') || '').toLowerCase();
                 const desc = (card.getAttribute('data-desc') || '').toLowerCase();
 
-                const matchesCat = (currentFilter === 'all' || cardCat === currentFilter);
+                const catList = cardCat.split(/\s+/);
+                const matchesCat = (currentFilter === 'all' || catList.includes(currentFilter));
                 const matchesSearch = (!searchQuery || title.includes(searchQuery) || desc.includes(searchQuery));
 
                 if (matchesCat && matchesSearch) {

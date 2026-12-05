@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Document Entry for AS/400 &amp; Legacy Systems | legacy bridge</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            forest: {
+              950: '#051A12',
+              900: '#082419',
+              800: '#103426',
+              700: '#194937',
+              600: '#24624B',
+            },
+            limeaccent: {
+              300: '#DCFF80',
+              400: '#C8FF4D',
+              500: '#B0F224',
+            },
+            sage: {
+              50: '#F7F9F8',
+              100: '#EBF0EE',
+              200: '#DDE5E2',
+              300: '#C7D3CE',
+              600: '#536860',
+              700: '#3B4F47',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #FFFFFF;
+      color: #082419;
+    }
+
+    /* Subtle right-hero grid exactly like legacybridge.software */
+    .hero-grid-bg {
+      background-color: #F6F8F7;
+      background-image:
+        linear-gradient(to right, rgba(8, 36, 25, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(8, 36, 25, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .circuit-bg {
+      background-color: #FFFFFF;
+      background-image: radial-gradient(rgba(8, 36, 25, 0.07) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+
+    .lime-glow {
+      box-shadow: 0 0 0 1.5px rgba(200, 255, 77, 0.7), 0 16px 40px -10px rgba(200, 255, 77, 0.45);
+    }
+
+    .btn-lime-glow {
+      box-shadow: 0 0 28px rgba(200, 255, 77, 0.45);
+    }
+
+    /* Folded-corner paper sheet (dog-ear) */
+    .doc-sheet {
+      position: relative;
+      background: #FFFFFF;
+      border: 1px solid #C6D1CC;
+      border-radius: 3px;
+      clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%);
+      box-shadow: 0 10px 24px -10px rgba(8, 36, 25, 0.14);
+    }
+    .doc-sheet::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 26px;
+      height: 26px;
+      background: linear-gradient(225deg, transparent 50%, #DDE5E2 50%, #EEF2F0 100%);
+      border-left: 1px solid #C6D1CC;
+      border-bottom: 1px solid #C6D1CC;
+    }
+
+    /* Vertical conveyor slot transitions */
+    .conveyor-card {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+    }
+
+    /* Lime binary data beam */
+    .binary-beam {
+      background: linear-gradient(
+        180deg,
+        rgba(200, 255, 77, 0) 0%,
+        rgba(200, 255, 77, 0.65) 18%,
+        rgba(196, 255, 77, 0.92) 50%,
+        rgba(200, 255, 77, 0.65) 82%,
+        rgba(200, 255, 77, 0) 100%
+      );
+      transition: opacity 0.35s ease;
+    }
+
+    @keyframes binaryScroll {
+      0% { transform: translateX(-28px); }
+      100% { transform: translateX(0px); }
+    }
+    .binary-row-fast {
+      animation: binaryScroll 0.85s linear infinite;
+    }
+    .binary-row-med {
+      animation: binaryScroll 1.15s linear infinite;
+    }
+    .binary-row-slow {
+      animation: binaryScroll 1.45s linear infinite;
+    }
+
+    /* Terminal typing bars */
+    .term-bar {
+      height: 3.5px;
+      border-radius: 999px;
+      background-color: #C8FF4D;
+      width: 0%;
+      transition: width 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    @keyframes blinkSquare {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .term-cursor {
+      display: inline-block;
+      width: 5px;
+      height: 7px;
+      background-color: #C8FF4D;
+      border-radius: 1px;
+      animation: blinkSquare 0.8s step-end infinite;
+    }
+
+    /* Masked reveal on scroll */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-item.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased overflow-x-hidden selection:bg-limeaccent-400 selection:text-forest-900">
+
+  <!-- TOP ANNOUNCEMENT BAR -->
+  <div id="announcement-bar" class="bg-limeaccent-400 text-forest-900 text-xs sm:text-[13px] font-medium relative z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-center gap-3 pr-10">
+      <span class="truncate">legacy bridge is now part of <strong class="font-bold">scandiweb</strong></span>
+      <button type="button" data-open-modal="announcement" class="inline-flex items-center gap-1 font-medium underline underline-offset-4 hover:opacity-75 transition shrink-0">
+        Read the announcement <span aria-hidden="true">&rarr;</span>
+      </button>
+    </div>
+    <button type="button" id="close-announcement" aria-label="Dismiss announcement" class="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-forest-900/10 transition">
+      <i data-lucide="x" class="w-3.5 h-3.5"></i>
+    </button>
+  </div>
+
+  <!-- MAIN STICKY HEADER -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-sage-200/80">
+    <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 h-16 sm:h-[74px] flex items-center justify-between gap-6">
+      <a href="#top" class="text-forest-900 font-bold text-xl sm:text-[22px] tracking-tight shrink-0">
+        legacy bridge
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-7 text-[13.5px] font-medium text-forest-900/85" aria-label="Primary navigation">
+        <a href="#how-it-works" class="hover:text-forest-900 transition">How it works</a>
+        <a href="#solutions" class="hover:text-forest-900 transition">Solutions</a>
+        <a href="#use-cases" class="hover:text-forest-900 transition">Use cases</a>
+        <a href="#use-cases" class="hover:text-forest-900 transition">Blog</a>
+        <a href="#why-us" class="hover:text-forest-900 transition">Why us</a>
+        <a href="#faq" class="hover:text-forest-900 transition">FAQ</a>
+        <a href="#demo-compare" class="hover:text-forest-900 transition">Pricing</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button type="button" data-open-modal="demo" class="hidden sm:inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-forest-900 text-white text-[13px] font-medium hover:bg-forest-800 transition">
+          Book a demo
+        </button>
+        <button type="button" data-open-modal="contact" class="hidden sm:inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-forest-900/35 text-forest-900 text-[13px] font-medium hover:bg-sage-50 transition">
+          Contact us
+        </button>
+        <button type="button" id="open-menu-btn" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-sage-300 text-forest-900 hover:bg-sage-100 transition">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- FULL-SCREEN MOBILE / OVERLAY NAVIGATION MENU -->
+  <div id="menu-overlay" class="fixed inset-0 z-50 bg-sage-50 hidden flex-col justify-between p-6 sm:p-10 overflow-y-auto">
+    <div class="max-w-3xl w-full mx-auto flex items-center justify-between pb-6 border-b border-sage-200">
+      <span class="text-forest-900 font-bold text-2xl tracking-tight">legacy bridge</span>
+      <button type="button" id="close-menu-btn" aria-label="Close navigation menu" class="w-11 h-11 rounded-lg border border-sage-300 flex items-center justify-center text-forest-900 hover:bg-sage-200 transition">
+        <i data-lucide="x" class="w-6 h-6"></i>
+      </button>
+    </div>
+
+    <nav class="max-w-3xl w-full mx-auto py-8 flex flex-col gap-2">
+      <a href="#how-it-works" class="menu-nav-link text-2xl sm:text-4xl font-semibold tracking-tight text-forest-900 hover:text-forest-600 py-2 flex items-center justify-between border-b border-sage-200/70">
+        <span>How it works</span><i data-lucide="arrow-up-right" class="w-6 h-6 opacity-50"></i>
+      </a>
+      <a href="#solutions" class="menu-nav-link text-2xl sm:text-4xl font-semibold tracking-tight text-forest-900 hover:text-forest-600 py-2 flex items-center justify-between border-b border-sage-200/70">
+        <span>Solutions</span><i data-lucide="arrow-up-right" class="w-6 h-6 opacity-50"></i>
+      </a>
+      <a href="#use-cases" class="menu-nav-link text-2xl sm:text-4xl font-semibold tracking-tight text-forest-900 hover:text-forest-600 py-2 flex items-center justify-between border-b border-sage-200/70">
+        <span>Use cases</span><i data-lucide="arrow-up-right" class="w-6 h-6 opacity-50"></i>
+      </a>
+      <a href="#why-us" class="menu-nav-link text-2xl sm:text-4xl font-semibold tracking-tight text-forest-900 hover:text-forest-600 py-2 flex items-center justify-between border-b border-sage-200/70">
+        <span>Why us</span><i data-lucide="arrow-up-right" class="w-6 h-6 opacity-50"></i>
+      </a>
+      <a href="#industries" class="menu-nav-link text-2xl sm:text-4xl font-semibold tracking-tight text-forest-900 hover:text-forest-600 py-2 flex items-center justify-between border-b border-sage-200/70">
+        <span>Industries</span><i data-lucide="arrow-up-right" class="w-6 h-6 opacity-50"></i>
+      </a>
+      <a href="#demo-compare" class="menu-nav-link text-2xl sm:text-4xl font-semibold tracking-tight text-forest-900 hover:text-forest-600 py-2 flex items-center justify-between border-b border-sage-200/70">
+        <span>Pricing</span><i data-lucide="arrow-up-right" class="w-6 h-6 opacity-50"></i>
+      </a>
+      <a href="#faq" class="menu-nav-link text-2xl sm:text-4xl font-semibold tracking-tight text-forest-900 hover:text-forest-600 py-2 flex items-center justify-between">
+        <span>FAQ</span><i data-lucide="arrow-up-right" class="w-6 h-6 opacity-50"></i>
+      </a>
+    </nav>
+
+    <div class="max-w-3xl w-full mx-auto pt-4 flex flex-col sm:flex-row gap-3">
+      <button type="button" data-open-modal="demo" class="flex-1 py-3.5 px-6 rounded-lg bg-forest-900 text-white font-semibold text-base hover:bg-forest-800 transition">
+        Book a demo
+      </button>
+      <button type="button" data-open-modal="contact" class="flex-1 py-3.5 px-6 rounded-lg border border-forest-900 text-forest-900 font-semibold text-base hover:bg-sage-200 transition">
+        Contact us
+      </button>
+    </div>
+  </div>
+
+  <main id="top">
+    <!-- 1. FULL-BLEED 50/50 SPLIT HERO SECTION -->
+    <section class="w-full grid grid-cols-1 lg:grid-cols-2 min-h-[580px] lg:min-h-[650px] border-b border-sage-200">
+      <div class="bg-forest-900 text-white px-6 sm:px-12 lg:px-16 xl:px-24 py-16 lg:py-20 flex flex-col justify-center">
+        <div class="max-w-xl space-y-6">
+          <div class="inline-flex items-center px-3.5 py-1.5 rounded-full border border-white/35 text-white/90 text-xs font-normal tracking-normal">
+            Document entry automation for AS/400 (IBM i)
+          </div>
+          <h1 class="text-4xl sm:text-5xl xl:text-[54px] font-medium tracking-[-0.03em] leading-[1.08] text-white">
+            Stop retyping invoices, claims and orders into AS/400 (IBM i)
+          </h1>
+          <p class="text-[#A4B8AF] text-base sm:text-[17px] leading-relaxed font-normal max-w-lg">
+            legacy bridge reads incoming documents, checks the information, fills the correct AS/400 (IBM i) screens and waits for your team to approve the transaction.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button type="button" data-open-modal="demo" class="px-5 py-2.5 rounded-lg bg-white text-forest-900 font-semibold text-sm hover:bg-limeaccent-400 transition">
+              Book a demo
+            </button>
+            <button type="button" data-open-modal="contact" class="px-5 py-2.5 rounded-lg border border-white/45 text-white font-medium text-sm hover:bg-white/10 transition">
+              Contact us
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-grid-bg relative overflow-hidden min-h-[460px] lg:min-h-[650px] flex items-center justify-center px-4 sm:px-8 select-none">
+        <div class="w-full max-w-[600px] h-[540px] sm:h-[620px] relative flex items-center justify-center">
+          <div class="flex items-center justify-center w-full relative">
+
+            <!-- Left Column: Vertical Document Conveyor Belt -->
+            <div class="relative w-[150px] sm:w-[195px] h-[540px] sm:h-[620px] shrink-0 overflow-hidden" id="conveyor-viewport"></div>
+
+            <!-- Middle Connector: Glowing Lime Horizontal Binary Data Beam -->
+            <div id="hero-binary-beam" class="binary-beam w-[62px] sm:w-[88px] h-[82px] sm:h-[96px] shrink-0 overflow-hidden flex flex-col justify-center gap-1.5 px-1 -mx-px z-10">
+              <div class="binary-row-fast font-mono text-[9px] sm:text-[10px] font-bold tracking-[0.2em] text-forest-950/85 whitespace-nowrap">10110010101101001</div>
+              <div class="binary-row-med font-mono text-[9px] sm:text-[10px] font-bold tracking-[0.24em] text-forest-950/65 whitespace-nowrap">01001101001110101</div>
+              <div class="binary-row-slow font-mono text-[9px] sm:text-[10px] font-bold tracking-[0.18em] text-forest-950/90 whitespace-nowrap">11010100110101100</div>
+              <div class="binary-row-fast font-mono text-[9px] sm:text-[10px] font-bold tracking-[0.22em] text-forest-950/70 whitespace-nowrap">00101110010110011</div>
+            </div>
+
+            <!-- Right Element: Minimalist Dark Forest Green AS/400 Terminal Box -->
+            <div class="w-[185px] sm:w-[270px] h-[165px] sm:h-[212px] bg-forest-900 rounded-xl shadow-[0_18px_40px_-14px_rgba(8,36,25,0.45)] border border-forest-700/70 p-4 sm:p-6 flex flex-col justify-between shrink-0 z-20 relative">
+              <div class="w-full h-px bg-white/10 mb-2"></div>
+              <div id="hero-term-lines" class="flex-1 flex flex-col justify-center gap-2.5 sm:gap-3">
+                <div class="flex items-center gap-1.5"><div class="term-bar" data-target="48"></div></div>
+                <div class="flex items-center gap-1.5"><div class="term-bar" data-target="66"></div></div>
+                <div class="flex items-center gap-1.5"><div class="term-bar" data-target="90"></div></div>
+                <div class="flex items-center gap-1.5"><div class="term-bar" data-target="78"></div></div>
+                <div class="flex items-center gap-1.5"><div class="term-bar" data-target="18"></div></div>
+                <div class="flex items-center gap-1.5"><div class="term-bar" data-target="72"></div></div>
+                <div class="flex items-center gap-1.5"><div class="term-bar" data-target="52"></div></div>
+                <div class="flex items-center gap-1.5"><div class="term-bar" data-target="64"></div><span id="hero-term-cursor" class="term-cursor"></span></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <button type="button" id="hero-anim-toggle" class="absolute bottom-4 right-4 px-3 py-1.5 rounded-full bg-white/85 backdrop-blur border border-sage-200 text-[11px] font-medium text-forest-900 hover:bg-white transition shadow-sm">
+          Pause animation
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. TRUST & CERTIFICATIONS BAR -->
+    <section class="bg-white border-b border-sage-200 py-8 sm:py-10">
+      <div class="max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-12 flex flex-col lg:flex-row items-center justify-between gap-8">
+        <p class="text-sm sm:text-[15px] font-medium text-forest-900 max-w-[230px] text-center lg:text-left leading-snug shrink-0">
+          Built for companies that take quality and data security seriously
+        </p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-10 w-full lg:w-auto flex-1 lg:max-w-4xl items-center">
+          <div class="flex flex-col items-center text-center gap-2">
+            <svg viewBox="0 0 64 64" class="w-12 h-12 text-forest-900" aria-hidden="true">
+              <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="1.6" />
+              <circle cx="32" cy="32" r="20" fill="currentColor" />
+              <text x="32" y="10.5" text-anchor="middle" font-size="5.5" font-weight="700" fill="currentColor" letter-spacing="0.8">CERTIFIED</text>
+              <text x="32" y="57.5" text-anchor="middle" font-size="5.5" font-weight="700" fill="currentColor" letter-spacing="0.8">COMPANY</text>
+              <text x="32" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">ISO</text>
+              <text x="32" y="40" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">9001</text>
+            </svg>
+            <div>
+              <div class="text-xs font-bold text-forest-900">ISO 9001 certified</div>
+              <div class="text-[11px] text-sage-600">Quality management</div>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center text-center gap-2">
+            <svg viewBox="0 0 64 64" class="w-12 h-12 text-forest-900" aria-hidden="true">
+              <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="1.6" />
+              <circle cx="32" cy="32" r="20" fill="currentColor" />
+              <text x="32" y="10.5" text-anchor="middle" font-size="5.5" font-weight="700" fill="currentColor" letter-spacing="0.8">CERTIFIED</text>
+              <text x="32" y="57.5" text-anchor="middle" font-size="5.5" font-weight="700" fill="currentColor" letter-spacing="0.8">COMPANY</text>
+              <text x="32" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">ISO</text>
+              <text x="32" y="40" text-anchor="middle" font-size="8" font-weight="700" fill="#FFFFFF">27001</text>
+            </svg>
+            <div>
+              <div class="text-xs font-bold text-forest-900">ISO/IEC 27001 certified</div>
+              <div class="text-[11px] text-sage-600">Information security management</div>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center text-center gap-2">
+            <svg viewBox="0 0 64 64" class="w-12 h-12 text-forest-900" aria-hidden="true">
+              <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="1.6" />
+              <circle cx="32" cy="32" r="20" fill="currentColor" />
+              <text x="32" y="10.5" text-anchor="middle" font-size="5.5" font-weight="700" fill="currentColor" letter-spacing="0.8">CERTIFIED</text>
+              <text x="32" y="57.5" text-anchor="middle" font-size="5.5" font-weight="700" fill="currentColor" letter-spacing="0.8">COMPANY</text>
+              <text x="32" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">ISO</text>
+              <text x="32" y="40" text-anchor="middle" font-size="8" font-weight="700" fill="#FFFFFF">27017</text>
+            </svg>
+            <div>
+              <div class="text-xs font-bold text-forest-900">ISO/IEC 27017 certified</div>
+              <div class="text-[11px] text-sage-600">Cloud security controls</div>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center text-center gap-2">
+            <svg viewBox="0 0 96 48" class="h-12 w-24 text-forest-900" aria-hidden="true">
+              <polygon points="8,10 52,10 46,36 2,36" fill="currentColor" />
+              <text x="27" y="28" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF" letter-spacing="0.5">PCI</text>
+              <text x="72" y="24" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">DSS</text>
+              <text x="72" y="34" text-anchor="middle" font-size="6.5" font-weight="700" fill="#536860" letter-spacing="0.6">COMPLIANT</text>
+            </svg>
+            <div>
+              <div class="text-xs font-bold text-forest-900">PCI DSS</div>
+              <div class="text-[11px] text-sage-600">Compliant infrastructure</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PROBLEM & BEFORE/AFTER COMPARISON -->
+    <section class="bg-sage-100 py-16 sm:py-24">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+        <div class="max-w-3xl mb-12 reveal-item">
+          <h2 class="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.03em] text-forest-900 leading-[1.1]">
+            Your AS/400 (IBM i) system is not the problem. The manual work around it is.
+          </h2>
+          <p class="mt-4 text-sage-600 text-base sm:text-lg leading-relaxed">
+            Documents arrive through email, PDFs, scans, phone photos, and partner portals—then skilled staff spend hours retyping the same fields across green screens.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="reveal-item bg-white rounded-3xl border border-sage-200 p-7 sm:p-10 flex flex-col justify-between gap-6">
+            <div>
+              <div class="flex items-center justify-between gap-4 pb-6 border-b border-sage-200">
+                <div>
+                  <h3 class="text-2xl font-semibold text-forest-900">Manual work</h3>
+                  <p class="text-sm text-sage-600 mt-1">Hours of processing &amp; typing</p>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-sage-100 text-sage-600 text-xs font-semibold">Before</span>
+              </div>
+              <ul class="mt-6 space-y-4 text-sm sm:text-base text-sage-700">
+                <li class="flex items-start gap-3">
+                  <span class="w-5 h-5 rounded-full bg-sage-200 text-sage-700 flex items-center justify-center shrink-0 mt-0.5"><i data-lucide="x" class="w-3.5 h-3.5"></i></span>
+                  <span>Incoming PDFs, scans, emails, and partner portal files pile up in queues</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="w-5 h-5 rounded-full bg-sage-200 text-sage-700 flex items-center justify-center shrink-0 mt-0.5"><i data-lucide="x" class="w-3.5 h-3.5"></i></span>
+                  <span>Employees navigate multiple 5250 terminal screens per single document</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="w-5 h-5 rounded-full bg-sage-200 text-sage-700 flex items-center justify-center shrink-0 mt-0.5"><i data-lucide="x" class="w-3.5 h-3.5"></i></span>
+                  <span>Manual cross-checking of codes, quantities, and customer records</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="w-5 h-5 rounded-full bg-sage-200 text-sage-700 flex items-center justify-center shrink-0 mt-0.5"><i data-lucide="x" class="w-3.5 h-3.5"></i></span>
+                  <span>High risk of typos, duplicate entries, and costly downstream rework</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="w-5 h-5 rounded-full bg-sage-200 text-sage-700 flex items-center justify-center shrink-0 mt-0.5"><i data-lucide="x" class="w-3.5 h-3.5"></i></span>
+                  <span>Peak periods force overtime or emergency temporary hires</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="w-5 h-5 rounded-full bg-sage-200 text-sage-700 flex items-center justify-center shrink-0 mt-0.5"><i data-lucide="x" class="w-3.5 h-3.5"></i></span>
+                  <span>Experienced team members stuck doing repetitive data entry</span>
+                </li>
+              </ul>
+            </div>
+            <div class="rounded-2xl bg-sage-100 px-5 py-4 text-sm text-sage-700 font-medium">
+              <strong class="text-forest-900">The result:</strong> slow queues, typing errors, rework, and skilled employees stuck doing data entry.
+            </div>
+          </div>
+
+          <div class="reveal-item bg-forest-900 text-white rounded-3xl p-7 sm:p-10 flex flex-col justify-between gap-6 shadow-md">
+            <div>
+              <div class="flex items-center justify-between gap-4 pb-6 border-b border-white/15">
+                <div>
+                  <h3 class="text-2xl font-semibold text-white">With legacy bridge</h3>
+                  <p class="text-sm text-limeaccent-400 font-medium mt-1">Seconds to approve</p>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-limeaccent-400 text-forest-900 text-xs font-bold">After</span>
+              </div>
+
+              <div class="mt-6 space-y-5">
+                <div class="rounded-2xl bg-forest-800/80 border border-white/10 p-5 flex items-start gap-4">
+                  <div class="w-10 h-10 rounded-xl bg-limeaccent-400 text-forest-900 flex items-center justify-center shrink-0">
+                    <i data-lucide="zap" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-semibold text-white text-base">Automatic reading, validation &amp; screen entry</h4>
+                    <p class="text-sage-200/90 text-sm mt-1 leading-relaxed">
+                      legacy bridge reads incoming documents, validates the data, and fills the correct AS/400 (IBM i) screens automatically.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="rounded-2xl bg-forest-800/80 border border-white/10 p-5 flex items-start gap-4">
+                  <div class="w-10 h-10 rounded-xl bg-limeaccent-400 text-forest-900 flex items-center justify-center shrink-0">
+                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-semibold text-white text-base">Human-in-the-loop sign-off</h4>
+                    <p class="text-sage-200/90 text-sm mt-1 leading-relaxed">
+                      Your team simply reviews the prepared transaction and approves it—keeping complete operational control from day one.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-limeaccent-400 text-forest-900 px-5 py-4 text-sm sm:text-base font-semibold leading-snug">
+              <strong>The result:</strong> faster processing, no typing errors, no rework, and your team focused on work that matters.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 7-STEP WORKFLOW WITH SCROLL-DRIVEN WINDING LIME TIMELINE -->
+    <section id="how-it-works" class="circuit-bg py-16 sm:py-24 border-t border-sage-200">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8 lg:px-12">
+        <div class="text-center max-w-3xl mx-auto mb-14 reveal-item">
+          <div class="w-20 h-20 mx-auto mb-5 rounded-full bg-limeaccent-400/15 flex items-center justify-center">
+            <div class="w-14 h-14 rounded-full bg-limeaccent-400/30 flex items-center justify-center">
+              <div class="w-9 h-9 rounded-full bg-forest-900 text-limeaccent-400 flex items-center justify-center">
+                <i data-lucide="file-text" class="w-4 h-4"></i>
+              </div>
+            </div>
+          </div>
+          <span class="inline-flex items-center px-3.5 py-1 rounded-full bg-forest-900 text-limeaccent-400 text-xs font-semibold uppercase tracking-wider">
+            No upfront investment required
+          </span>
+          <h2 class="mt-4 text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.03em] text-forest-900">
+            Start with one real document.
+          </h2>
+          <p class="mt-4 text-sage-600 text-base sm:text-lg">
+            No automation strategy, no data migration and no change to your existing AS/400 (IBM i) application. Bring us one process.
+          </p>
+        </div>
+
+        <div id="timeline-container" class="relative space-y-12 sm:space-y-16">
+          <div class="hidden lg:block absolute left-1/2 top-4 bottom-24 -translate-x-1/2 w-[3px]">
+            <div class="w-full h-full border-l-2 border-dashed border-sage-300"></div>
+            <div id="timeline-lime-fill" class="absolute top-0 left-0 w-[3px] bg-limeaccent-400 rounded-full transition-all duration-150" style="height: 15%;"></div>
+          </div>
+
+          <!-- Step 1 -->
+          <div class="timeline-step grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-16 items-center relative">
+            <div class="hidden lg:flex timeline-node absolute left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-forest-900 text-limeaccent-400 items-center justify-center z-10 ring-4 ring-white transition-colors">
+              <i data-lucide="file-text" class="w-4 h-4"></i>
+            </div>
+            <div class="lg:text-right space-y-2">
+              <span class="inline-block px-3 py-1 rounded-full bg-limeaccent-400 text-forest-900 text-xs font-bold">Step 1</span>
+              <h3 class="text-2xl font-semibold text-forest-900">Choose one document</h3>
+              <p class="text-sage-600 text-sm sm:text-base leading-relaxed">
+                Select an invoice, claim, order, work order or other document your team currently enters manually. Start small — one document type is enough to prove the workflow.
+              </p>
+            </div>
+            <div class="timeline-card bg-white rounded-2xl border border-sage-200 p-5 lime-glow transition-shadow">
+              <div class="text-xs font-semibold text-sage-600 mb-3 flex items-center justify-between">
+                <span>SELECT SAMPLE DOCUMENT</span>
+                <span id="step1-selected-label" class="font-mono text-forest-900 font-bold">original-claim.pdf</span>
+              </div>
+              <div class="space-y-2">
+                <button type="button" data-step1-file="invoice-4471.pdf" class="step1-file-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-sage-200 text-left text-xs sm:text-sm font-mono hover:bg-sage-50 transition">
+                  <span class="flex items-center gap-2"><i data-lucide="file-text" class="w-4 h-4 text-sage-600"></i>invoice-4471.pdf</span>
+                  <span class="text-[11px] text-sage-600">AP Invoice</span>
+                </button>
+                <button type="button" data-step1-file="original-claim.pdf" class="step1-file-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border-2 border-forest-900 bg-limeaccent-400/30 text-left text-xs sm:text-sm font-mono font-semibold transition">
+                  <span class="flex items-center gap-2"><i data-lucide="file-check" class="w-4 h-4 text-forest-900"></i>original-claim.pdf</span>
+                  <span class="text-[11px] text-forest-900 font-bold">Selected</span>
+                </button>
+                <button type="button" data-step1-file="order-2093.pdf" class="step1-file-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-sage-200 text-left text-xs sm:text-sm font-mono hover:bg-sage-50 transition">
+                  <span class="flex items-center gap-2"><i data-lucide="file-text" class="w-4 h-4 text-sage-600"></i>order-2093.pdf</span>
+                  <span class="text-[11px] text-sage-600">Sales Order</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="timeline-step grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-16 items-center relative">
+            <div class="hidden lg:flex timeline-node absolute left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-sage-200 text-sage-700 items-center justify-center z-10 ring-4 ring-white transition-colors">
+              <i data-lucide="monitor" class="w-4 h-4"></i>
+            </div>
+            <div class="timeline-card order-2 lg:order-1 bg-forest-950 rounded-2xl border border-forest-700 p-5 font-mono text-xs text-limeaccent-400 shadow-md transition-shadow">
+              <div class="flex items-center justify-between text-[11px] text-sage-300 border-b border-forest-800 pb-2 mb-3">
+                <span>192.168.1.25 &nbsp; DNCLSW</span>
+                <span>IBM i 5250</span>
+              </div>
+              <div class="font-bold text-white mb-2">CPS101 &nbsp;&nbsp; CLAIMS PROCESSING SYSTEM</div>
+              <div class="space-y-1 text-limeaccent-400/90">
+                <div>1. Work with Incoming Claims</div>
+                <div>2. Verify Policy &amp; Member ID</div>
+                <div class="bg-limeaccent-400/15 px-1.5 py-0.5 rounded text-limeaccent-300">&gt; 3. Enter Claim Line Items</div>
+                <div>4. Hold Transaction for Review</div>
+              </div>
+              <div class="mt-3 pt-2 border-t border-forest-800 text-[11px] text-sage-300">Selection or command ===&gt; 3 <span class="term-cursor"></span></div>
+            </div>
+            <div class="order-1 lg:order-2 space-y-2">
+              <span class="inline-block px-3 py-1 rounded-full bg-limeaccent-400 text-forest-900 text-xs font-bold">Step 2</span>
+              <h3 class="text-2xl font-semibold text-forest-900">Show us the current process</h3>
+              <p class="text-sage-600 text-sm sm:text-base leading-relaxed">
+                Which AS/400 (IBM i) screens your employee uses, which fields they enter, and which validation checks they perform before posting.
+              </p>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="timeline-step grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-16 items-center relative">
+            <div class="hidden lg:flex timeline-node absolute left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-sage-200 text-sage-700 items-center justify-center z-10 ring-4 ring-white transition-colors">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+            </div>
+            <div class="lg:text-right space-y-2">
+              <span class="inline-block px-3 py-1 rounded-full bg-limeaccent-400 text-forest-900 text-xs font-bold">Step 3</span>
+              <h3 class="text-2xl font-semibold text-forest-900">Agree on the security and safety rules</h3>
+              <p class="text-sage-600 text-sm sm:text-base leading-relaxed">
+                Environment, access, permissions, data handling, approval step, and exact boundaries for what legacy bridge is allowed to do.
+              </p>
+            </div>
+            <div class="timeline-card bg-white rounded-2xl border border-sage-200 p-5 shadow-sm transition-shadow">
+              <div class="flex items-center justify-between gap-3 pb-3 border-b border-sage-200">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-forest-900 text-limeaccent-400 flex items-center justify-center">
+                    <i data-lucide="shield" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs font-bold text-forest-900 font-mono">ENV: DNCLSW</div>
+                    <div class="text-[11px] text-sage-600 font-mono">Locked IP: 192.168.1.25</div>
+                  </div>
+                </div>
+                <span id="safety-status-badge" class="px-2.5 py-1 rounded-full bg-limeaccent-400/50 text-forest-900 text-[11px] font-bold">ACTIVE GUARD</span>
+              </div>
+              <div class="mt-4 flex items-center justify-between gap-3">
+                <div class="text-xs text-sage-600">Instant operator kill-switch &amp; screen permission lock</div>
+                <button type="button" id="toggle-safety-btn" class="px-3.5 py-2 rounded-xl bg-forest-900 text-white text-xs font-semibold hover:bg-forest-800 transition shrink-0">
+                  Pause / Stop
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="timeline-step grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-16 items-center relative">
+            <div class="hidden lg:flex timeline-node absolute left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-sage-200 text-sage-700 items-center justify-center z-10 ring-4 ring-white transition-colors">
+              <i data-lucide="play" class="w-4 h-4"></i>
+            </div>
+            <div class="timeline-card order-2 lg:order-1 bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-3 transition-shadow">
+              <div class="flex items-center justify-between text-xs font-mono">
+                <span class="font-bold text-forest-900">CONTROLLED PROOF &middot; CPS101</span>
+                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">PAUSED BEFORE SUBMIT</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 text-xs font-mono">
+                <div class="p-3 rounded-xl bg-sage-50 border border-sage-200">
+                  <div class="text-[10px] text-sage-600">EXTRACTED SSN</div>
+                  <div class="font-bold text-forest-900 mt-0.5">760-57-6090</div>
+                </div>
+                <div class="p-3 rounded-xl bg-sage-50 border border-sage-200">
+                  <div class="text-[10px] text-sage-600">CLIENT NUMBER</div>
+                  <div class="font-bold text-forest-900 mt-0.5">118</div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] font-medium text-sage-600 mb-1">
+                  <span>Screen fields populated</span>
+                  <span class="text-forest-900 font-bold">92% (Held at confirmation)</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-sage-200 overflow-hidden">
+                  <div class="h-full bg-limeaccent-400 rounded-full" style="width: 92%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="order-1 lg:order-2 space-y-2">
+              <span class="inline-block px-3 py-1 rounded-full bg-limeaccent-400 text-forest-900 text-xs font-bold">Step 4</span>
+              <h3 class="text-2xl font-semibold text-forest-900">Run the controlled proof</h3>
+              <p class="text-sage-600 text-sm sm:text-base leading-relaxed">
+                legacy bridge reads the document and prepares the AS/400 (IBM i) transaction. It stops right before final submission.
+              </p>
+            </div>
+          </div>
+
+          <!-- Step 5 -->
+          <div class="timeline-step grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-16 items-center relative">
+            <div class="hidden lg:flex timeline-node absolute left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-sage-200 text-sage-700 items-center justify-center z-10 ring-4 ring-white transition-colors">
+              <i data-lucide="search-check" class="w-4 h-4"></i>
+            </div>
+            <div class="lg:text-right space-y-2">
+              <span class="inline-block px-3 py-1 rounded-full bg-limeaccent-400 text-forest-900 text-xs font-bold">Step 5</span>
+              <h3 class="text-2xl font-semibold text-forest-900">Review the result</h3>
+              <p class="text-sage-600 text-sm sm:text-base leading-relaxed">
+                Inspect every extracted field side by side against the original PDF and the prepared 5250 screen values.
+              </p>
+            </div>
+            <div class="timeline-card bg-forest-900 text-white rounded-2xl p-5 space-y-2.5 font-mono text-xs shadow-md transition-shadow">
+              <div class="text-[11px] text-sage-300 uppercase tracking-wider">Field Verification Match</div>
+              <div class="flex items-center justify-between p-3 rounded-xl bg-forest-800 border border-limeaccent-400/30">
+                <span class="text-limeaccent-400 font-semibold">&#10003; SOCIAL SECURITY NUMBER</span>
+                <span class="text-white font-bold">760-57-6090</span>
+              </div>
+              <div class="flex items-center justify-between p-3 rounded-xl bg-forest-800 border border-limeaccent-400/30">
+                <span class="text-limeaccent-400 font-semibold">&#10003; CLIENT NUMBER</span>
+                <span class="text-white font-bold">118</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 6 -->
+          <div class="timeline-step grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-16 items-center relative">
+            <div class="hidden lg:flex timeline-node absolute left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-sage-200 text-sage-700 items-center justify-center z-10 ring-4 ring-white transition-colors">
+              <i data-lucide="check-circle" class="w-4 h-4"></i>
+            </div>
+            <div class="timeline-card order-2 lg:order-1 bg-white rounded-2xl border border-sage-200 p-5 shadow-sm transition-shadow">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                  <span id="step6-badge" class="px-2.5 py-1 rounded-md bg-amber-100 text-amber-900 text-[11px] font-bold tracking-wider">REVIEW</span>
+                  <span class="font-mono text-sm font-bold text-forest-900">original-claim.pdf</span>
+                </div>
+                <span class="font-mono text-xs text-sage-600">760-57-6090 &middot; 118</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <button type="button" id="step6-reject" class="flex-1 py-2.5 px-4 rounded-xl border border-sage-300 text-forest-900 text-xs sm:text-sm font-semibold hover:bg-red-50 hover:border-red-300 hover:text-red-700 transition">
+                  Reject
+                </button>
+                <button type="button" id="step6-approve" class="flex-1 py-2.5 px-4 rounded-xl bg-limeaccent-400 text-forest-900 text-xs sm:text-sm font-bold hover:bg-limeaccent-300 transition">
+                  &#10003; Approve
+                </button>
+              </div>
+              <p id="step6-feedback" class="mt-3 text-xs text-sage-600">Try clicking Approve or Reject to test the human-in-the-loop step.</p>
+            </div>
+            <div class="order-1 lg:order-2 space-y-2">
+              <span class="inline-block px-3 py-1 rounded-full bg-limeaccent-400 text-forest-900 text-xs font-bold">Step 6</span>
+              <h3 class="text-2xl font-semibold text-forest-900">Approve or reject it</h3>
+              <p class="text-sage-600 text-sm sm:text-base leading-relaxed">
+                Your employee stays the final decision-maker—approving accurate entries in one click or rejecting exceptions immediately.
+              </p>
+            </div>
+          </div>
+
+          <!-- Step 7 Centered Card -->
+          <div class="timeline-step pt-6 max-w-2xl mx-auto relative">
+            <div class="timeline-card bg-forest-900 text-white rounded-3xl p-7 sm:p-10 text-center shadow-lg border border-forest-700">
+              <div class="w-11 h-11 mx-auto mb-3 rounded-full bg-limeaccent-400 text-forest-900 flex items-center justify-center">
+                <i data-lucide="scale" class="w-5 h-5"></i>
+              </div>
+              <span class="inline-block px-3 py-1 rounded-full bg-forest-800 text-limeaccent-400 text-xs font-bold">Step 7</span>
+              <h3 class="mt-3 text-2xl sm:text-3xl font-semibold">Decide based on evidence</h3>
+              <p class="mt-2 text-sage-200/90 text-sm sm:text-base">
+                Evaluate real transactions from your own AS/400 environment before choosing how to scale.
+              </p>
+
+              <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+                <button type="button" data-step7-mode="upload" class="step7-mode-btn p-4 rounded-2xl bg-forest-800 border border-white/15 hover:border-limeaccent-400/50 transition">
+                  <div class="text-xs font-semibold text-sage-300">Option A</div>
+                  <div class="text-sm font-bold text-white mt-1">Upload more</div>
+                </button>
+                <button type="button" data-step7-mode="autonomous" class="step7-mode-btn p-4 rounded-2xl bg-limeaccent-400 text-forest-900 border-2 border-limeaccent-400 transition">
+                  <div class="text-[10px] font-extrabold uppercase tracking-wider">Recommended</div>
+                  <div class="text-sm font-extrabold mt-1">Go autonomous</div>
+                </button>
+                <button type="button" data-step7-mode="stop" class="step7-mode-btn p-4 rounded-2xl bg-forest-800 border border-white/15 hover:border-limeaccent-400/50 transition">
+                  <div class="text-xs font-semibold text-sage-300">Option C</div>
+                  <div class="text-sm font-bold text-white mt-1">Stop anytime</div>
+                </button>
+              </div>
+              <p id="step7-desc" class="mt-4 text-xs sm:text-sm text-limeaccent-300 font-medium">
+                Recommended: Move verified workflows into production with configurable approval thresholds.
+              </p>
+
+              <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+                <button type="button" data-open-modal="demo" class="px-6 py-3 rounded-lg bg-limeaccent-400 text-forest-900 font-bold text-sm btn-lime-glow hover:bg-limeaccent-300 transition">
+                  Book a demo
+                </button>
+                <button type="button" data-open-modal="contact" class="px-6 py-3 rounded-lg border border-white/35 text-white font-semibold text-sm hover:bg-white/10 transition">
+                  Contact us
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CASE STUDY (SELE-DENT) -->
+    <section id="use-cases" class="bg-white py-16 sm:py-24 border-t border-sage-200">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          <div class="lg:col-span-6 flex flex-col justify-between gap-6 reveal-item">
+            <div class="space-y-4">
+              <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-limeaccent-400 text-forest-900 text-xs font-bold">
+                Case study &middot; In production since October 2026
+              </span>
+              <h2 class="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-forest-900 leading-tight">
+                Dental claims into AS/400 (IBM i), with no one retyping them
+              </h2>
+              <p class="text-sage-600 text-base leading-relaxed">
+                Processing ~10,000 dental claims per month directly from an SFTP folder into live AS/400 (IBM i) screens—verifying member details, handling multi-screen entry, and eliminating duplicate submissions.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-sage-200">
+              <button type="button" data-open-modal="casestudy" class="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-forest-900 text-white text-sm font-medium hover:bg-forest-800 transition">
+                Read the case study <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+              <div class="text-xl font-extrabold tracking-tight text-forest-900/80">Sele-Dent</div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4 reveal-item">
+            <div class="sm:col-span-2 bg-forest-900 text-white rounded-3xl p-7 flex flex-col justify-between">
+              <div class="text-5xl sm:text-6xl font-bold text-limeaccent-400 tracking-tight">94%</div>
+              <p class="mt-3 text-sage-200 text-sm sm:text-base">
+                of new dental claims processed without human touch in the final week of October
+              </p>
+            </div>
+            <div class="bg-sage-100 rounded-3xl p-7 border border-sage-200 flex flex-col justify-between">
+              <div class="text-4xl sm:text-5xl font-bold text-forest-900 tracking-tight">90%</div>
+              <p class="mt-3 text-sage-600 text-sm">of October claims entered cleanly into AS/400 (IBM i)</p>
+            </div>
+            <div class="bg-limeaccent-400/40 rounded-3xl p-7 border border-limeaccent-500/40 flex flex-col justify-between">
+              <div class="text-4xl sm:text-5xl font-bold text-forest-900 tracking-tight">0</div>
+              <p class="mt-3 text-forest-900/80 text-sm font-medium">duplicate claims entered into the system</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. DOCUMENT CAPABILITIES -->
+    <section id="solutions" class="bg-sage-100 py-16 sm:py-24 border-t border-sage-200">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+        <div class="max-w-3xl mb-12 reveal-item">
+          <h2 class="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.03em] text-forest-900">
+            legacy bridge can process...
+          </h2>
+          <p class="mt-3 text-sage-600 text-base sm:text-lg">
+            One document. One AS/400 (IBM i) workflow. Every action reviewed by a person.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="reveal-item bg-forest-900 text-white rounded-3xl p-7 sm:p-8 flex flex-col justify-between gap-5">
+            <div class="w-12 h-12 rounded-2xl bg-forest-800 border border-limeaccent-400/30 text-limeaccent-400 flex items-center justify-center">
+              <i data-lucide="receipt" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h3 class="text-xl font-semibold">Invoice entry</h3>
+              <p class="mt-2 text-sage-200/90 text-sm sm:text-base leading-relaxed">
+                Read vendor invoices, check required fields and prepare the transaction in your AS/400 (IBM i) finance or accounts payable system.
+              </p>
+            </div>
+          </div>
+
+          <div class="reveal-item bg-forest-900 text-white rounded-3xl p-7 sm:p-8 flex flex-col justify-between gap-5">
+            <div class="w-12 h-12 rounded-2xl bg-forest-800 border border-limeaccent-400/30 text-limeaccent-400 flex items-center justify-center">
+              <i data-lucide="shopping-cart" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h3 class="text-xl font-semibold">Sales order entry</h3>
+              <p class="mt-2 text-sage-200/90 text-sm sm:text-base leading-relaxed">
+                Take incoming customer orders and prepare them in the correct AS/400 (IBM i) order screens with verified line items.
+              </p>
+            </div>
+          </div>
+
+          <div class="reveal-item bg-forest-900 text-white rounded-3xl p-7 sm:p-8 flex flex-col justify-between gap-5">
+            <div class="w-12 h-12 rounded-2xl bg-forest-800 border border-limeaccent-400/30 text-limeaccent-400 flex items-center justify-center">
+              <i data-lucide="shield-check" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h3 class="text-xl font-semibold">Insurance claims</h3>
+              <p class="mt-2 text-sage-200/90 text-sm sm:text-base leading-relaxed">
+                Extract claim information, follow the required screen sequence and hold the transaction for employee review.
+              </p>
+            </div>
+          </div>
+
+          <div class="reveal-item bg-forest-900 text-white rounded-3xl p-7 sm:p-8 flex flex-col justify-between gap-5">
+            <div class="w-12 h-12 rounded-2xl bg-forest-800 border border-limeaccent-400/30 text-limeaccent-400 flex items-center justify-center">
+              <i data-lucide="package-check" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h3 class="text-xl font-semibold">Purchase order entry</h3>
+              <p class="mt-2 text-sage-200/90 text-sm sm:text-base leading-relaxed">
+                Read supplier documents, identify product and quantity information and prepare the purchase order transaction.
+              </p>
+            </div>
+          </div>
+
+          <div class="reveal-item md:col-span-2 bg-forest-900 text-white rounded-3xl p-7 sm:p-9 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="flex items-start gap-5">
+              <div class="w-12 h-12 rounded-2xl bg-forest-800 border border-limeaccent-400/30 text-limeaccent-400 flex items-center justify-center shrink-0">
+                <i data-lucide="wrench" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <h3 class="text-xl sm:text-2xl font-semibold">Work orders</h3>
+                <p class="mt-2 text-sage-200/90 text-sm sm:text-base max-w-2xl leading-relaxed">
+                  Read work instructions, product details, dates and quantities and prepare the work order directly in your AS/400 (IBM i) manufacturing system.
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-3 shrink-0">
+              <button type="button" data-open-modal="demo" class="px-5 py-3 rounded-lg bg-limeaccent-400 text-forest-900 font-bold text-sm btn-lime-glow hover:bg-limeaccent-300 transition">
+                Book a demo
+              </button>
+              <button type="button" data-open-modal="contact" class="px-5 py-3 rounded-lg border border-white/35 text-white font-medium text-sm hover:bg-white/10 transition">
+                Contact us
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. PRODUCT ADVANTAGES -->
+    <section id="why-us" class="bg-forest-900 text-white py-16 sm:py-24">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
+        <div class="max-w-2xl reveal-item">
+          <span class="text-xs font-bold uppercase tracking-wider text-limeaccent-400">Why companies choose legacy bridge</span>
+          <h2 class="mt-2 text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.03em]">
+            Made specifically for AS/400 (IBM i) document entry.
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- 1. ACCURACY -->
+          <div class="lg:col-span-7 bg-[#DDE5E2] text-forest-900 rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-6 reveal-item">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-forest-700">Accuracy</span>
+              <h3 class="mt-1 text-2xl font-semibold">One product for the whole job</h3>
+              <p class="mt-1.5 text-sage-700 text-sm sm:text-base">
+                Designed around AS/400 (IBM i) screens, menu structures, field entry, and the way these business applications behave.
+              </p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center font-mono text-xs">
+              <div class="rounded-2xl bg-white border border-sage-300 p-4 space-y-1.5 shadow-sm">
+                <div class="text-[10px] font-bold text-sage-600">DOCUMENT</div>
+                <div class="px-2 py-1 rounded bg-limeaccent-400/70 text-forest-900 font-bold">760-57-6090</div>
+                <div class="px-2 py-1 rounded bg-limeaccent-400/70 text-forest-900 font-bold">118</div>
+              </div>
+              <div class="rounded-2xl bg-forest-900 text-white p-4 text-center space-y-2 shadow-md">
+                <div class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-limeaccent-400 text-forest-900 font-extrabold text-xs">LB</div>
+                <div class="flex flex-wrap justify-center gap-1 text-[10px]">
+                  <span id="lb-pill-0" class="px-2 py-0.5 rounded-full bg-limeaccent-400 text-forest-900 font-bold transition">&bull; Moving</span>
+                  <span id="lb-pill-1" class="px-2 py-0.5 rounded-full bg-forest-800 text-sage-300 transition">&bull; Typing</span>
+                  <span id="lb-pill-2" class="px-2 py-0.5 rounded-full bg-forest-800 text-sage-300 transition">&bull; Checking</span>
+                </div>
+              </div>
+              <div class="rounded-2xl bg-forest-950 text-limeaccent-400 p-4 space-y-1.5 border border-forest-700 shadow-sm">
+                <div class="text-[10px] text-sage-300">AS/400 (IBM i)</div>
+                <div class="flex justify-between"><span>SSN: 760-57</span><span>&#10003;</span></div>
+                <div class="flex justify-between"><span>CLI: 118</span><span>&#10003;</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. CAPACITY -->
+          <div class="lg:col-span-5 bg-[#DDE5E2] text-forest-900 rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-6 reveal-item">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-forest-700">Capacity</span>
+              <h3 class="mt-1 text-2xl font-semibold">Easier handling of busy periods</h3>
+              <p class="mt-1.5 text-sage-700 text-sm">
+                Process peak volumes without immediately hiring additional data-entry staff.
+              </p>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="relative w-16 h-20 shrink-0 hidden sm:block">
+                <div class="absolute inset-0 bg-white border border-sage-300 rounded-md -rotate-6"></div>
+                <div class="absolute inset-0 bg-white border border-sage-300 rounded-md rotate-3 flex items-center justify-center shadow-sm">
+                  <span class="w-6 h-6 rounded-full bg-limeaccent-400 text-forest-900 font-bold text-xs flex items-center justify-center">&#10003;</span>
+                </div>
+              </div>
+              <div class="flex-1 rounded-2xl bg-forest-900 text-white p-4 space-y-3 shadow-md">
+                <div class="flex items-center justify-between">
+                  <span class="w-7 h-7 rounded-full bg-forest-800 border border-limeaccent-400/50 text-limeaccent-400 font-mono text-[10px] font-bold flex items-center justify-center">DT</span>
+                  <span class="px-2 py-0.5 rounded-full bg-limeaccent-400/20 text-limeaccent-400 text-[10px] font-bold">&#10003; All Clear</span>
+                </div>
+                <div class="flex items-end justify-between gap-2">
+                  <div>
+                    <div class="text-3xl font-bold font-mono text-limeaccent-400 leading-none" id="capacity-count">11</div>
+                    <div class="text-[10px] font-mono uppercase tracking-wider text-sage-300 mt-1">Documents completed</div>
+                  </div>
+                  <button type="button" id="capacity-add-btn" class="px-2.5 py-1.5 rounded-lg bg-limeaccent-400 text-forest-900 text-[11px] font-bold hover:bg-limeaccent-300 transition">
+                    + Batch
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. FOCUS -->
+          <div class="lg:col-span-5 bg-[#DDE5E2] text-forest-900 rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-6 reveal-item">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-forest-700">Focus</span>
+              <h3 class="mt-1 text-2xl font-semibold">Employees focus on exceptions</h3>
+              <p class="mt-1.5 text-sage-700 text-sm">
+                Routine documents flow through while flagged edge cases surface cleanly for quick review.
+              </p>
+            </div>
+            <div class="grid grid-cols-12 gap-3 items-center">
+              <div id="exception-grid" class="col-span-5 grid grid-cols-4 gap-1.5"></div>
+              <div class="col-span-7 bg-white rounded-2xl border border-sage-300 p-3.5 shadow-sm space-y-2.5">
+                <div class="flex items-center justify-between text-[10px] font-mono">
+                  <span id="exception-pill" class="px-2 py-0.5 rounded-full bg-limeaccent-400 text-forest-900 font-bold">&bull; REVIEW</span>
+                  <span class="text-sage-600">original-claim.pdf</span>
+                </div>
+                <div class="px-2 py-1 rounded bg-limeaccent-400/40 font-mono text-[11px] font-bold text-forest-900">760-57-6090 &middot; 118</div>
+                <div class="flex gap-1.5">
+                  <button type="button" id="resolve-exception-btn" class="flex-1 py-1.5 rounded-lg bg-limeaccent-400 text-forest-900 text-[11px] font-bold hover:bg-limeaccent-300 transition">&#10003; Approve</button>
+                  <button type="button" id="reject-exception-btn" class="px-2.5 py-1.5 rounded-lg border border-sage-300 text-forest-900 text-[11px] font-semibold hover:bg-sage-100 transition">Reject</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. CONTROL -->
+          <div class="lg:col-span-7 bg-[#DDE5E2] text-forest-900 rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-6 reveal-item">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-forest-700">Control</span>
+              <h3 class="mt-1 text-2xl font-semibold">Human approval from the very first document</h3>
+              <p class="mt-1.5 text-sage-700 text-sm sm:text-base">
+                legacy bridge prepares the work while your employee remains the final decision-maker.
+              </p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono items-stretch">
+              <div class="rounded-2xl bg-forest-950 text-white p-4 flex flex-col justify-between gap-2">
+                <span class="text-[10px] text-limeaccent-400 font-bold">PREPARED</span>
+                <div class="text-[11px] text-sage-200">192.168.1.25<br />CPS101 Filled</div>
+                <div class="w-full h-1.5 rounded-full bg-forest-800 overflow-hidden">
+                  <div class="h-full bg-limeaccent-400 w-4/5"></div>
+                </div>
+              </div>
+              <div class="rounded-2xl bg-white border border-sage-300 p-4 flex flex-col items-center justify-between gap-2 text-center shadow-sm">
+                <span class="text-[10px] font-bold text-sage-600">YOUR EMPLOYEE</span>
+                <div class="w-10 h-10 rounded-full bg-forest-900 text-white font-bold flex items-center justify-center ring-4 ring-limeaccent-400">DT</div>
+                <div class="flex gap-1.5 w-full">
+                  <span class="flex-1 py-1 rounded bg-limeaccent-400 text-forest-900 font-bold text-[10px]">&#10003; Approve</span>
+                  <span class="px-2 py-1 rounded border border-sage-300 text-[10px]">Reject</span>
+                </div>
+              </div>
+              <div class="rounded-2xl bg-forest-900 border border-limeaccent-400/50 text-white p-4 flex flex-col justify-between gap-2">
+                <span class="text-[10px] text-limeaccent-400 font-bold">SUBMITTED</span>
+                <div class="text-limeaccent-400 font-bold text-sm">Posted &#10003;</div>
+                <div class="text-[10px] text-sage-300">Audit log saved</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-3xl bg-limeaccent-400 text-forest-900 p-7 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 reveal-item">
+          <div class="space-y-2">
+            <div class="text-2xl sm:text-3xl font-bold tracking-tight flex flex-wrap items-center gap-2">
+              <span>You buy the</span>
+              <span id="rotating-pill" class="inline-block px-4 py-1 rounded-full bg-forest-900 text-limeaccent-400 transition-all">approval</span>
+            </div>
+            <p class="text-forest-900/80 text-sm sm:text-base max-w-xl font-medium">
+              legacy bridge is built to complete a specific business process, not to give your team a collection of automation tools to maintain themselves.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-3 shrink-0">
+            <button type="button" data-open-modal="demo" class="px-6 py-3 rounded-lg bg-forest-900 text-white font-semibold text-sm hover:bg-forest-800 transition">
+              Book a demo
+            </button>
+            <button type="button" data-open-modal="contact" class="px-6 py-3 rounded-lg bg-white text-forest-900 border border-forest-900 font-semibold text-sm hover:bg-sage-100 transition">
+              Contact us
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. KEEP THE SYSTEM. REMOVE THE TYPING. -->
+    <section class="bg-sage-50 py-16 sm:py-24 border-t border-sage-200">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+          <div class="space-y-6 reveal-item">
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.03em] text-forest-900 leading-tight">
+              Keep the system.<br />Remove the typing.
+            </h2>
+            <p class="text-sage-600 text-base sm:text-lg leading-relaxed">
+              Your AS/400 (IBM i) runs core operations reliably. legacy bridge plugs into the terminal screens you already trust—without disrupting your ERP roadmap.
+            </p>
+            <div class="space-y-4 pt-2">
+              <div class="flex items-start gap-3.5">
+                <div class="w-8 h-8 rounded-xl bg-limeaccent-400 text-forest-900 flex items-center justify-center shrink-0">
+                  <i data-lucide="check" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h3 class="font-semibold text-forest-900">No ERP replacement</h3>
+                  <p class="text-sm text-sage-600">Keep every proven RPG/DDS program and business rule intact.</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3.5">
+                <div class="w-8 h-8 rounded-xl bg-limeaccent-400 text-forest-900 flex items-center justify-center shrink-0">
+                  <i data-lucide="check" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h3 class="font-semibold text-forest-900">No changes to your core AS/400 (IBM i) application</h3>
+                  <p class="text-sm text-sage-600">Works over standard 5250 terminal screens with zero invasive code edits.</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3.5">
+                <div class="w-8 h-8 rounded-xl bg-limeaccent-400 text-forest-900 flex items-center justify-center shrink-0">
+                  <i data-lucide="check" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h3 class="font-semibold text-forest-900">No automatic submission during proof</h3>
+                  <p class="text-sm text-sage-600">Every transaction pauses for your team's verification until you decide otherwise.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="reveal-item bg-forest-900 text-white rounded-3xl p-8 sm:p-10 shadow-md">
+            <div class="space-y-5">
+              <div class="flex items-center justify-between text-xs font-mono text-sage-300">
+                <span>ZERO-CHANGE ARCHITECTURE</span>
+                <span class="px-2.5 py-1 rounded-full bg-limeaccent-400/20 text-limeaccent-400 font-bold">TN5250 NATIVE</span>
+              </div>
+              <div class="rounded-2xl bg-forest-800/90 border border-white/10 p-5 space-y-3">
+                <div class="flex items-center justify-between text-sm font-medium">
+                  <span class="flex items-center gap-2"><i data-lucide="inbox" class="w-4 h-4 text-limeaccent-400"></i> Incoming Documents</span>
+                  <span class="text-xs font-mono text-sage-300">Email / SFTP / PDF</span>
+                </div>
+                <div class="h-px bg-white/10"></div>
+                <div class="flex items-center justify-between text-sm font-medium">
+                  <span class="flex items-center gap-2"><i data-lucide="cpu" class="w-4 h-4 text-limeaccent-400"></i> legacy bridge Engine</span>
+                  <span class="text-xs font-mono text-limeaccent-400">Vision + Rules</span>
+                </div>
+                <div class="h-px bg-white/10"></div>
+                <div class="flex items-center justify-between text-sm font-medium">
+                  <span class="flex items-center gap-2"><i data-lucide="user-check" class="w-4 h-4 text-limeaccent-400"></i> Team Review Gate</span>
+                  <span class="text-xs font-mono text-sage-300">1-Click Approve</span>
+                </div>
+                <div class="h-px bg-white/10"></div>
+                <div class="flex items-center justify-between text-sm font-medium">
+                  <span class="flex items-center gap-2"><i data-lucide="terminal" class="w-4 h-4 text-limeaccent-400"></i> Core AS/400 (IBM i)</span>
+                  <span class="text-xs font-mono text-limeaccent-400">Untouched &#10003;</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. INDUSTRIES CAROUSEL -->
+    <section id="industries" class="bg-white py-16 sm:py-24 border-t border-sage-200">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 reveal-item">
+          <div>
+            <h2 class="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-forest-900">
+              Where legacy bridge fits
+            </h2>
+            <p class="mt-2 text-sage-600 text-base">
+              Built for high-volume document operations running on IBM i / AS/400.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="ind-prev" aria-label="Previous industry" class="w-10 h-10 rounded-lg border border-sage-300 flex items-center justify-center text-forest-900 hover:bg-sage-100 transition">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </button>
+            <button type="button" id="ind-next" aria-label="Next industry" class="w-10 h-10 rounded-lg bg-forest-900 text-white flex items-center justify-center hover:bg-forest-800 transition">
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="industries-track" class="flex gap-5 overflow-x-auto no-scrollbar pb-4 snap-x snap-mandatory">
+          <article class="min-w-[280px] sm:min-w-[320px] snap-start bg-sage-50 rounded-3xl border border-sage-200 overflow-hidden flex flex-col">
+            <div class="h-2 bg-limeaccent-400"></div>
+            <div class="p-6 flex-1 flex flex-col justify-between gap-4">
+              <h3 class="text-xl font-semibold text-forest-900">Manufacturing</h3>
+              <p class="text-sm text-sage-600 leading-relaxed">Work orders, materials, production records, bills of materials and inventory movements.</p>
+            </div>
+          </article>
+          <article class="min-w-[280px] sm:min-w-[320px] snap-start bg-sage-50 rounded-3xl border border-sage-200 overflow-hidden flex flex-col">
+            <div class="h-2 bg-forest-700"></div>
+            <div class="p-6 flex-1 flex flex-col justify-between gap-4">
+              <h3 class="text-xl font-semibold text-forest-900">Distribution</h3>
+              <p class="text-sm text-sage-600 leading-relaxed">Sales orders, purchase orders, supplier documents, product information and stock updates.</p>
+            </div>
+          </article>
+          <article class="min-w-[280px] sm:min-w-[320px] snap-start bg-sage-50 rounded-3xl border border-sage-200 overflow-hidden flex flex-col">
+            <div class="h-2 bg-emerald-500"></div>
+            <div class="p-6 flex-1 flex flex-col justify-between gap-4">
+              <h3 class="text-xl font-semibold text-forest-900">Logistics &amp; warehousing</h3>
+              <p class="text-sm text-sage-600 leading-relaxed">Receiving documents, bills of lading, shipment records and warehouse updates.</p>
+            </div>
+          </article>
+          <article class="min-w-[280px] sm:min-w-[320px] snap-start bg-sage-50 rounded-3xl border border-sage-200 overflow-hidden flex flex-col">
+            <div class="h-2 bg-teal-600"></div>
+            <div class="p-6 flex-1 flex flex-col justify-between gap-4">
+              <h3 class="text-xl font-semibold text-forest-900">Insurance</h3>
+              <p class="text-sm text-sage-600 leading-relaxed">Claims, renewals, policy changes and authorization forms.</p>
+            </div>
+          </article>
+          <article class="min-w-[280px] sm:min-w-[320px] snap-start bg-sage-50 rounded-3xl border border-sage-200 overflow-hidden flex flex-col">
+            <div class="h-2 bg-forest-900"></div>
+            <div class="p-6 flex-1 flex flex-col justify-between gap-4">
+              <h3 class="text-xl font-semibold text-forest-900">Financial services</h3>
+              <p class="text-sm text-sage-600 leading-relaxed">Account forms, transaction documents and reconciliation records.</p>
+            </div>
+          </article>
+          <article class="min-w-[280px] sm:min-w-[320px] snap-start bg-sage-50 rounded-3xl border border-sage-200 overflow-hidden flex flex-col">
+            <div class="h-2 bg-limeaccent-500"></div>
+            <div class="p-6 flex-1 flex flex-col justify-between gap-4">
+              <h3 class="text-xl font-semibold text-forest-900">Healthcare &amp; pharmacy</h3>
+              <p class="text-sm text-sage-600 leading-relaxed">Patient forms, insurance claims, lab information and pharmacy records.</p>
+            </div>
+          </article>
+          <article class="min-w-[280px] sm:min-w-[320px] snap-start bg-sage-50 rounded-3xl border border-sage-200 overflow-hidden flex flex-col">
+            <div class="h-2 bg-emerald-700"></div>
+            <div class="p-6 flex-1 flex flex-col justify-between gap-4">
+              <h3 class="text-xl font-semibold text-forest-900">Retail &amp; wholesale</h3>
+              <p class="text-sm text-sage-600 leading-relaxed">Orders, returns, supplier invoices, product updates and warehouse documents.</p>
+            </div>
+          </article>
+          <article class="min-w-[280px] sm:min-w-[320px] snap-start bg-sage-50 rounded-3xl border border-sage-200 overflow-hidden flex flex-col">
+            <div class="h-2 bg-forest-800"></div>
+            <div class="p-6 flex-1 flex flex-col justify-between gap-4">
+              <h3 class="text-xl font-semibold text-forest-900">Custom AS/400 (IBM i) apps</h3>
+              <p class="text-sm text-sage-600 leading-relaxed">Packaged or custom AS/400 (IBM i) workflows available through supported terminal screens.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. DEMO COMPARISON TABLE -->
+    <section id="demo-compare" class="bg-sage-100 py-16 sm:py-24 border-t border-sage-200">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8 lg:px-12">
+        <div class="text-center max-w-2xl mx-auto mb-12 reveal-item">
+          <h2 class="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.03em] text-forest-900">
+            Book a legacy bridge demo
+          </h2>
+          <p class="mt-3 text-sage-600 text-base sm:text-lg">
+            See real proof on your actual document and workflow—not a generic slide deck.
+          </p>
+        </div>
+
+        <div class="overflow-x-auto reveal-item">
+          <table class="w-full min-w-[640px] border-separate border-spacing-0 rounded-3xl overflow-hidden shadow-sm">
+            <thead>
+              <tr>
+                <th class="bg-white text-left p-5 text-xs font-bold uppercase tracking-wider text-sage-600 border-b border-sage-200 w-1/4">Criteria</th>
+                <th class="bg-limeaccent-400 text-left p-5 text-sm sm:text-base font-bold text-forest-900 w-2/5">legacy bridge demo</th>
+                <th class="bg-sage-200 text-left p-5 text-sm sm:text-base font-semibold text-sage-700 w-1/3">Typical software demo</th>
+              </tr>
+            </thead>
+            <tbody class="text-sm">
+              <tr>
+                <td class="bg-white p-4 sm:p-5 font-semibold text-forest-900 border-b border-sage-200">Data</td>
+                <td class="bg-forest-900 text-white p-4 sm:p-5 border-b border-forest-800"><span class="text-limeaccent-400 font-bold mr-2">&#10003;</span>Your real sample document</td>
+                <td class="bg-white/80 text-sage-600 p-4 sm:p-5 border-b border-sage-200"><span class="text-sage-400 font-bold mr-2">&times;</span>Sanitized dummy files</td>
+              </tr>
+              <tr>
+                <td class="bg-white p-4 sm:p-5 font-semibold text-forest-900 border-b border-sage-200">Workflow</td>
+                <td class="bg-forest-900 text-white p-4 sm:p-5 border-b border-forest-800"><span class="text-limeaccent-400 font-bold mr-2">&#10003;</span>Your exact 5250 screen sequence</td>
+                <td class="bg-white/80 text-sage-600 p-4 sm:p-5 border-b border-sage-200"><span class="text-sage-400 font-bold mr-2">&times;</span>Pre-recorded generic screens</td>
+              </tr>
+              <tr>
+                <td class="bg-white p-4 sm:p-5 font-semibold text-forest-900 border-b border-sage-200">Environment</td>
+                <td class="bg-forest-900 text-white p-4 sm:p-5 border-b border-forest-800"><span class="text-limeaccent-400 font-bold mr-2">&#10003;</span>Controlled test or sandbox IBM i</td>
+                <td class="bg-white/80 text-sage-600 p-4 sm:p-5 border-b border-sage-200"><span class="text-sage-400 font-bold mr-2">&times;</span>Slide deck screenshots</td>
+              </tr>
+              <tr>
+                <td class="bg-white p-4 sm:p-5 font-semibold text-forest-900 border-b border-sage-200">Edge cases</td>
+                <td class="bg-forest-900 text-white p-4 sm:p-5 border-b border-forest-800"><span class="text-limeaccent-400 font-bold mr-2">&#10003;</span>Tested live with messy scans &amp; exceptions</td>
+                <td class="bg-white/80 text-sage-600 p-4 sm:p-5 border-b border-sage-200"><span class="text-sage-400 font-bold mr-2">&times;</span>Skipped during sales pitch</td>
+              </tr>
+              <tr>
+                <td class="bg-white p-4 sm:p-5 font-semibold text-forest-900 border-b border-sage-200">Verification</td>
+                <td class="bg-forest-900 text-white p-4 sm:p-5 border-b border-forest-800"><span class="text-limeaccent-400 font-bold mr-2">&#10003;</span>Side-by-side field accuracy check</td>
+                <td class="bg-white/80 text-sage-600 p-4 sm:p-5 border-b border-sage-200"><span class="text-sage-400 font-bold mr-2">&times;</span>High-level accuracy claims</td>
+              </tr>
+              <tr>
+                <td class="bg-white p-4 sm:p-5 font-semibold text-forest-900 border-b border-sage-200">Submission control</td>
+                <td class="bg-forest-900 text-white p-4 sm:p-5 border-b border-forest-800"><span class="text-limeaccent-400 font-bold mr-2">&#10003;</span>Pauses before final post for approval</td>
+                <td class="bg-white/80 text-sage-600 p-4 sm:p-5 border-b border-sage-200"><span class="text-sage-400 font-bold mr-2">&times;</span>Black-box automation</td>
+              </tr>
+              <tr>
+                <td class="bg-white p-4 sm:p-5 font-semibold text-forest-900 border-b border-sage-200">Evidence</td>
+                <td class="bg-forest-900 text-white p-4 sm:p-5 border-b border-forest-800"><span class="text-limeaccent-400 font-bold mr-2">&#10003;</span>Verifiable audit trail &amp; timing</td>
+                <td class="bg-white/80 text-sage-600 p-4 sm:p-5 border-b border-sage-200"><span class="text-sage-400 font-bold mr-2">&times;</span>Estimated ROI calculator</td>
+              </tr>
+              <tr>
+                <td class="bg-white p-4 sm:p-5 font-semibold text-forest-900">Access &amp; permissions</td>
+                <td class="bg-forest-900 text-white p-4 sm:p-5"><span class="text-limeaccent-400 font-bold mr-2">&#10003;</span>Locked IP, scoped user permissions</td>
+                <td class="bg-white/80 text-sage-600 p-4 sm:p-5"><span class="text-sage-400 font-bold mr-2">&times;</span>Broad IT integration required first</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. TEAM CREDIBILITY & FORTUNE 500 -->
+    <section class="bg-white py-16 sm:py-24">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+        <div class="bg-forest-900 text-white rounded-[2rem] p-7 sm:p-12 space-y-10 reveal-item">
+          <div class="max-w-3xl">
+            <h2 class="text-3xl sm:text-4xl font-semibold tracking-[-0.03em]">
+              Built by a team that serves Fortune 500 enterprises
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-center">
+            <div class="rounded-2xl bg-forest-800/80 border border-white/10 py-4 px-3 font-extrabold tracking-widest text-sm text-white/90">PUMA</div>
+            <div class="rounded-2xl bg-forest-800/80 border border-white/10 py-4 px-3 font-extrabold tracking-widest text-sm text-white/90">THE MET</div>
+            <div class="rounded-2xl bg-forest-800/80 border border-white/10 py-4 px-3 font-serif font-bold text-sm text-white/90">The New York Times</div>
+            <div class="rounded-2xl bg-forest-800/80 border border-white/10 py-4 px-3 font-bold tracking-wide text-xs text-white/90">BOY SCOUTS OF AMERICA</div>
+            <div class="rounded-2xl bg-forest-800/80 border border-white/10 py-4 px-3 font-bold tracking-wide text-xs text-white/90">UNIVERSITY OF MICHIGAN</div>
+            <div class="rounded-2xl bg-limeaccent-400/20 border border-limeaccent-400/40 py-4 px-3 font-bold text-sm text-limeaccent-400">+500 more</div>
+          </div>
+
+          <div class="bg-forest-800/90 border border-white/10 rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div class="space-y-3 max-w-2xl">
+              <p id="team-quote-text" class="text-lg sm:text-xl font-medium text-white leading-relaxed">
+                &ldquo;We engineered legacy bridge to understand 5250 screens visually and contextually, so minor layout shifts never break your production workflow.&rdquo;
+              </p>
+              <div id="team-quote-role" class="text-sm font-semibold text-limeaccent-400">Platform Architecture Team &middot; legacy bridge</div>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0" role="tablist" aria-label="Select team perspective">
+              <button type="button" data-quote-idx="0" class="quote-avatar-btn w-11 h-11 rounded-full bg-limeaccent-400 text-forest-900 font-bold text-xs ring-2 ring-limeaccent-400 transition">PA</button>
+              <button type="button" data-quote-idx="1" class="quote-avatar-btn w-11 h-11 rounded-full bg-forest-900 text-sage-200 font-bold text-xs border border-white/20 hover:border-limeaccent-400 transition">SE</button>
+              <button type="button" data-quote-idx="2" class="quote-avatar-btn w-11 h-11 rounded-full bg-forest-900 text-sage-200 font-bold text-xs border border-white/20 hover:border-limeaccent-400 transition">AI</button>
+              <button type="button" data-quote-idx="3" class="quote-avatar-btn w-11 h-11 rounded-full bg-forest-900 text-sage-200 font-bold text-xs border border-white/20 hover:border-limeaccent-400 transition">CS</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2 text-xs font-mono text-sage-200">
+            <span class="px-3 py-1.5 rounded-full bg-forest-800 border border-white/10">ISO 9001</span>
+            <span class="px-3 py-1.5 rounded-full bg-forest-800 border border-white/10">ISO/IEC 27001</span>
+            <span class="px-3 py-1.5 rounded-full bg-forest-800 border border-white/10">ISO/IEC 27017</span>
+            <span class="px-3 py-1.5 rounded-full bg-forest-800 border border-white/10">PCI DSS Compliant Infrastructure</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. TESTIMONIALS -->
+    <section class="bg-sage-50 py-16 sm:py-24 border-t border-sage-200">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div class="lg:col-span-5 lg:sticky lg:top-28 space-y-5 reveal-item">
+            <div class="flex items-center gap-1 text-limeaccent-500">
+              <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+              <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+              <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+              <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+              <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-forest-900 leading-tight">
+              What people say once the typing stops
+            </h2>
+            <p class="text-sage-600 text-base">
+              Operations leaders who replaced repetitive AS/400 keystrokes with human-approved automation.
+            </p>
+            <div class="rounded-3xl bg-forest-900 text-white p-6 space-y-3">
+              <div class="text-xs font-mono uppercase tracking-wider text-limeaccent-400">Operational Impact</div>
+              <div class="text-2xl font-semibold">From hours of manual keying to seconds of review.</div>
+              <div class="text-xs text-sage-300">Verified in live IBM i production environments.</div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-5">
+            <blockquote class="reveal-item bg-white rounded-3xl border border-sage-200 p-7 sm:p-8 shadow-sm space-y-4">
+              <p class="text-forest-900 text-base sm:text-lg leading-relaxed font-medium">
+                &ldquo;We didn't have to touch our AS/400 code or retrain the whole department. legacy bridge started with one document queue, proved the accuracy on our real screens, and gave our staff hours back every single day.&rdquo;
+              </p>
+              <footer class="flex items-center justify-between pt-3 border-t border-sage-200">
+                <div>
+                  <div class="font-bold text-forest-900 text-sm">Mei-Lin Chao</div>
+                  <div class="text-xs text-sage-600">Operations Lead</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-limeaccent-400/40 text-forest-900 text-[11px] font-bold">AS/400 Claims</span>
+              </footer>
+            </blockquote>
+
+            <blockquote class="reveal-item bg-white rounded-3xl border border-sage-200 p-7 sm:p-8 shadow-sm space-y-4">
+              <p class="text-forest-900 text-base sm:text-lg leading-relaxed font-medium">
+                &ldquo;Having the system pause right before submission made our compliance and finance teams comfortable from day one. Approvals take seconds, and typing errors disappeared.&rdquo;
+              </p>
+              <footer class="flex items-center justify-between pt-3 border-t border-sage-200">
+                <div>
+                  <div class="font-bold text-forest-900 text-sm">Sofia Almeida</div>
+                  <div class="text-xs text-sage-600">Finance &amp; AP Operations</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-limeaccent-400/40 text-forest-900 text-[11px] font-bold">Invoice Entry</span>
+              </footer>
+            </blockquote>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13. SCANDIWEB ANNOUNCEMENT CARD -->
+    <section class="bg-white py-10 sm:py-16">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+        <div class="reveal-item bg-limeaccent-400 rounded-[2rem] p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <span class="inline-block px-3 py-1 rounded-full bg-forest-900 text-limeaccent-400 text-xs font-bold uppercase tracking-wider">Announcement</span>
+            <h2 class="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-forest-900 leading-tight">
+              legacy bridge is now part of scandiweb
+            </h2>
+            <p class="text-forest-900/80 text-base leading-relaxed max-w-xl">
+              Combining specialized AS/400 (IBM i) document automation with enterprise-scale engineering and ISO-certified delivery infrastructure.
+            </p>
+            <button type="button" data-open-modal="announcement" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-forest-900 text-white font-medium text-sm hover:bg-forest-800 transition">
+              Read the announcement <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="lg:col-span-5">
+            <div class="rounded-3xl bg-forest-900 text-white p-7 flex flex-col justify-between gap-6">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-lg tracking-tight">legacy bridge</span>
+                <span class="text-limeaccent-400 font-mono text-xl">&times;</span>
+                <span class="font-extrabold text-lg tracking-tight text-limeaccent-400">scandiweb</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-xs font-mono">
+                <div class="p-3 rounded-xl bg-forest-800">
+                  <div class="text-limeaccent-400 font-bold text-base">500+</div>
+                  <div class="text-sage-300 mt-0.5">Enterprise clients</div>
+                </div>
+                <div class="p-3 rounded-xl bg-forest-800">
+                  <div class="text-limeaccent-400 font-bold text-base">4&times; ISO/PCI</div>
+                  <div class="text-sage-300 mt-0.5">Security standards</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14. FAQ SECTION -->
+    <section id="faq" class="bg-white py-16 sm:py-24 border-t border-sage-200">
+      <div class="max-w-4xl mx-auto px-5 sm:px-8 lg:px-12">
+        <div class="text-center mb-10 reveal-item">
+          <h2 class="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.03em] text-forest-900">
+            More questions? More answers.
+          </h2>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2 mb-8" role="tablist">
+          <button type="button" data-faq-cat="all" class="faq-tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-forest-900 text-white transition">All</button>
+          <button type="button" data-faq-cat="tech" class="faq-tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-sage-100 text-forest-900 hover:bg-sage-200 transition">AS/400 &amp; technology</button>
+          <button type="button" data-faq-cat="proof" class="faq-tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-sage-100 text-forest-900 hover:bg-sage-200 transition">The proof</button>
+          <button type="button" data-faq-cat="control" class="faq-tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-sage-100 text-forest-900 hover:bg-sage-200 transition">Control &amp; approvals</button>
+          <button type="button" data-faq-cat="docs" class="faq-tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-sage-100 text-forest-900 hover:bg-sage-200 transition">Documents &amp; company</button>
+        </div>
+
+        <div id="faq-list" class="space-y-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 15. FOOTER & GIANT WORDMARK CTA -->
+  <footer class="bg-sage-50 pt-10 pb-8 px-5 sm:px-8 lg:px-12">
+    <div class="max-w-7xl mx-auto">
+      <div class="bg-forest-900 text-white rounded-[2rem] p-8 sm:p-12 lg:p-14">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-8 pb-10 border-b border-white/10 text-sm">
+          <div class="space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-limeaccent-400">Product</div>
+            <ul class="space-y-2 text-sage-200">
+              <li><a href="#solutions" class="hover:text-white transition">Solutions</a></li>
+              <li><a href="#use-cases" class="hover:text-white transition">Use cases</a></li>
+              <li><a href="#use-cases" class="hover:text-white transition">Case studies</a></li>
+              <li><a href="#demo-compare" class="hover:text-white transition">Pricing &amp; Demo</a></li>
+            </ul>
+          </div>
+          <div class="space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-limeaccent-400">Company</div>
+            <ul class="space-y-2 text-sage-200">
+              <li><a href="#how-it-works" class="hover:text-white transition">How it works</a></li>
+              <li><a href="#why-us" class="hover:text-white transition">Why us</a></li>
+              <li><a href="#faq" class="hover:text-white transition">FAQ</a></li>
+              <li><button type="button" data-open-modal="contact" class="hover:text-white transition">Contact</button></li>
+            </ul>
+          </div>
+          <div class="space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-limeaccent-400">Explore</div>
+            <ul class="space-y-2 text-sage-200">
+              <li><a href="#industries" class="hover:text-white transition">Industries</a></li>
+              <li><a href="#demo-compare" class="hover:text-white transition">Compare demos</a></li>
+              <li><button type="button" data-open-modal="announcement" class="hover:text-white transition">Scandiweb News</button></li>
+            </ul>
+          </div>
+          <div class="space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-limeaccent-400">Focus Areas</div>
+            <p class="text-sage-300 text-xs leading-relaxed">
+              Legacy system automation &middot; Mainframe automation &middot; Document AI &middot; Data entry automation &middot; AI RPA for IBM i (AS/400).
+            </p>
+          </div>
+        </div>
+
+        <div class="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-sage-300">
+          <div>&copy; 2026 legacy bridge. All rights reserved. AS/400 and IBM i are trademarks of IBM.</div>
+          <div class="font-semibold text-limeaccent-400">Proudly backed by scandiweb</div>
+        </div>
+      </div>
+
+      <div class="relative py-12 sm:py-16 flex flex-col items-center justify-center overflow-hidden">
+        <div aria-hidden="true" class="text-[clamp(3.2rem,12vw,9.5rem)] font-bold tracking-tighter text-forest-900/10 select-none leading-none text-center">
+          legacy bridge
+        </div>
+        <div class="sm:absolute sm:inset-0 flex flex-wrap items-center justify-center gap-3 mt-4 sm:mt-0">
+          <button type="button" data-open-modal="demo" class="px-7 py-3.5 rounded-lg bg-limeaccent-400 text-forest-900 font-bold text-sm sm:text-base btn-lime-glow hover:bg-limeaccent-300 transition">
+            Book a demo
+          </button>
+          <button type="button" data-open-modal="contact" class="px-7 py-3.5 rounded-lg bg-white text-forest-900 border border-forest-900 font-semibold text-sm sm:text-base shadow-sm hover:bg-sage-100 transition">
+            Contact us
+          </button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scroll to Top Button -->
+  <button type="button" id="scroll-top-btn" aria-label="Scroll to top" class="fixed bottom-5 right-5 z-30 w-11 h-11 rounded-full bg-forest-900 text-limeaccent-400 shadow-lg flex items-center justify-center opacity-0 pointer-events-none transition-all hover:bg-forest-800">
+    <i data-lucide="arrow-up" class="w-5 h-5"></i>
+  </button>
+
+  <!-- Interactive Modal Dialog -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 bg-forest-950/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <button type="button" id="close-modal-btn" aria-label="Close dialog" class="absolute top-5 right-5 w-9 h-9 rounded-lg border border-sage-200 flex items-center justify-center text-forest-900 hover:bg-sage-100 transition">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      if (window.lucide) window.lucide.createIcons();
+
+      const annBar = document.getElementById('announcement-bar');
+      const closeAnnBtn = document.getElementById('close-announcement');
+      if (closeAnnBtn && annBar) {
+        closeAnnBtn.addEventListener('click', () => annBar.classList.add('hidden'));
+      }
+
+      const menuOverlay = document.getElementById('menu-overlay');
+      const openMenuBtn = document.getElementById('open-menu-btn');
+      const closeMenuBtn = document.getElementById('close-menu-btn');
+      function closeMenu() {
+        if (!menuOverlay) return;
+        menuOverlay.classList.add('hidden');
+        menuOverlay.classList.remove('flex');
+      }
+      if (openMenuBtn && menuOverlay) {
+        openMenuBtn.addEventListener('click', () => {
+          menuOverlay.classList.remove('hidden');
+          menuOverlay.classList.add('flex');
+        });
+      }
+      if (closeMenuBtn) closeMenuBtn.addEventListener('click', closeMenu);
+      document.querySelectorAll('.menu-nav-link').forEach((l) => l.addEventListener('click', closeMenu));
+
+      // HERO CONVEYOR + RING + BEAM + TERMINAL ANIMATION
+      const conveyorViewport = document.getElementById('conveyor-viewport');
+      const binaryBeam = document.getElementById('hero-binary-beam');
+      const termBars = Array.from(document.querySelectorAll('#hero-term-lines .term-bar'));
+      const animToggleBtn = document.getElementById('hero-anim-toggle');
+
+      const docCatalog = [
+        { title: 'Invoice', bars: [52, 74, 88, 64, 22, 76, 48, 62] },
+        { title: 'PO', bars: [46, 68, 92, 78, 18, 70, 52, 66] },
+        { title: 'RX claim', bars: [58, 82, 70, 88, 28, 64, 74, 54] }
+      ];
+
+      const slotY = [-145, 178, 500, 760];
+      const RING_CIRC = 2 * Math.PI * 16;
+
+      const cardNodes = [];
+      let activeDocIndex = 1;
+      let animPaused = false;
+      let cycleTimeout = null;
+      let progressFrame = null;
+
+      function buildCardEl(doc, slotIdx) {
+        const wrap = document.createElement('div');
+        wrap.className = 'conveyor-card';
+        wrap.style.transform = `translateY(${slotY[slotIdx]}px)`;
+        wrap.innerHTML = `
+          <div class="doc-sheet w-full h-[230px] sm:h-[260px] p-5 sm:p-6 flex flex-col justify-between">
+            <div class="pt-4">
+              <div class="doc-title text-center text-xl sm:text-2xl font-bold tracking-tight text-forest-900">${doc.title}</div>
+              <div class="mt-6 space-y-2.5">
+                <div class="h-[3px] w-3/4 mx-auto rounded-full bg-sage-300/80"></div>
+                <div class="h-[3px] w-11/12 mx-auto rounded-full bg-sage-300/70"></div>
+                <div class="h-[3px] w-2/3 mx-auto rounded-full bg-sage-300/60"></div>
+              </div>
+            </div>
+            <div class="flex items-center justify-center pb-1">
+              <div class="doc-indicator w-10 h-10 flex items-center justify-center relative">
+                <svg viewBox="0 0 40 40" class="doc-ring w-9 h-9 -rotate-90">
+                  <circle cx="20" cy="20" r="16" fill="none" stroke="#E5ECE9" stroke-width="4" />
+                  <circle class="doc-ring-arc" cx="20" cy="20" r="16" fill="none" stroke="#C8FF4D" stroke-width="4" stroke-linecap="round"
+                    stroke-dasharray="${RING_CIRC}" stroke-dashoffset="${RING_CIRC}" />
+                </svg>
+                <div class="doc-check hidden w-8 h-8 rounded-lg bg-forest-900 text-limeaccent-400 items-center justify-center font-bold text-sm">&#10003;</div>
+              </div>
+            </div>
+          </div>
+        `;
+        return wrap;
+      }
+
+      function initConveyor() {
+        if (!conveyorViewport) return;
+        conveyorViewport.innerHTML = '';
+        cardNodes.length = 0;
+        const initialOrder = [0, 1, 2, 0];
+        initialOrder.forEach((docIdx, slotIdx) => {
+          const el = buildCardEl(docCatalog[docIdx], slotIdx);
+          if (slotIdx === 0) {
+            el.querySelector('.doc-ring').classList.add('hidden');
+            const chk = el.querySelector('.doc-check');
+            chk.classList.remove('hidden');
+            chk.classList.add('flex');
+          }
+          if (slotIdx === 2 || slotIdx === 3) {
+            el.querySelector('.doc-ring').style.opacity = '0';
+          }
+          conveyorViewport.appendChild(el);
+          cardNodes.push({ el, docIdx, slotIdx });
+        });
+      }
+
+      function resetTerminalBars() {
+        termBars.forEach((bar) => {
+          bar.style.transition = 'none';
+          bar.style.width = '0%';
+        });
+        if (termBars[0]) void termBars[0].offsetWidth;
+        termBars.forEach((bar) => {
+          bar.style.transition = 'width 0.28s cubic-bezier(0.2, 0.8, 0.2, 1)';
+        });
+      }
+
+      function runScanCycle() {
+        if (animPaused) return;
+        const centerCard = cardNodes.find((c) => c.slotIdx === 1);
+        if (!centerCard) return;
+
+        const doc = docCatalog[centerCard.docIdx];
+        const ringSvg = centerCard.el.querySelector('.doc-ring');
+        const ringArc = centerCard.el.querySelector('.doc-ring-arc');
+        const checkBox = centerCard.el.querySelector('.doc-check');
+
+        ringSvg.classList.remove('hidden');
+        ringSvg.style.opacity = '1';
+        checkBox.classList.add('hidden');
+        checkBox.classList.remove('flex');
+        ringArc.style.strokeDashoffset = String(RING_CIRC);
+
+        resetTerminalBars();
+        if (binaryBeam) binaryBeam.style.opacity = '1';
+
+        const duration = 2600;
+        const start = performance.now();
+        let lastBarTyped = -1;
+
+        function tick(now) {
+          if (animPaused) return;
+          const elapsed = now - start;
+          const t = Math.min(elapsed / duration, 1);
+
+          ringArc.style.strokeDashoffset = String(RING_CIRC * (1 - t));
+
+          const barIndex = Math.min(Math.floor(t * termBars.length), termBars.length - 1);
+          if (barIndex > lastBarTyped) {
+            const cursorEl = document.getElementById('hero-term-cursor');
+            for (let i = lastBarTyped + 1; i <= barIndex; i++) {
+              const targetPct = doc.bars[i] || 60;
+              termBars[i].style.width = `${targetPct}%`;
+              if (cursorEl && termBars[i].parentElement) {
+                termBars[i].parentElement.appendChild(cursorEl);
+              }
+            }
+            lastBarTyped = barIndex;
+          }
+
+          if (t < 1) {
+            progressFrame = requestAnimationFrame(tick);
+          } else {
+            ringSvg.classList.add('hidden');
+            checkBox.classList.remove('hidden');
+            checkBox.classList.add('flex');
+            if (binaryBeam) binaryBeam.style.opacity = '0.18';
+
+            cycleTimeout = setTimeout(() => {
+              if (!animPaused) advanceConveyor();
+            }, 650);
+          }
+        }
+
+        progressFrame = requestAnimationFrame(tick);
+      }
+
+      function advanceConveyor() {
+        cardNodes.forEach((item) => {
+          item.slotIdx -= 1;
+          if (item.slotIdx < 0) {
+            item.slotIdx = 3;
+            activeDocIndex = (activeDocIndex + 1) % docCatalog.length;
+            item.docIdx = (activeDocIndex + 1) % docCatalog.length;
+            item.el.style.transition = 'none';
+            item.el.style.transform = `translateY(${slotY[3]}px)`;
+            item.el.querySelector('.doc-title').textContent = docCatalog[item.docIdx].title;
+            const ringSvg = item.el.querySelector('.doc-ring');
+            const ringArc = item.el.querySelector('.doc-ring-arc');
+            const chk = item.el.querySelector('.doc-check');
+            ringSvg.classList.remove('hidden');
+            ringSvg.style.opacity = '0';
+            ringArc.style.strokeDashoffset = String(RING_CIRC);
+            chk.classList.add('hidden');
+            chk.classList.remove('flex');
+            void item.el.offsetWidth;
+            item.el.style.transition = 'transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease';
+          } else {
+            item.el.style.transform = `translateY(${slotY[item.slotIdx]}px)`;
+          }
+        });
+
+        cycleTimeout = setTimeout(() => {
+          if (!animPaused) runScanCycle();
+        }, 760);
+      }
+
+      if (animToggleBtn) {
+        animToggleBtn.addEventListener('click', () => {
+          animPaused = !animPaused;
+          animToggleBtn.textContent = animPaused ? 'Resume animation' : 'Pause animation';
+          if (animPaused) {
+            if (progressFrame) cancelAnimationFrame(progressFrame);
+            if (cycleTimeout) clearTimeout(cycleTimeout);
+          } else {
+            runScanCycle();
+          }
+        });
+      }
+
+      initConveyor();
+      runScanCycle();
+
+      // SCROLL-DRIVEN REVEALS & WINDING TIMELINE PROGRESS
+      const revealEls = document.querySelectorAll('.reveal-item');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add('is-visible');
+              io.unobserve(e.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        revealEls.forEach((el) => io.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('is-visible'));
+      }
+
+      const timelineContainer = document.getElementById('timeline-container');
+      const timelineFill = document.getElementById('timeline-lime-fill');
+      const timelineSteps = Array.from(document.querySelectorAll('.timeline-step'));
+
+      function updateTimelineOnScroll() {
+        if (!timelineContainer || !timelineFill) return;
+        const rect = timelineContainer.getBoundingClientRect();
+        const winH = window.innerHeight;
+        const progress = Math.max(0.08, Math.min(1, (winH * 0.55 - rect.top) / Math.max(1, rect.height)));
+        timelineFill.style.height = `${Math.round(progress * 100)}%`;
+
+        timelineSteps.forEach((step) => {
+          const sRect = step.getBoundingClientRect();
+          const passed = sRect.top < winH * 0.6;
+          const active = sRect.top < winH * 0.6 && sRect.bottom > winH * 0.25;
+          const node = step.querySelector('.timeline-node');
+          const card = step.querySelector('.timeline-card');
+          if (node) {
+            node.classList.toggle('bg-forest-900', passed);
+            node.classList.toggle('text-limeaccent-400', passed);
+            node.classList.toggle('bg-sage-200', !passed);
+            node.classList.toggle('text-sage-700', !passed);
+          }
+          if (card) {
+            card.classList.toggle('lime-glow', active);
+          }
+        });
+      }
+      window.addEventListener('scroll', updateTimelineOnScroll, { passive: true });
+      updateTimelineOnScroll();
+
+      // ACCURACY LB STATUS PILL CYCLE
+      const lbPills = [
+        document.getElementById('lb-pill-0'),
+        document.getElementById('lb-pill-1'),
+        document.getElementById('lb-pill-2')
+      ];
+      let lbStep = 0;
+      setInterval(() => {
+        lbStep = (lbStep + 1) % 3;
+        lbPills.forEach((pill, i) => {
+          if (!pill) return;
+          const on = i === lbStep;
+          pill.className = on
+            ? 'px-2 py-0.5 rounded-full bg-limeaccent-400 text-forest-900 font-bold transition'
+            : 'px-2 py-0.5 rounded-full bg-forest-800 text-sage-300 transition';
+        });
+      }, 1400);
+
+      // Step 1 File Selector
+      const step1Label = document.getElementById('step1-selected-label');
+      document.querySelectorAll('.step1-file-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const file = btn.getAttribute('data-step1-file');
+          if (step1Label) step1Label.textContent = file;
+          document.querySelectorAll('.step1-file-btn').forEach((b) => {
+            const isSelected = b === btn;
+            b.className = isSelected
+              ? 'step1-file-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border-2 border-forest-900 bg-limeaccent-400/30 text-left text-xs sm:text-sm font-mono font-semibold transition'
+              : 'step1-file-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-sage-200 text-left text-xs sm:text-sm font-mono hover:bg-sage-50 transition';
+          });
+        });
+      });
+
+      // Step 3 Safety Toggle
+      let safetyPaused = false;
+      const toggleSafetyBtn = document.getElementById('toggle-safety-btn');
+      const safetyBadge = document.getElementById('safety-status-badge');
+      if (toggleSafetyBtn && safetyBadge) {
+        toggleSafetyBtn.addEventListener('click', () => {
+          safetyPaused = !safetyPaused;
+          safetyBadge.textContent = safetyPaused ? 'PAUSED BY USER' : 'ACTIVE GUARD';
+          safetyBadge.className = safetyPaused
+            ? 'px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold'
+            : 'px-2.5 py-1 rounded-full bg-limeaccent-400/50 text-forest-900 text-[11px] font-bold';
+          toggleSafetyBtn.textContent = safetyPaused ? 'Resume' : 'Pause / Stop';
+        });
+      }
+
+      // Step 6 Approve / Reject
+      const step6Badge = document.getElementById('step6-badge');
+      const step6Feedback = document.getElementById('step6-feedback');
+      const step6Approve = document.getElementById('step6-approve');
+      const step6Reject = document.getElementById('step6-reject');
+      if (step6Approve && step6Badge && step6Feedback) {
+        step6Approve.addEventListener('click', () => {
+          step6Badge.textContent = 'APPROVED';
+          step6Badge.className = 'px-2.5 py-1 rounded-md bg-limeaccent-400 text-forest-900 text-[11px] font-bold tracking-wider';
+          step6Feedback.textContent = 'Transaction approved and submitted cleanly to AS/400 (CPS101).';
+        });
+      }
+      if (step6Reject && step6Badge && step6Feedback) {
+        step6Reject.addEventListener('click', () => {
+          step6Badge.textContent = 'REJECTED';
+          step6Badge.className = 'px-2.5 py-1 rounded-md bg-red-100 text-red-800 text-[11px] font-bold tracking-wider';
+          step6Feedback.textContent = 'Transaction held — nothing was submitted to AS/400.';
+        });
+      }
+
+      // Step 7 Mode Selector
+      const step7Descs = {
+        upload: 'Upload additional sample documents to test edge cases before scaling.',
+        autonomous: 'Recommended: Move verified workflows into production with configurable approval thresholds.',
+        stop: 'Stop at any point after the controlled proof with zero lock-in.'
+      };
+      const step7DescEl = document.getElementById('step7-desc');
+      document.querySelectorAll('.step7-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.getAttribute('data-step7-mode');
+          if (step7DescEl) step7DescEl.textContent = step7Descs[mode] || '';
+          document.querySelectorAll('.step7-mode-btn').forEach((b) => {
+            const active = b === btn;
+            b.className = active
+              ? 'step7-mode-btn p-4 rounded-2xl bg-limeaccent-400 text-forest-900 border-2 border-limeaccent-400 transition'
+              : 'step7-mode-btn p-4 rounded-2xl bg-forest-800 text-white border border-white/15 hover:border-limeaccent-400/50 transition';
+          });
+        });
+      });
+
+      // Capacity Counter
+      let completedCount = 11;
+      const capEl = document.getElementById('capacity-count');
+      const capBtn = document.getElementById('capacity-add-btn');
+      if (capBtn && capEl) {
+        capBtn.addEventListener('click', () => {
+          completedCount += 4;
+          capEl.textContent = String(completedCount);
+        });
+      }
+
+      // Focus 4x4 Exception Grid
+      let exceptionState = 'review';
+      const exGrid = document.getElementById('exception-grid');
+      const exPill = document.getElementById('exception-pill');
+      const exApproveBtn = document.getElementById('resolve-exception-btn');
+      const exRejectBtn = document.getElementById('reject-exception-btn');
+
+      function renderExceptionGrid() {
+        if (!exGrid) return;
+        exGrid.innerHTML = '';
+        for (let i = 1; i <= 16; i++) {
+          const isTarget = i === 10 && exceptionState === 'review';
+          const cell = document.createElement('div');
+          cell.className = isTarget
+            ? 'h-7 rounded-md bg-white border-2 border-limeaccent-400 shadow-[0_0_12px_rgba(200,255,77,0.85)] text-forest-900 font-mono text-[10px] font-extrabold flex items-center justify-center'
+            : 'h-7 rounded-md bg-white/70 border border-sage-300 text-sage-600 font-mono text-[9px] flex items-center justify-center';
+          cell.textContent = isTarget ? '!' : '✓';
+          exGrid.appendChild(cell);
+        }
+        if (exPill) {
+          if (exceptionState === 'review') {
+            exPill.textContent = '• REVIEW';
+            exPill.className = 'px-2 py-0.5 rounded-full bg-limeaccent-400 text-forest-900 font-bold';
+          } else if (exceptionState === 'approved') {
+            exPill.textContent = '✓ APPROVED';
+            exPill.className = 'px-2 py-0.5 rounded-full bg-forest-900 text-limeaccent-400 font-bold';
+          } else {
+            exPill.textContent = '× REJECTED';
+            exPill.className = 'px-2 py-0.5 rounded-full bg-red-100 text-red-800 font-bold';
+          }
+        }
+      }
+
+      if (exApproveBtn) {
+        exApproveBtn.addEventListener('click', () => {
+          exceptionState = exceptionState === 'approved' ? 'review' : 'approved';
+          renderExceptionGrid();
+        });
+      }
+      if (exRejectBtn) {
+        exRejectBtn.addEventListener('click', () => {
+          exceptionState = exceptionState === 'rejected' ? 'review' : 'rejected';
+          renderExceptionGrid();
+        });
+      }
+      renderExceptionGrid();
+
+      // Rotating Pill
+      const words = ['approval', 'result', 'evidence', 'control'];
+      let wordIdx = 0;
+      const pillEl = document.getElementById('rotating-pill');
+      if (pillEl) {
+        setInterval(() => {
+          wordIdx = (wordIdx + 1) % words.length;
+          pillEl.textContent = words[wordIdx];
+        }, 2400);
+      }
+
+      // Industries Carousel
+      const indTrack = document.getElementById('industries-track');
+      const indPrev = document.getElementById('ind-prev');
+      const indNext = document.getElementById('ind-next');
+      if (indPrev && indTrack) indPrev.addEventListener('click', () => indTrack.scrollBy({ left: -340, behavior: 'smooth' }));
+      if (indNext && indTrack) indNext.addEventListener('click', () => indTrack.scrollBy({ left: 340, behavior: 'smooth' }));
+
+      // Team Quote Switcher
+      const teamQuotes = [
+        { text: '“We engineered legacy bridge to understand 5250 screens visually and contextually, so minor layout shifts never break your production workflow.”', role: 'Platform Architecture Team · legacy bridge' },
+        { text: '“Security is built into every step—from IP-locked terminal sessions to immutable audit trails and strict ISO/IEC 27001 controls.”', role: 'Security & Compliance Team · legacy bridge' },
+        { text: '“Combining OCR with vision models lets us extract messy scans, faxed claims, and multi-page invoices with high field accuracy.”', role: 'Document AI Engineering · legacy bridge' },
+        { text: '“Customers start with a single real document and see proof in their own AS/400 environment before committing to a broader rollout.”', role: 'Enterprise Delivery Team · scandiweb' }
+      ];
+      const quoteTextEl = document.getElementById('team-quote-text');
+      const quoteRoleEl = document.getElementById('team-quote-role');
+      document.querySelectorAll('.quote-avatar-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-quote-idx'));
+          const q = teamQuotes[idx] || teamQuotes[0];
+          if (quoteTextEl) quoteTextEl.textContent = q.text;
+          if (quoteRoleEl) quoteRoleEl.textContent = q.role;
+          document.querySelectorAll('.quote-avatar-btn').forEach((b) => {
+            const active = b === btn;
+            b.className = active
+              ? 'quote-avatar-btn w-11 h-11 rounded-full bg-limeaccent-400 text-forest-900 font-bold text-xs ring-2 ring-limeaccent-400 transition'
+              : 'quote-avatar-btn w-11 h-11 rounded-full bg-forest-900 text-sage-200 font-bold text-xs border border-white/20 hover:border-limeaccent-400 transition';
+          });
+        });
+      });
+
+      // FAQ Filter Tabs & Accordions
+      const faqItems = [
+        { cat: 'tech', q: 'Do we need to modify our existing AS/400 (IBM i) programs or add APIs?', a: 'No. legacy bridge operates through standard 5250 terminal screens—the same screens your team uses today—requiring zero changes to your RPG/DDS code or core ERP.' },
+        { cat: 'tech', q: 'Does it work with custom-built IBM i applications?', a: 'Yes. Both packaged and custom AS/400 (IBM i) workflows accessible through supported terminal screens are supported.' },
+        { cat: 'proof', q: 'How does the controlled proof work?', a: 'You choose one real document type and show us the current screen workflow. We configure the security rules and run legacy bridge so it prepares the transaction and stops right before final submission for your team to review.' },
+        { cat: 'proof', q: 'Is there any upfront investment required to test one document?', a: 'No upfront investment is required to bring one real process and evaluate the controlled proof based on evidence.' },
+        { cat: 'control', q: 'Can our employees approve every transaction before it is posted?', a: 'Yes. Human approval is built in from the very first document. Your team can approve or reject prepared entries, and you can pause or stop automation at any time.' },
+        { cat: 'control', q: 'What security certifications back the infrastructure?', a: 'Operations are backed by ISO 9001, ISO/IEC 27001, ISO/IEC 27017, and PCI DSS compliant infrastructure, with IP-locked access and scoped permissions.' },
+        { cat: 'docs', q: 'What document formats can legacy bridge read?', a: 'Incoming PDFs, email attachments, SFTP batches, scanned files, phone photos, and partner portal exports—including invoices, sales orders, purchase orders, insurance claims, and work orders.' },
+        { cat: 'docs', q: 'Who is behind legacy bridge?', a: 'legacy bridge is now part of scandiweb, backed by an enterprise engineering organization serving Fortune 500 clients worldwide.' }
+      ];
+
+      const faqListEl = document.getElementById('faq-list');
+      let activeFaqCat = 'all';
+
+      function renderFaq() {
+        if (!faqListEl) return;
+        const filtered = activeFaqCat === 'all' ? faqItems : faqItems.filter((item) => item.cat === activeFaqCat);
+        faqListEl.innerHTML = filtered.map((item, i) => `
+          <div class="rounded-2xl border border-sage-200 bg-sage-50 overflow-hidden">
+            <button type="button" class="faq-toggle w-full px-5 sm:px-6 py-4 sm:py-5 text-left flex items-center justify-between gap-4 font-semibold text-forest-900 text-sm sm:text-base hover:bg-sage-100 transition" aria-expanded="${i === 0 ? 'true' : 'false'}">
+              <span>${item.q}</span>
+              <span class="faq-icon w-7 h-7 rounded-full bg-white border border-sage-200 flex items-center justify-center text-forest-900 shrink-0 font-mono text-base">${i === 0 ? '−' : '+'}</span>
+            </button>
+            <div class="faq-panel px-5 sm:px-6 pb-5 text-sm text-sage-600 leading-relaxed ${i === 0 ? '' : 'hidden'}">
+              ${item.a}
+            </div>
+          </div>
+        `).join('');
+
+        faqListEl.querySelectorAll('.faq-toggle').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const panel = btn.nextElementSibling;
+            const icon = btn.querySelector('.faq-icon');
+            const isOpen = !panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', isOpen);
+            btn.setAttribute('aria-expanded', String(!isOpen));
+            if (icon) icon.textContent = isOpen ? '+' : '−';
+          });
+        });
+      }
+
+      document.querySelectorAll('.faq-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFaqCat = btn.getAttribute('data-faq-cat');
+          document.querySelectorAll('.faq-tab-btn').forEach((b) => {
+            const active = b === btn;
+            b.className = active
+              ? 'faq-tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-forest-900 text-white transition'
+              : 'faq-tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-sage-100 text-forest-900 hover:bg-sage-200 transition';
+          });
+          renderFaq();
+        });
+      });
+      renderFaq();
+
+      // Scroll-to-Top Button
+      const scrollTopBtn = document.getElementById('scroll-top-btn');
+      window.addEventListener('scroll', () => {
+        if (!scrollTopBtn) return;
+        const show = window.scrollY > 450;
+        scrollTopBtn.classList.toggle('opacity-0', !show);
+        scrollTopBtn.classList.toggle('pointer-events-none', !show);
+      });
+      if (scrollTopBtn) scrollTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+      // Modals
+      const modalBackdrop = document.getElementById('modal-backdrop');
+      const modalContent = document.getElementById('modal-content');
+      const closeModalBtn = document.getElementById('close-modal-btn');
+
+      function closeModal() {
+        if (!modalBackdrop) return;
+        modalBackdrop.classList.add('hidden');
+        modalBackdrop.classList.remove('flex');
+      }
+
+      function openModal(type) {
+        closeMenu();
+        if (!modalBackdrop || !modalContent) return;
+        if (type === 'demo') {
+          modalContent.innerHTML = `
+            <span class="inline-block px-3 py-1 rounded-full bg-limeaccent-400 text-forest-900 text-xs font-bold mb-3">Controlled Proof</span>
+            <h3 class="text-2xl font-bold text-forest-900">Book a legacy bridge demo</h3>
+            <p class="mt-1.5 text-sm text-sage-600">Bring one real document and see it prepared on your AS/400 (IBM i) workflow.</p>
+            <form id="demo-form" class="mt-5 space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-forest-900 mb-1">Full name</label>
+                <input type="text" required placeholder="Alex Rivera" class="w-full px-3.5 py-2.5 rounded-lg border border-sage-300 text-sm focus:outline-none focus:ring-2 focus:ring-forest-900" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-forest-900 mb-1">Work email</label>
+                <input type="email" required placeholder="alex@company.com" class="w-full px-3.5 py-2.5 rounded-lg border border-sage-300 text-sm focus:outline-none focus:ring-2 focus:ring-forest-900" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-forest-900 mb-1">Document type to automate first</label>
+                <select class="w-full px-3.5 py-2.5 rounded-lg border border-sage-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-forest-900">
+                  <option>Invoice entry</option>
+                  <option>Sales order entry</option>
+                  <option>Insurance claims</option>
+                  <option>Purchase order entry</option>
+                  <option>Work orders</option>
+                </select>
+              </div>
+              <button type="submit" class="w-full py-3 rounded-lg bg-forest-900 text-limeaccent-400 font-bold text-sm hover:bg-forest-800 transition">Request live demo</button>
+            </form>
+          `;
+          const form = document.getElementById('demo-form');
+          if (form) {
+            form.addEventListener('submit', (e) => {
+              e.preventDefault();
+              modalContent.innerHTML = `
+                <div class="py-6 text-center space-y-3">
+                  <div class="w-12 h-12 rounded-2xl bg-limeaccent-400 text-forest-900 flex items-center justify-center mx-auto font-bold text-xl">&#10003;</div>
+                  <h3 class="text-2xl font-bold text-forest-900">Demo request received</h3>
+                  <p class="text-sm text-sage-600">Our AS/400 automation team will follow up shortly to schedule your controlled proof walkthrough.</p>
+                  <button type="button" id="modal-done-btn" class="mt-2 px-6 py-2.5 rounded-lg bg-forest-900 text-white text-sm font-semibold">Done</button>
+                </div>
+              `;
+              const doneBtn = document.getElementById('modal-done-btn');
+              if (doneBtn) doneBtn.addEventListener('click', closeModal);
+            });
+          }
+        } else if (type === 'contact') {
+          modalContent.innerHTML = `
+            <h3 class="text-2xl font-bold text-forest-900">Contact us</h3>
+            <p class="mt-1.5 text-sm text-sage-600">Tell us about your AS/400 (IBM i) workflow or security requirements.</p>
+            <form id="contact-form" class="mt-5 space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-forest-900 mb-1">Work email</label>
+                <input type="email" required placeholder="you@company.com" class="w-full px-3.5 py-2.5 rounded-lg border border-sage-300 text-sm focus:outline-none focus:ring-2 focus:ring-forest-900" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-forest-900 mb-1">Message</label>
+                <textarea rows="4" required placeholder="Share your document volume and IBM i screens..." class="w-full px-3.5 py-2.5 rounded-lg border border-sage-300 text-sm focus:outline-none focus:ring-2 focus:ring-forest-900"></textarea>
+              </div>
+              <button type="submit" class="w-full py-3 rounded-lg bg-forest-900 text-white font-bold text-sm hover:bg-forest-800 transition">Send message</button>
+            </form>
+          `;
+          const form = document.getElementById('contact-form');
+          if (form) {
+            form.addEventListener('submit', (e) => {
+              e.preventDefault();
+              modalContent.innerHTML = `
+                <div class="py-6 text-center space-y-3">
+                  <div class="w-12 h-12 rounded-2xl bg-limeaccent-400 text-forest-900 flex items-center justify-center mx-auto font-bold text-xl">&#10003;</div>
+                  <h3 class="text-2xl font-bold text-forest-900">Message sent</h3>
+                  <p class="text-sm text-sage-600">Thank you for reaching out. We will get back to you within one business day.</p>
+                  <button type="button" id="modal-done-btn" class="mt-2 px-6 py-2.5 rounded-lg bg-forest-900 text-white text-sm font-semibold">Close</button>
+                </div>
+              `;
+              const doneBtn = document.getElementById('modal-done-btn');
+              if (doneBtn) doneBtn.addEventListener('click', closeModal);
+            });
+          }
+        } else if (type === 'announcement') {
+          modalContent.innerHTML = `
+            <span class="inline-block px-3 py-1 rounded-full bg-limeaccent-400 text-forest-900 text-xs font-bold mb-3">Announcement</span>
+            <h3 class="text-2xl font-bold text-forest-900">legacy bridge is now part of scandiweb</h3>
+            <p class="mt-3 text-sm text-sage-600 leading-relaxed">
+              Joining scandiweb brings enterprise-scale delivery, ISO 9001, ISO/IEC 27001, ISO/IEC 27017, and PCI DSS compliant infrastructure directly to organizations automating AS/400 (IBM i) document entry.
+            </p>
+            <div class="mt-5 flex justify-end">
+              <button type="button" id="modal-book-from-ann" class="px-5 py-2.5 rounded-lg bg-forest-900 text-limeaccent-400 text-sm font-bold">Book a demo</button>
+            </div>
+          `;
+          const bookBtn = document.getElementById('modal-book-from-ann');
+          if (bookBtn) bookBtn.addEventListener('click', () => openModal('demo'));
+        } else if (type === 'casestudy') {
+          modalContent.innerHTML = `
+            <span class="inline-block px-3 py-1 rounded-full bg-limeaccent-400 text-forest-900 text-xs font-bold mb-3">Sele-Dent Case Study</span>
+            <h3 class="text-2xl font-bold text-forest-900">Dental claims into AS/400 (IBM i)</h3>
+            <p class="mt-3 text-sm text-sage-600 leading-relaxed">
+              In production since October 2026, legacy bridge ingests ~10,000 monthly dental claims from an SFTP folder and enters them directly into live AS/400 (IBM i) screens with human-in-the-loop verification.
+            </p>
+            <div class="mt-4 grid grid-cols-3 gap-2.5 text-center">
+              <div class="p-3 rounded-2xl bg-forest-900 text-white"><div class="text-xl font-bold text-limeaccent-400">94%</div><div class="text-[11px] text-sage-300">Untouched</div></div>
+              <div class="p-3 rounded-2xl bg-sage-100"><div class="text-xl font-bold text-forest-900">90%</div><div class="text-[11px] text-sage-600">Into AS/400</div></div>
+              <div class="p-3 rounded-2xl bg-limeaccent-400/40"><div class="text-xl font-bold text-forest-900">0</div><div class="text-[11px] text-forest-900">Duplicates</div></div>
+            </div>
+            <div class="mt-6 flex justify-end">
+              <button type="button" id="modal-book-from-cs" class="px-5 py-2.5 rounded-lg bg-forest-900 text-white text-sm font-semibold">Schedule similar proof</button>
+            </div>
+          `;
+          const bookBtn = document.getElementById('modal-book-from-cs');
+          if (bookBtn) bookBtn.addEventListener('click', () => openModal('demo'));
+        }
+        modalBackdrop.classList.remove('hidden');
+        modalBackdrop.classList.add('flex');
+      }
+
+      document.querySelectorAll('[data-open-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => openModal(btn.getAttribute('data-open-modal')));
+      });
+      if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
+      if (modalBackdrop) modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) closeModal(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeModal(); closeMenu(); } });
+    })();
+  </script>
+</body>
+</html>

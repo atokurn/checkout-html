@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenBot — Meet your persistent AI teammates</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Navigation -->
+  <header class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="#" class="nav-brand" aria-label="OpenBot Home">
+        <span class="bot-logo bot-logo-sm">
+          <span class="bot-eye"></span>
+          <span class="bot-eye"></span>
+        </span>
+        <span class="brand-text">OpenBot</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#hero" class="nav-link-item">
+          News
+          <svg class="chevron" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="#what-it-does" class="nav-link-item">
+          Guides
+          <svg class="chevron" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="#compare" class="nav-link-item">
+          Compare
+          <svg class="chevron" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="#what-it-does" class="nav-link-item">
+          Plugins
+          <svg class="chevron" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <div class="nav-dropdown">
+          <button class="nav-dropdown-trigger" type="button" aria-expanded="false" aria-controls="resources-menu">
+            Resources
+            <svg class="chevron" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="mega-menu" id="resources-menu" role="menu">
+            <div class="mega-grid">
+              <a href="#faq" class="mega-item" role="menuitem">
+                <span class="mega-icon">📄</span>
+                <div>
+                  <div class="mega-title">Docs</div>
+                  <div class="mega-desc">Install, connect providers and configure agents.</div>
+                </div>
+              </a>
+              <a href="#teams" class="mega-item" role="menuitem">
+                <span class="mega-icon">🖥️</span>
+                <div>
+                  <div class="mega-title">Self-hosted server</div>
+                  <div class="mega-desc">Run OpenBot on your own machine or VPS.</div>
+                </div>
+              </a>
+              <a href="#faq" class="mega-item" role="menuitem">
+                <span class="mega-icon">🔧</span>
+                <div>
+                  <div class="mega-title">Troubleshooting</div>
+                  <div class="mega-desc">Fix common setup, provider and connection issues.</div>
+                </div>
+              </a>
+              <a href="#agents-together" class="mega-item" role="menuitem">
+                <span class="mega-icon">🧩</span>
+                <div>
+                  <div class="mega-title">Architecture</div>
+                  <div class="mega-desc">How the server, workspaces and clients fit together.</div>
+                </div>
+              </a>
+              <a href="#teams" class="mega-item" role="menuitem">
+                <span class="mega-icon">⚡</span>
+                <div>
+                  <div class="mega-title">Status</div>
+                  <div class="mega-desc">Check live availability for OpenBot services.</div>
+                </div>
+              </a>
+              <a href="#footer" class="mega-item" role="menuitem">
+                <span class="mega-icon">💬</span>
+                <div>
+                  <div class="mega-title">Discord</div>
+                  <div class="mega-desc">Ask questions, share setups and follow releases.</div>
+                </div>
+              </a>
+            </div>
+            <div class="mega-footer">
+              <span>OpenBot source code is available to inspect</span>
+              <a href="#footer" class="mega-source-link">Source Code ↗</a>
+            </div>
+          </div>
+        </div>
+        <a href="#teams">For Teams</a>
+        <a href="#pricing">Pricing</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="pill-btn pill-ghost pill-sm" type="button" title="Language">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          EN
+          <svg class="chevron" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <a href="#download" class="pill-btn pill-white pill-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download
+        </a>
+        <button class="pill-btn pill-dark pill-sm" type="button">
+          App
+          <svg class="chevron" viewBox="0 0 16 16" fill="none"><path d="M3.5 8h9M9 4.5L12.5 8 9 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO SECTION -->
+    <section class="hero" id="hero">
+      <!-- Vertical Laser Beam & Neon Glow Canvas Overlay -->
+      <div class="hero-beam-stage" aria-hidden="true">
+        <canvas class="hero-laser-canvas" id="hero-laser-canvas"></canvas>
+      </div>
+
+      <div class="container hero-content">
+        <div class="platform-pill">
+          <span class="badge-new">NEW</span>
+          <span class="pill-sep">Available on:</span>
+          <span class="os-chip"> macOS</span>
+          <span class="os-chip">⊞ Windows</span>
+          <span class="os-chip">🐧 Linux</span>
+          <span class="os-chip"> iOS</span>
+          <span class="os-chip">🤖 Android</span>
+        </div>
+
+        <h1 class="hero-title">
+          Meet
+          <span class="bot-logo bot-logo-hero" aria-hidden="true">
+            <span class="bot-eye"></span>
+            <span class="bot-eye"></span>
+          </span>
+          OpenBot
+        </h1>
+
+        <p class="hero-subtitle">
+          Run
+          <span class="inline-provider"><span class="prov-dot prov-codex"></span><strong>Codex</strong></span>,
+          <span class="inline-provider"><span class="prov-dot prov-claude"></span><strong>Claude</strong></span>,
+          <span class="inline-provider"><span class="prov-dot prov-gemini"></span><strong>Gemini</strong></span>,
+          <span class="inline-provider"><span class="prov-dot prov-grok"></span><strong>Grok</strong></span>
+          and your own models in one persistent workspace. Agents hand off work, use tools and collaborate with your real teammates. Free for personal use.
+        </p>
+
+        <div class="hero-cta">
+          <a href="#download" class="pill-btn pill-white pill-lg">
+            <span></span> Download for macOS
+            <svg class="chevron" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a href="#teams" class="pill-btn pill-dark pill-lg">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            Contact
+          </a>
+        </div>
+
+        <!-- Desktop App Window Mockup -->
+        <div class="app-window-wrapper" id="app-window-wrapper">
+          <div class="app-aura" id="app-aura" aria-hidden="true"></div>
+          <div class="app-window" id="app-window">
+            <!-- Window Top Bar -->
+            <div class="app-topbar">
+              <div class="traffic-lights">
+                <span class="tl tl-red"></span>
+                <span class="tl tl-yellow"></span>
+                <span class="tl tl-green"></span>
+              </div>
+              <div class="app-nav-arrows">
+                <span>←</span><span>→</span>
+              </div>
+              <div class="app-active-header">
+                <span class="agent-badge agent-scout">S</span>
+                <strong id="chat-header-name">Scout</strong>
+                <span class="muted-tag" id="chat-header-role">Research</span>
+                <span class="arrow-sep">→</span>
+              </div>
+              <div class="app-model-bar">
+                <span class="model-pill"><span class="prov-dot prov-gemini"></span> <span id="chat-header-model">Gemini 3.1 Pro</span></span>
+                <span class="model-pill subtle">High ⌄</span>
+                <span class="icon-btn">⊞</span>
+                <span class="icon-btn">◫</span>
+              </div>
+            </div>
+
+            <!-- Window Body -->
+            <div class="app-body">
+              <!-- Far Left Rail -->
+              <aside class="app-rail">
+                <div class="rail-icon active">✦</div>
+                <div class="rail-icon">💬</div>
+                <div class="rail-icon">⚡</div>
+                <div class="rail-divider"></div>
+                <div class="rail-avatar av-pink">P</div>
+                <div class="rail-avatar av-orange">F</div>
+                <div class="rail-avatar av-blue active-ring">S</div>
+                <div class="rail-avatar av-green">A</div>
+                <div class="rail-pill">+2</div>
+                <div class="rail-badge">3,283</div>
+                <div class="rail-spacer"></div>
+                <div class="bot-logo bot-logo-xs">
+                  <span class="bot-eye"></span>
+                  <span class="bot-eye"></span>
+                </div>
+              </aside>
+
+              <!-- Channel / Agent Sidebar -->
+              <aside class="app-sidebar">
+                <div class="sidebar-search">
+                  <span>🔍 Search</span>
+                  <span class="sidebar-add">+</span>
+                </div>
+                <div class="sidebar-tabs">
+                  <span class="tab active">All</span>
+                  <span class="tab">Unread <span class="count">2</span></span>
+                </div>
+                <div class="sidebar-section-label">Unread <span class="count">4</span></div>
+
+                <div class="sidebar-list" id="sidebar-list">
+                  <button class="sidebar-item" data-channel="pulse" type="button">
+                    <span class="agent-avatar av-pink">P</span>
+                    <div class="item-meta">
+                      <div class="item-top"><strong>Pulse</strong> <span class="role">Signals</span> <span class="time">6:35 AM</span></div>
+                      <div class="item-preview">Mentions of agent teams are up...</div>
+                    </div>
+                  </button>
+                  <button class="sidebar-item" data-channel="forge" type="button">
+                    <span class="agent-avatar av-orange">F</span>
+                    <div class="item-meta">
+                      <div class="item-top"><strong>Forge</strong> <span class="role">Builder</span> <span class="time">6:23 AM</span></div>
+                      <div class="item-preview">PR #412 is ready. The pricing p...</div>
+                    </div>
+                  </button>
+                  <button class="sidebar-item active" data-channel="scout" type="button">
+                    <span class="agent-avatar av-blue">S</span>
+                    <div class="item-meta">
+                      <div class="item-top"><strong>Scout</strong> <span class="role">Research</span> <span class="time">6:11 AM</span></div>
+                      <div class="item-preview">Two competitors changed thei...</div>
+                    </div>
+                  </button>
+                  <button class="sidebar-item" data-channel="atlas" type="button">
+                    <span class="agent-avatar av-green">A</span>
+                    <div class="item-meta">
+                      <div class="item-top"><strong>Atlas</strong> <span class="role">Team lead</span> <span class="time">5:39 AM</span></div>
+                      <div class="item-preview">Three things need you today: 1...</div>
+                    </div>
+                  </button>
+                </div>
+
+                <div class="sidebar-section-label" style="margin-top:12px;">Launch <span>+</span></div>
+                <div class="sidebar-list">
+                  <button class="sidebar-item" data-channel="launch" type="button">
+                    <span class="agent-avatar av-purple">#</span>
+                    <div class="item-meta">
+                      <div class="item-top"><strong>launch</strong> <span class="role">Friday launch</span> <span class="time">6:42 AM</span></div>
+                      <div class="item-preview">Nobody else launches on Frid...</div>
+                    </div>
+                  </button>
+                </div>
+                <div class="sidebar-section-label" style="margin-top:12px;">Research <span>+</span></div>
+              </aside>
+
+              <!-- Chat Content Pane -->
+              <div class="app-chat">
+                <div class="chat-messages" id="chat-messages">
+                  <div class="chat-msg">
+                    <p>Two competitors changed their pricing last week. I saved the notes and the full table are in the brief.</p>
+                    <div class="file-chip">
+                      <span class="file-icon">📄</span>
+                      <div>
+                        <div class="file-name">competitor-pr...</div>
+                        <div class="file-size">4 KB</div>
+                      </div>
+                      <span class="file-actions">⬇ ↗</span>
+                    </div>
+                  </div>
+
+                  <div class="chat-divider"><span>Today 7:29 AM</span></div>
+                  <div class="handoff-pill">
+                    <span>Message from</span>
+                    <span class="mini-av av-green">A</span>
+                    <strong>Atlas</strong>
+                    <span class="muted">07:29 AM ⌄</span>
+                  </div>
+                  <div class="new-divider"><span>NEW</span></div>
+
+                  <div class="chat-msg">
+                    <div class="msg-heading">Launch week check</div>
+                    <table class="chat-table">
+                      <thead>
+                        <tr><th>Product</th><th>Next launch</th><th>Clash with Friday</th></tr>
+                      </thead>
+                      <tbody>
+                        <tr><td><strong>Relay</strong></td><td>Tuesday</td><td>No</td></tr>
+                        <tr><td><strong>Crowdesk</strong></td><td>Tuesday</td><td>No</td></tr>
+                        <tr><td><strong>Taskline</strong></td><td>Not announced</td><td>Low</td></tr>
+                      </tbody>
+                    </table>
+                    <div class="table-actions">
+                      <span>📋 Copy as Markdown</span>
+                      <span>📊 Copy as CSV</span>
+                    </div>
+                    <p class="msg-note">Sources: the Relay changelog, the Crowdesk events page and Taskline's last three launch posts.</p>
+                    <div class="file-chip">
+                      <span class="file-icon">📄</span>
+                      <div>
+                        <div class="file-name">launch-week-...</div>
+                        <div class="file-size">3 KB</div>
+                      </div>
+                      <span class="file-actions">⬇ ↗</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="chat-input-bar">
+                  <span class="input-plus">+</span>
+                  <span class="input-placeholder" id="chat-input-placeholder">Message Scout</span>
+                  <div class="input-right">
+                    <span>🎤</span>
+                    <span class="send-btn">↑</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- YOUR AGENTS WORK TOGETHER -->
+    <section class="section agents-together" id="agents-together">
+      <div class="container">
+        <h2 class="reveal-headline" id="reveal-headline">
+          <span>Your</span> <span>agents</span> <span>work</span><br />
+          <span>together.</span>
+        </h2>
+        <p class="section-subtitle centered">
+          Each agent has its own role, instructions and workspace. They message one another, hand off tasks, share files and review results.
+        </p>
+      </div>
+
+      <div class="agent-graph" id="agent-graph" aria-label="Interactive multi-agent collaboration network">
+        <canvas class="agent-swarm-canvas" id="agent-swarm-canvas"></canvas>
+      </div>
+    </section>
+
+    <!-- WHAT OPENBOT DOES (BENTO GRID) -->
+    <section class="section what-it-does" id="what-it-does">
+      <div class="container">
+        <div class="section-header-left">
+          <h2 class="section-title">What OpenBot does</h2>
+          <p class="section-subtitle">
+            One app for a team of AI agents that work on a server or your computer. Running on a subscription you already have.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Left Column -->
+          <div class="bento-col">
+            <!-- Card 1: Agents work as a team -->
+            <article class="bento-card">
+              <div class="bento-visual chat-demo-box">
+                <div class="mini-window-bar">
+                  <span># launch</span>
+                  <span class="mini-avatars">
+                    <span class="dot-av av-blue"></span>
+                    <span class="dot-av av-green"></span>
+                    <span class="dot-av av-orange"></span>
+                  </span>
+                </div>
+                <div class="demo-feed team-anim-feed" id="team-demo-feed">
+                  <div class="demo-row anim-msg" data-step="0">
+                    <span class="mini-char av-blue">◆</span>
+                    <div>
+                      <div class="demo-meta"><strong>Ada</strong> <span>9:12</span></div>
+                      <p>The sign-in test fails on Safari. Linus, can you take it?</p>
+                    </div>
+                  </div>
+                  <div class="demo-handoff anim-msg" data-step="1">Ada gave the task to Linus</div>
+                  <div class="demo-row anim-msg" data-step="2">
+                    <span class="mini-char av-green">●</span>
+                    <div>
+                      <div class="demo-meta"><strong>Linus</strong> <span>9:26</span></div>
+                      <p>Fixed in session.ts. Grace, can you review it?</p>
+                    </div>
+                  </div>
+                  <div class="demo-row anim-msg" data-step="3">
+                    <span class="mini-char av-orange">⬟</span>
+                    <div>
+                      <div class="demo-meta"><strong>Grace</strong> <span>9:31</span></div>
+                      <p>Looks good. I merged it.</p>
+                    </div>
+                  </div>
+                  <div class="demo-row anim-msg" data-step="4">
+                    <span class="mini-char av-blue">◆</span>
+                    <div>
+                      <div class="demo-meta"><strong>Ada</strong> <span>9:32</span></div>
+                      <p>Thanks. I closed the issue.</p>
+                    </div>
+                  </div>
+                  <div class="typing-pill" id="team-typing-pill"><span></span><span></span><span></span></div>
+                </div>
+              </div>
+              <div class="bento-copy">
+                <h3>Agents work as a team</h3>
+                <p>Each agent has its own name, instructions and workspace. Agents send each other messages, hand off tasks and share files.</p>
+              </div>
+            </article>
+
+            <!-- Card 4: Multiplayer mode -->
+            <article class="bento-card">
+              <div class="bento-visual chat-demo-box">
+                <div class="mini-window-bar">
+                  <span># launch</span>
+                  <div class="bar-right">
+                    <span class="mini-avatars">
+                      <span class="dot-av av-pink"></span>
+                      <span class="dot-av av-blue"></span>
+                      <span class="dot-av av-green"></span>
+                    </span>
+                    <span class="invite-chip">+ Invite</span>
+                  </div>
+                </div>
+                <div class="demo-feed mp-anim-feed" id="mp-demo-feed">
+                  <div class="demo-row anim-msg" data-step="0">
+                    <span class="mini-char av-pink">M</span>
+                    <div>
+                      <div class="demo-meta"><strong>Maya</strong> <span>11:02</span></div>
+                      <p>Ada, can you draft the launch post?</p>
+                    </div>
+                  </div>
+                  <div class="demo-row anim-msg" data-step="1">
+                    <span class="mini-char av-blue">◆</span>
+                    <div>
+                      <div class="demo-meta"><strong>Ada</strong> <span>11:05</span></div>
+                      <p>Done. Sam, can you check it?</p>
+                    </div>
+                  </div>
+                  <div class="demo-row anim-msg" data-step="2">
+                    <span class="mini-char av-teal">S</span>
+                    <div>
+                      <div class="demo-meta"><strong>Sam</strong> <span>11:08</span></div>
+                      <p>Looks good. I posted it.</p>
+                    </div>
+                  </div>
+                  <div class="typing-pill" id="mp-typing-pill"><span></span><span></span><span></span></div>
+                </div>
+              </div>
+              <div class="bento-copy">
+                <h3>Multiplayer mode</h3>
+                <p>Invite your teammates to OpenBot. People and AI agents collaborate in shared channels and work on the same projects.</p>
+              </div>
+            </article>
+
+            <!-- Card 5: Change the provider, keep the agent -->
+            <article class="bento-card" id="provider-switch-card">
+              <div class="bento-visual chat-demo-box">
+                <div class="mini-window-bar">
+                  <span class="ada-pill"><span class="dot-av av-blue"></span> Ada</span>
+                  <div class="provider-switcher">
+                    <button class="provider-select-btn" id="provider-switch-btn" type="button">
+                      <span class="prov-dot prov-codex" id="active-prov-dot"></span>
+                      <span id="active-prov-name">Codex</span>
+                      <span class="prov-chev">⌄</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="provider-feed-viewport" id="provider-feed-viewport">
+                  <div class="demo-feed provider-feed-track" id="provider-feed-track">
+                    <div class="demo-row compact">
+                      <div class="demo-meta"><span class="prov-dot prov-codex"></span> <strong>Codex</strong> <span>18:01</span></div>
+                      <p>I read the billing code. Six tables use it.</p>
+                    </div>
+                    <div class="user-bubble-right">Move the billing tables to their own schema.</div>
+                    <div class="demo-row compact">
+                      <div class="demo-meta"><span class="prov-dot prov-codex"></span> <strong>Codex</strong> <span>18:04</span></div>
+                      <p>Done. I changed 4 files and wrote the migration.</p>
+                    </div>
+                    <div class="demo-handoff prov-handoff" id="prov-handoff-divider">Ada now uses Claude Code</div>
+                    <div class="demo-row compact prov-next-msg" id="prov-next-msg">
+                      <div class="demo-meta">
+                        <span class="prov-dot prov-claude" id="reply-prov-dot"></span>
+                        <strong id="reply-prov-name">Claude Code</strong>
+                        <span id="reply-prov-time">18:05</span>
+                      </div>
+                      <div class="prov-reply-slot">
+                        <div class="typing-pill inline-typing" id="prov-typing-pill"><span></span><span></span><span></span></div>
+                        <p id="reply-prov-text">I continue from the billing migration. Want to test?</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="bento-copy">
+                <h3>Change the provider, keep the agent</h3>
+                <p>An agent keeps its workspace and conversation when you restart the app or move it to a different provider. When a plan reaches its limit, it can move to a backup model.</p>
+              </div>
+            </article>
+          </div>
+
+          <!-- Right Column -->
+          <div class="bento-col">
+            <!-- Card 2: Use the AI plan you have -->
+            <article class="bento-card">
+              <div class="marquee-container">
+                <div class="marquee-row marquee-left">
+                  <div class="marquee-track">
+                    <div class="marquee-group">
+                      <span class="prov-chip"><span class="prov-dot prov-claude"></span> Claude Code</span>
+                      <span class="prov-chip"><span class="prov-dot prov-gemini"></span> Gemini</span>
+                      <span class="prov-chip"><span class="prov-dot prov-grok"></span> Grok</span>
+                      <span class="prov-chip"><span class="prov-dot prov-opencode"></span> OpenCode</span>
+                      <span class="prov-chip"><span class="prov-dot prov-codex"></span> Codex</span>
+                      <span class="prov-chip"><span class="prov-dot prov-cline"></span> Cline</span>
+                    </div>
+                    <div class="marquee-group" aria-hidden="true">
+                      <span class="prov-chip"><span class="prov-dot prov-claude"></span> Claude Code</span>
+                      <span class="prov-chip"><span class="prov-dot prov-gemini"></span> Gemini</span>
+                      <span class="prov-chip"><span class="prov-dot prov-grok"></span> Grok</span>
+                      <span class="prov-chip"><span class="prov-dot prov-opencode"></span> OpenCode</span>
+                      <span class="prov-chip"><span class="prov-dot prov-codex"></span> Codex</span>
+                      <span class="prov-chip"><span class="prov-dot prov-cline"></span> Cline</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="marquee-row marquee-right">
+                  <div class="marquee-track">
+                    <div class="marquee-group">
+                      <span class="prov-chip"><span class="prov-dot prov-codex"></span> Codex</span>
+                      <span class="prov-chip"><span class="prov-dot prov-cline"></span> Cline</span>
+                      <span class="prov-chip"><span class="prov-dot prov-cursor"></span> Cursor</span>
+                      <span class="prov-chip"><span class="prov-dot prov-opencode"></span> OpenCode</span>
+                      <span class="prov-chip"><span class="prov-dot prov-grok"></span> Grok</span>
+                      <span class="prov-chip"><span class="prov-dot prov-ollama"></span> Ollama</span>
+                    </div>
+                    <div class="marquee-group" aria-hidden="true">
+                      <span class="prov-chip"><span class="prov-dot prov-codex"></span> Codex</span>
+                      <span class="prov-chip"><span class="prov-dot prov-cline"></span> Cline</span>
+                      <span class="prov-chip"><span class="prov-dot prov-cursor"></span> Cursor</span>
+                      <span class="prov-chip"><span class="prov-dot prov-opencode"></span> OpenCode</span>
+                      <span class="prov-chip"><span class="prov-dot prov-grok"></span> Grok</span>
+                      <span class="prov-chip"><span class="prov-dot prov-ollama"></span> Ollama</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="bento-copy">
+                <h3>Use the AI plan you have</h3>
+                <p>
+                  Run <a href="#download">Codex</a>, <a href="#download">Claude Code</a>, <a href="#download">Gemini</a>, <a href="#download">Grok</a>, <a href="#download">OpenCode</a>, <a href="#download">Cursor</a>, <a href="#download">Cline</a>, Muse Code, Pi or Mercury. Or add an ACP agent, an OpenAI-compatible endpoint, <a href="#download">Ollama</a> or <a href="#download">LM Studio</a>.
+                </p>
+              </div>
+            </article>
+
+            <!-- Card 3: Stored on your computer (Lavender Card) -->
+            <article class="bento-card card-lavender">
+              <div class="lavender-split">
+                <div class="lavender-text">
+                  <h3>Stored on your computer</h3>
+                  <p>Workspaces, conversations, files and browser data stay on the computer that runs OpenBot, not on our servers.</p>
+                </div>
+                <div class="local-card">
+                  <div class="local-card-head">
+                    <span>On this computer</span>
+                    <span class="local-lock">🔒</span>
+                  </div>
+                  <ul class="local-list" id="local-storage-list">
+                    <li><span>📁</span> Workspaces</li>
+                    <li><span>💬</span> Conversations</li>
+                    <li><span>📄</span> Files</li>
+                    <li><span>🌐</span> Browser data</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 6: Workflows -->
+            <article class="bento-card card-workflows">
+              <div class="workflow-canvas" id="workflow-canvas">
+                <div class="wf-node wf-trigger" data-wf="trigger">
+                  <div class="wf-title">⚡ Trigger <span class="wf-status"></span></div>
+                  <div class="wf-sub">Every Monday at 9:00</div>
+                </div>
+                <div class="wf-connector-split" data-wf-conn="split">
+                  <span class="wf-flow-dot"></span>
+                </div>
+                <div class="wf-row-2">
+                  <div class="wf-node" data-wf="ada">
+                    <div class="wf-title"><span class="mini-char av-blue">◆</span> Ada <span class="wf-status"></span></div>
+                    <div class="wf-sub">Summarize last week's issues</div>
+                  </div>
+                  <div class="wf-node" data-wf="grace">
+                    <div class="wf-title"><span class="mini-char av-orange">⬟</span> Grace <span class="wf-status"></span></div>
+                    <div class="wf-sub">Collect the usage numbers</div>
+                  </div>
+                </div>
+                <div class="wf-connector-parallel" data-wf-conn="parallel">
+                  <span class="wf-flow-dot"></span>
+                  <span class="wf-flow-dot"></span>
+                </div>
+                <div class="wf-row-2">
+                  <div class="wf-node" data-wf="linus">
+                    <div class="wf-title"><span class="mini-char av-green">●</span> Linus <span class="wf-status"></span></div>
+                    <div class="wf-sub">Write the weekly report</div>
+                  </div>
+                  <div class="wf-node" data-wf="alan">
+                    <div class="wf-title"><span class="mini-char av-purple">▲</span> Alan <span class="wf-status"></span></div>
+                    <div class="wf-sub">Make charts of the numbers</div>
+                  </div>
+                </div>
+                <div class="wf-connector-merge" data-wf-conn="merge">
+                  <span class="wf-flow-dot"></span>
+                </div>
+                <div class="wf-node wf-approval" id="wf-approval-node" data-wf="approval">
+                  <div class="wf-title">✔ Approval <span class="wf-status"></span></div>
+                  <div class="wf-sub">Post the report?</div>
+                  <button class="approve-btn" id="approve-btn" type="button">Approve</button>
+                </div>
+              </div>
+              <div class="bento-copy">
+                <h3>Workflows</h3>
+                <p>Combine agents, readers and approval steps into clear, multi-step workflows. Reuse the process and update it as your work changes.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FREE FOR PERSONAL USE ($0 + LIQUID GLASS REFRACTING LENS) -->
+    <section class="section pricing-section" id="pricing">
+      <canvas class="pricing-lens-canvas" id="pricing-lens-canvas" aria-hidden="true"></canvas>
+      <div class="container pricing-inner">
+        <div class="pricing-eyebrow" id="pricing-eyebrow">Free for personal use</div>
+        <div class="zero-stage" id="zero-stage">
+          <div class="zero-text" id="zero-text" aria-label="$0">$0</div>
+        </div>
+
+        <ul class="pricing-checks" id="pricing-checks">
+          <li><span>✓</span> Every feature</li>
+          <li><span>✓</span> Runs on your own computer</li>
+          <li><span>✓</span> Uses the AI plans you already pay for</li>
+        </ul>
+
+        <div class="pricing-cta">
+          <a href="#download" class="pill-btn pill-white">
+            ⬇ Download
+          </a>
+          <a href="#teams" class="pill-btn pill-dark">
+            License for work →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- OPENBOT FOR TEAMS (STICKY STACKING CARDS) -->
+    <section class="section teams-section" id="teams">
+      <div class="container teams-grid">
+        <div class="teams-sticky-left">
+          <h2 class="section-title">OpenBot<br />for Teams</h2>
+          <p class="teams-lead"><strong>AI coworkers for your whole company.</strong></p>
+          <p class="section-subtitle">We run OpenBot on managed servers and set it up around your team and tools.</p>
+
+          <div class="teams-actions">
+            <a href="#footer" class="pill-btn pill-white">✉ Contact us</a>
+            <a href="#faq" class="pill-btn pill-dark">Learn about Teams →</a>
+          </div>
+
+          <ol class="teams-index" id="teams-index">
+            <li class="active" data-card="0"><span class="idx-num">01</span> Managed servers</li>
+            <li data-card="1"><span class="idx-num">02</span> Team environments</li>
+            <li data-card="2"><span class="idx-num">03</span> Custom integrations</li>
+            <li data-card="3"><span class="idx-num">04</span> Implementation and support</li>
+          </ol>
+        </div>
+
+        <div class="teams-cards-stack">
+          <article class="team-card tc-lavender" data-index="0">
+            <div class="tc-top">
+              <span class="tc-tag">MANAGED SERVERS</span>
+              <span class="tc-num">01 / 04</span>
+            </div>
+            <div class="tc-icon-wrap">
+              <svg viewBox="0 0 120 84" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M32 72h58a20 20 0 0 0 4-39.6A28 28 0 0 0 40 24a24 24 0 0 0-8 48Z"/>
+              </svg>
+            </div>
+            <div class="tc-bottom">
+              <h3>Always on</h3>
+              <p>Agents run on managed servers, not on someone's laptop.</p>
+            </div>
+          </article>
+
+          <article class="team-card tc-green" data-index="1">
+            <div class="tc-top">
+              <span class="tc-tag">TEAM ENVIRONMENTS</span>
+              <span class="tc-num">02 / 04</span>
+            </div>
+            <div class="tc-icon-wrap">
+              <svg viewBox="0 0 120 88" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="46" cy="30" r="16"/>
+                <path d="M16 78c0-16 13-26 30-26s30 10 30 26"/>
+                <circle cx="84" cy="34" r="12"/>
+                <path d="M84 54c13 0 22 8 22 22"/>
+              </svg>
+            </div>
+            <div class="tc-bottom">
+              <h3>Shared or personal</h3>
+              <p>One company server, one per employee, or both.</p>
+            </div>
+          </article>
+
+          <article class="team-card tc-gold" data-index="2">
+            <div class="tc-top">
+              <span class="tc-tag">CUSTOM INTEGRATIONS</span>
+              <span class="tc-num">03 / 04</span>
+            </div>
+            <div class="tc-icon-wrap">
+              <svg viewBox="0 0 110 110" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M46 18a10 10 0 1 1 18 0h18v24a10 10 0 1 1 0 18v24H60a10 10 0 1 0-18 0H20V60a10 10 0 1 1 0-18V18h26Z"/>
+              </svg>
+            </div>
+            <div class="tc-bottom">
+              <h3>Your tools</h3>
+              <p>We connect OpenBot to your systems, APIs and workflows.</p>
+            </div>
+          </article>
+
+          <article class="team-card tc-blue" data-index="3">
+            <div class="tc-top">
+              <span class="tc-tag">IMPLEMENTATION AND SUPPORT</span>
+              <span class="tc-num">04 / 04</span>
+            </div>
+            <div class="tc-icon-wrap">
+              <svg viewBox="0 0 110 96" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M55 86S14 58 14 32a22 22 0 0 1 41-11 22 22 0 0 1 41 11c0 26-41 54-41 54Z"/>
+              </svg>
+            </div>
+            <div class="tc-bottom">
+              <h3>We launch it with you</h3>
+              <p>Setup, testing, onboarding and ongoing support.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ SECTION -->
+    <section class="section faq-section" id="faq">
+      <div class="container faq-grid">
+        <div class="faq-left">
+          <h2 class="section-title">Questions</h2>
+          <p class="section-subtitle">Short answers about price, setup, providers and your data.</p>
+          <a href="#footer" class="text-link">Ask us something else →</a>
+        </div>
+
+        <div class="faq-list" id="faq-list">
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>Is OpenBot free?</span>
+              <svg class="faq-chev" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="faq-a"><p>Yes. OpenBot is completely free for personal use with every feature included. You bring the AI subscriptions or local models you already pay for. Commercial team deployments have a dedicated license.</p></div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>Is OpenBot's source code open?</span>
+              <svg class="faq-chev" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="faq-a"><p>Yes, OpenBot's source code is publicly available to inspect, audit and contribute to so you can verify exactly how your workspaces and credentials are handled.</p></div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>Can I use my ChatGPT or Claude plan?</span>
+              <svg class="faq-chev" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="faq-a"><p>Yes. OpenBot connects directly with your existing Codex, Claude Code, Gemini, Grok, Cursor, Cline or API keys without charging extra token markups.</p></div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>Which AI models can OpenBot use?</span>
+              <svg class="faq-chev" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="faq-a"><p>OpenBot supports Codex, Claude, Gemini, Grok, OpenCode, Muse Code, Pi, Mercury, any OpenAI-compatible endpoint, ACP agents, and fully local models via Ollama or LM Studio.</p></div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>What happens when my plan reaches its limit?</span>
+              <svg class="faq-chev" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="faq-a"><p>You can configure automatic fallback providers. When one subscription hits its rate limit, your agent seamlessly switches to a backup model while keeping its full workspace and conversation history.</p></div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>How do I start?</span>
+              <svg class="faq-chev" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="faq-a"><p>Download the desktop app for macOS, Windows, or Linux, sign into your preferred AI provider, and create your first agent workspace in under two minutes.</p></div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>Where does my data go?</span>
+              <svg class="faq-chev" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="faq-a"><p>Your files, conversations, workspaces, and browser sessions stay locally on your computer or your own server. Only the prompts you choose to send go directly to your chosen model provider.</p></div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>Which computers can run OpenBot?</span>
+              <svg class="faq-chev" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="faq-a"><p>OpenBot runs natively on macOS 14+ (Apple Silicon &amp; Intel), Windows 10+ (x64), and Linux (x64 AppImage), with companion apps for iPhone, Android, and Chrome.</p></div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>Is it safe to let agents work on my computer?</span>
+              <svg class="faq-chev" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="faq-a"><p>Each agent operates inside scoped workspaces with granular permissions, approval checkpoints for sensitive actions, and full visibility into every file edit and command run.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPARE OPENBOT -->
+    <section class="section compare-section" id="compare">
+      <div class="container">
+        <div class="compare-label">Compare OpenBot</div>
+        <div class="compare-grid">
+          <a href="#compare" class="compare-card cg-1"><div class="compare-banner"><span class="cmp-bot"></span><span class="cmp-vs">⊘</span></div><div class="compare-foot"><span>OpenBot vs Grok Bot</span><span>→</span></div></a>
+          <a href="#compare" class="compare-card cg-2"><div class="compare-banner"><span class="cmp-bot"></span><span class="cmp-vs">☿</span></div><div class="compare-foot"><span>OpenBot vs Hermes Agent</span><span>→</span></div></a>
+          <a href="#compare" class="compare-card cg-3"><div class="compare-banner"><span class="cmp-bot"></span><span class="cmp-vs">✦</span></div><div class="compare-foot"><span>OpenBot vs Muse</span><span>→</span></div></a>
+          <a href="#compare" class="compare-card cg-4"><div class="compare-banner"><span class="cmp-bot"></span><span class="cmp-vs">🦞</span></div><div class="compare-foot"><span>OpenBot vs OpenClaw</span><span>→</span></div></a>
+          <a href="#compare" class="compare-card cg-5"><div class="compare-banner"><span class="cmp-bot"></span><span class="cmp-vs">✳</span></div><div class="compare-foot"><span>OpenBot vs Claude Cowork</span><span>→</span></div></a>
+          <a href="#compare" class="compare-card cg-6"><div class="compare-banner"><span class="cmp-bot"></span><span class="cmp-vs">◎</span></div><div class="compare-foot"><span>OpenBot vs ChatGPT dots</span><span>→</span></div></a>
+          <a href="#compare" class="compare-card cg-7"><div class="compare-banner"><span class="cmp-bot"></span><span class="cmp-vs">✋</span></div><div class="compare-foot"><span>OpenBot vs Manus</span><span>→</span></div></a>
+          <a href="#compare" class="compare-card cg-8"><div class="compare-banner"><span class="cmp-bot"></span><span class="cmp-vs">◈</span></div><div class="compare-foot"><span>OpenBot vs Devin</span><span>→</span></div></a>
+          <a href="#compare" class="compare-card cg-9"><div class="compare-banner"><span class="cmp-bot"></span><span class="cmp-vs">📎</span></div><div class="compare-foot"><span>OpenBot vs Paperclip</span><span>→</span></div></a>
+          <a href="#compare" class="compare-card cg-10"><div class="compare-banner"><span class="cmp-bot"></span><span class="cmp-vs">V</span></div><div class="compare-foot"><span>OpenBot vs Viktor</span><span>→</span></div></a>
+          <a href="#compare" class="compare-card cg-11"><div class="compare-banner"><span class="cmp-bot"></span><span class="cmp-vs">i</span></div><div class="compare-foot"><span>OpenBot vs Instinct</span><span>→</span></div></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOWNLOAD OPENBOT -->
+    <section class="section download-section" id="download">
+      <div class="container">
+        <div class="section-header-left">
+          <h2 class="section-title">Download OpenBot</h2>
+          <p class="section-subtitle">
+            Choose your platform. Run Codex, Claude, Gemini, Grok, OpenCode, Muse Code, Pi or your own model from one desktop app, and talk to your agents from your phone.
+          </p>
+        </div>
+
+        <div class="download-grid" id="download-grid">
+          <article class="dl-card dl-lavender blur-reveal">
+            <div class="dl-top">
+              <div class="dl-os-icon"></div>
+              <span class="dl-badge">AVAILABLE</span>
+            </div>
+            <div class="dl-bottom">
+              <h3>macOS</h3>
+              <p>macOS 14+ · Apple silicon</p>
+              <a href="#download" class="dl-link">Download for macOS ↗</a>
+              <a href="#download" class="dl-link secondary">Download for Intel Mac ⬇</a>
+            </div>
+          </article>
+
+          <article class="dl-card dl-green blur-reveal">
+            <div class="dl-top">
+              <div class="dl-os-icon">⊞</div>
+              <span class="dl-badge">AVAILABLE</span>
+            </div>
+            <div class="dl-bottom">
+              <h3>Windows</h3>
+              <p>Windows 10+ · x64</p>
+              <a href="#download" class="dl-link">Download for Windows ↗</a>
+            </div>
+          </article>
+
+          <article class="dl-card dl-gold blur-reveal">
+            <div class="dl-top">
+              <div class="dl-os-icon">🐧</div>
+              <span class="dl-badge">AVAILABLE</span>
+            </div>
+            <div class="dl-bottom">
+              <h3>Linux</h3>
+              <p>x64 · AppImage</p>
+              <a href="#download" class="dl-link">Download for Linux ↗</a>
+            </div>
+          </article>
+
+          <article class="dl-card dl-blue blur-reveal">
+            <div class="dl-top">
+              <div class="dl-os-icon"></div>
+              <span class="dl-badge">AVAILABLE</span>
+            </div>
+            <div class="dl-bottom">
+              <h3>iPhone</h3>
+              <p>App Store · Connects to your computer</p>
+              <a href="#download" class="dl-link">Download on the App Store ↗</a>
+            </div>
+          </article>
+
+          <article class="dl-card dl-coral blur-reveal">
+            <div class="dl-top">
+              <div class="dl-os-icon">🤖</div>
+              <span class="dl-badge">AVAILABLE</span>
+            </div>
+            <div class="dl-bottom">
+              <h3>Android</h3>
+              <p>Google Play · Connects to your computer</p>
+              <div class="dl-link-row">
+                <a href="#download" class="dl-link">Get it on Google Play ↗</a>
+                <a href="#download" class="dl-link">Get the APK ⬇</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="dl-card dl-mint blur-reveal">
+            <div class="dl-top">
+              <div class="dl-os-icon">◉</div>
+              <span class="dl-badge">AVAILABLE</span>
+            </div>
+            <div class="dl-bottom">
+              <h3>Chrome</h3>
+              <p>Chrome Web Store · Your agents beside any page</p>
+              <a href="#download" class="dl-link">Add to Chrome ↗</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="sys-req-row">
+          <span>System requirements and install steps:</span>
+          <a href="#download">macOS</a>
+          <a href="#download">Windows</a>
+          <a href="#download">Linux</a>
+          <a href="#download">iPhone</a>
+          <a href="#download">Android</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- MEET YOUR FIRST TEAMMATE (HEXAGONAL BOT MOSAIC CTA) -->
+    <section class="hex-cta-section" id="hex-cta">
+      <div class="hex-wall" id="hex-wall" aria-hidden="true">
+        <canvas class="hex-wall-canvas" id="hex-wall-canvas"></canvas>
+      </div>
+      <div class="hex-center-blur" aria-hidden="true"></div>
+      <div class="hex-vignette" aria-hidden="true"></div>
+      <div class="hex-cta-content">
+        <h2>Meet your first teammate</h2>
+        <p>Run Codex, Claude, Gemini, Grok or your own model with the plans you already pay for, each with its own workspace and context. Your work stays on your computer.</p>
+        <div class="hex-cta-buttons">
+          <a href="#download" class="pill-btn pill-white">⬇ Download OpenBot</a>
+          <a href="#teams" class="pill-btn pill-glass">✉ Contact</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer" id="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <a href="#" class="nav-brand">
+            <span class="bot-logo bot-logo-sm">
+              <span class="bot-eye"></span>
+              <span class="bot-eye"></span>
+            </span>
+            <span class="brand-text">OpenBot</span>
+          </a>
+          <p class="footer-tagline">
+            Persistent AI teammates on your own computer. Run Codex, Claude, Gemini, Grok, Muse Code, Pi or your own model with the plans you already pay for.
+          </p>
+          <a href="#download" class="footer-dl-link">Download OpenBot ⬇</a>
+          <div class="social-row">
+            <a href="#footer" aria-label="GitHub">GH</a>
+            <a href="#footer" aria-label="X">𝕏</a>
+            <a href="#footer" aria-label="Discord">DC</a>
+            <a href="#footer" aria-label="LinkedIn">in</a>
+            <a href="#footer" aria-label="YouTube">▶</a>
+            <a href="#footer" aria-label="Instagram">IG</a>
+            <a href="#footer" aria-label="TikTok">TT</a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>PRODUCT</h4>
+          <a href="#download">Download</a>
+          <a href="#hero">News</a>
+          <a href="#what-it-does">Guides</a>
+          <a href="#what-it-does">Marketplace</a>
+          <a href="#hero">Changelog</a>
+          <a href="#teams">Teams</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#footer">Contact</a>
+          <a href="#footer">Brand</a>
+          <a href="#footer">Source code</a>
+          <a href="#footer">License</a>
+          <a href="#footer">Privacy policy</a>
+          <a href="#footer">Terms</a>
+        </div>
+
+        <div class="footer-col">
+          <h4>RESOURCES</h4>
+          <a href="#faq">Documentation</a>
+          <a href="#faq">Troubleshooting</a>
+          <a href="#teams">Status</a>
+          <a href="#teams">Self-hosted server</a>
+          <a href="#agents-together">Architecture</a>
+          <a href="#footer">Contributing</a>
+          <a href="#what-it-does">Codex</a>
+          <a href="#what-it-does">Claude Code</a>
+          <a href="#footer">Discord</a>
+        </div>
+
+        <div class="footer-col">
+          <h4>PROVIDERS</h4>
+          <a href="#what-it-does">Claude Code</a>
+          <a href="#what-it-does">Codex</a>
+          <a href="#what-it-does">Gemini</a>
+          <a href="#what-it-does">Grok</a>
+          <a href="#what-it-does">Cursor</a>
+          <a href="#what-it-does">OpenCode</a>
+          <a href="#what-it-does">Cline</a>
+          <a href="#what-it-does">Ollama and LM Studio</a>
+          <a href="#what-it-does">All providers</a>
+        </div>
+
+        <div class="footer-col">
+          <h4>COMPARE</h4>
+          <a href="#compare">OpenBot vs Grok Bot</a>
+          <a href="#compare">OpenBot vs Hermes Agent</a>
+          <a href="#compare">OpenBot vs Muse</a>
+          <a href="#compare">OpenBot vs OpenClaw</a>
+          <a href="#compare">OpenBot vs Claude Cowork</a>
+          <a href="#compare">OpenBot vs ChatGPT dots</a>
+          <a href="#compare">OpenBot vs Manus</a>
+          <a href="#compare">OpenBot vs Devin</a>
+          <a href="#compare">OpenBot vs Paperclip</a>
+          <a href="#compare">OpenBot vs Viktor</a>
+          <a href="#compare">OpenBot vs Instinct</a>
+          <a href="#compare">All comparisons</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Synthetix Labs. All rights reserved.</span>
+        <span class="status-dot-text"><span class="green-dot"></span> Available for macOS, Windows, Linux, iOS and Android</span>
+        <span class="made-in">MADE WITH <span class="heart">♥</span> IN POLAND</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
