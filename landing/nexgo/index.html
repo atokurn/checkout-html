@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nexgo — Object Storage S3 Tanpa Biaya Egress</title>
+  <meta name="description" content="Object storage kompatibel S3 dengan harga tetap per GB, bebas biaya egress, dukungan HTTP Range video streaming, dan endpoint cepat dari Asia Tenggara." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="pageDitherBg" class="page-grid-bg" aria-hidden="true"></canvas>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="42" height="22" viewBox="0 0 46 24" fill="none">
+            <path d="M7.2 20.5C4 20.5 1.8 18.2 1.8 15.1C1.8 12.4 3.7 10.2 6.4 9.8C7.7 5.3 12 2.2 17.2 2.2C22.7 2.2 27.3 5.6 28.9 10.6L23.9 20.5H7.2Z" fill="#0077B6"/>
+            <path d="M26.7 20.5L31 11.9C32.3 10.8 34 10.2 35.8 10.2C40 10.2 43.4 12.9 43.4 16.2C43.4 18.6 41.5 20.5 39 20.5H26.7Z" fill="#00B4D8"/>
+          </svg>
+        </span>
+        <span>NEXGO</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="#jaringan">Jaringan</a>
+        <a href="#integrasi">Integrasi S3</a>
+        <a href="#perbandingan">Keunggulan</a>
+        <a href="#harga">Harga</a>
+        <a href="#workflow">Workflow</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="/login" class="nav-login-link" id="navLoginLink">Masuk</a>
+        <a href="/register" class="btn btn-nav" id="navCtaBtn">Mulai Gratis</a>
+        <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobileNav">
+          <svg class="icon-menu" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+          <svg class="icon-close" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="mobileNav" class="mobile-nav" role="dialog" aria-modal="true" aria-label="Navigasi mobile" aria-hidden="true">
+    <nav class="mobile-nav-list" aria-label="Menu utama mobile">
+      <a href="#jaringan">
+        <span>Jaringan</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </a>
+      <a href="#integrasi">
+        <span>Integrasi S3</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </a>
+      <a href="#perbandingan">
+        <span>Keunggulan</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </a>
+      <a href="#workflow">
+        <span>Workflow</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </a>
+      <a href="#harga" class="mobile-nav-plain">
+        <span>Harga</span>
+      </a>
+    </nav>
+
+    <div class="mobile-nav-actions">
+      <a href="laporkan-penyalahgunaan.html" class="mobile-action-btn is-alert">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="12 2 20 7 20 17 12 22 4 17 4 7 12 2"></polygon>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span>Laporkan Penyalahgunaan</span>
+      </a>
+      <a href="#integrasi" class="mobile-action-btn">Dokumentasi S3</a>
+      <a href="/login" class="mobile-action-btn" id="mobileLoginBtn">Masuk</a>
+      <a href="/register" class="mobile-action-btn is-primary" id="mobileCtaBtn">Mulai Gratis</a>
+    </div>
+  </div>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero-wrap">
+      <div class="hero-card">
+        <canvas id="heroCanvas" class="hero-canvas" aria-hidden="true"></canvas>
+        <div class="hero-glow-bar" aria-hidden="true"></div>
+
+        <div class="hero-content">
+          <div class="hero-badge">
+            <span>✦</span>
+            <span>S3-Compatible Object Storage · Path-Style SigV4</span>
+          </div>
+          <h1 class="hero-title">Object storage S3 yang cepat—tanpa biaya egress.</h1>
+          <p class="hero-sub">
+            Simpan backup database, aset media aplikasi, hingga streaming video dalam satu endpoint S3.
+            Bayar kapasitas tetap per GB, tanpa tagihan download atau request yang mengejutkan.
+          </p>
+          <div class="hero-cta">
+            <a href="/register" class="btn btn-white">Mulai gratis sekarang</a>
+            <a href="#integrasi" class="btn btn-glass">Lihat contoh integrasi S3</a>
+          </div>
+        </div>
+
+        <div class="hero-metrics">
+          <span><strong>Rp300</strong> / GB per bulan</span>
+          <span><strong>Rp0</strong> biaya egress &amp; API</span>
+          <span><strong>206 Range</strong> siap video streaming</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: REGION GLOBE -->
+    <section id="jaringan" class="section">
+      <div class="container">
+        <div class="section-header" data-reveal>
+          <h2 class="section-title">Region: Nusantara &amp; Global</h2>
+          <p class="section-sub">
+            Satu jaringan edge pintar untuk pengiriman objek dan streaming media—dekat dengan server Anda, dekat dengan pengguna Anda.
+          </p>
+        </div>
+
+        <div class="globe-stage" data-reveal>
+          <canvas id="globeCanvas" width="720" height="720" aria-label="Animasi jaringan global Nexgo"></canvas>
+          <div class="globe-callout">
+            <div class="globe-callout-label">Edge Routing Aktif</div>
+            <p>Akses bucket dari Singapura &amp; Indonesia dengan latensi di bawah 25ms serta caching edge otomatis.</p>
+          </div>
+        </div>
+
+        <div class="frame-box edge-pillars" data-reveal>
+          <span class="corner-tr" aria-hidden="true"></span>
+          <span class="corner-bl" aria-hidden="true"></span>
+
+          <article class="edge-pillar">
+            <div class="pillar-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+            </div>
+            <h3>Endpoint S3 standar</h3>
+            <p>Langsung terhubung ke AWS CLI, rclone, Laravel Flysystem, WordPress offload, dan SDK S3 bahasa apa pun.</p>
+          </article>
+
+          <article class="edge-pillar">
+            <div class="pillar-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+            </div>
+            <h3>Streaming tanpa buffering</h3>
+            <p>Mendukung HTTP Range (<code class="mono">206 Partial Content</code>) dan CORS siap browser untuk pemutaran video MP4 &amp; HLS.</p>
+          </article>
+
+          <article class="edge-pillar">
+            <div class="pillar-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+              </svg>
+            </div>
+            <h3>Skala kapasitas instan</h3>
+            <p>Mulai dari 10 GB hingga multi-terabyte. Tambah kapasitas kapan saja tanpa migrasi bucket atau downtime.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: INTERACTIVE SDK / TOOLING TABS -->
+    <section id="integrasi" class="section">
+      <div class="container">
+        <div class="section-header" data-reveal>
+          <h2 class="section-title">Connect dalam hitungan menit</h2>
+          <p class="section-sub">Tidak ada SDK khusus. Cukup arahkan endpoint S3 tool favorit Anda ke <code class="mono">s3.nexgo.id</code>.</p>
+        </div>
+
+        <div class="browser-shell" data-reveal>
+          <div class="browser-bar">
+            <div class="window-dots" aria-hidden="true">
+              <i></i><i></i><i></i>
+            </div>
+            <div class="sdk-tabs" role="tablist">
+              <button class="sdk-tab active" data-sdk="awscli" role="tab" aria-selected="true">AWS CLI</button>
+              <button class="sdk-tab" data-sdk="rclone" role="tab" aria-selected="false">rclone</button>
+              <button class="sdk-tab" data-sdk="nodejs" role="tab" aria-selected="false">Node.js / Bun</button>
+              <button class="sdk-tab" data-sdk="laravel" role="tab" aria-selected="false">Laravel</button>
+              <button class="sdk-tab" data-sdk="python" role="tab" aria-selected="false">Python boto3</button>
+            </div>
+            <button id="toggleAutoplay" class="autoplay-btn" title="Jeda / lanjutkan rotasi otomatis" aria-label="Jeda rotasi tab">❚❚</button>
+          </div>
+
+          <div class="sdk-panel">
+            <div class="code-card">
+              <div class="code-header">
+                <span id="sdkFilename" class="mono">terminal — aws-cli</span>
+                <button id="copyCodeBtn" class="copy-btn">Salin kode</button>
+              </div>
+              <pre><code id="sdkCode"></code></pre>
+            </div>
+
+            <div class="sdk-story">
+              <h3 id="sdkTitle"></h3>
+              <p id="sdkDesc"></p>
+              <div class="sdk-meta">
+                <span class="meta-chip mono">Endpoint: s3.nexgo.id</span>
+                <span class="meta-chip mono">Region: ap-southeast-1</span>
+                <span class="meta-chip mono">Path-style · SigV4</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="logo-strip" data-reveal>
+          <span>AWS SDK</span>
+          <span>RCLONE</span>
+          <span>RESTIC</span>
+          <span>LARAVEL</span>
+          <span>WORDPRESS</span>
+          <span>NEXT.JS</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: WHY NEXGO (CHAOS VS CALM) -->
+    <section id="perbandingan" class="section">
+      <div class="container">
+        <div class="section-header" data-reveal>
+          <h2 class="section-title">Kenapa pilih Nexgo?</h2>
+          <p class="section-sub">Hentikan kekhawatiran soal disk VPS penuh dan biaya egress cloud yang sulit diprediksi.</p>
+        </div>
+
+        <div class="frame-box compare-grid" data-reveal>
+          <span class="corner-tr" aria-hidden="true"></span>
+          <span class="corner-bl" aria-hidden="true"></span>
+
+          <div class="chaos-side">
+            <canvas id="chaosWaveCanvas" class="chaos-wave-canvas" aria-hidden="true"></canvas>
+
+            <div class="chaos-stream" id="chaosStream" aria-hidden="true">
+              <!-- Populated & animated upward continuously by app.js -->
+            </div>
+
+            <div class="chaos-header">
+              <div class="chaos-badge">
+                <span class="chaos-badge-icon" aria-hidden="true">⚠</span>
+                <span>STATUS: TIDAK TERKENDALI</span>
+              </div>
+              <h3>Ribet kelola<br />storage lama</h3>
+            </div>
+          </div>
+
+          <div class="calm-side">
+            <div class="calm-header">
+              <h3>Simpan tenang<br />di Nexgo</h3>
+            </div>
+
+            <div class="calm-track-wrap">
+              <div class="calm-dashed-line" aria-hidden="true">
+                <span class="calm-pulse-dot"></span>
+              </div>
+              <div id="calmPill" class="calm-pill">
+                <span class="calm-check" aria-hidden="true">✓</span>
+                <span id="calmText" class="calm-text">142 GB tersimpan · Rp0 biaya egress</span>
+              </div>
+            </div>
+
+            <p class="calm-sub">
+              Satu harga tetap per GB. Bucket langsung siap dipakai dalam detik dengan isolasi kredensial dan pemakaian yang transparan.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: PRICING & INTERACTIVE CALCULATOR -->
+    <section id="harga" class="section">
+      <div class="container">
+        <div class="section-header" data-reveal>
+          <h2 class="section-title">Bayar kapasitas. Bukan download.</h2>
+          <p class="section-sub">Harga transparan dalam Rupiah. Tidak ada biaya tersembunyi untuk GET, PUT, atau transfer keluar dalam batas wajar.</p>
+        </div>
+
+        <div style="text-align: center;" data-reveal>
+          <div class="mode-pills" role="tablist">
+            <button class="mode-pill active" data-mode="fixed">Harga<span class="pill-extra"> Tetap / GB</span></button>
+            <button class="mode-pill" data-mode="egress">Egress<span class="pill-extra"> Gratis 1:1</span></button>
+            <button class="mode-pill" data-mode="softlimit">Soft-Limit<span class="pill-extra"> 110%</span></button>
+          </div>
+        </div>
+
+        <!-- Visual Egress vs Storage Bar -->
+        <div class="frame-box quota-bar-card" data-reveal>
+          <span class="corner-tr" aria-hidden="true"></span>
+          <span class="corner-bl" aria-hidden="true"></span>
+          <div>
+            <h3 id="modeTitle">Kapasitas Tetap vs. Download Gratis</h3>
+            <p id="modeDesc">Anda hanya membayar kuota kapasitas yang dipilih. Transfer download gratis hingga 100% kapasitas paket setiap bulan, dan API request tidak ditagih.</p>
+          </div>
+          <div>
+            <div class="hatched-track">
+              <div id="hatchedPaid" class="hatched-paid"><span class="hatched-label">Kapasitas Bayar · Rp300/GB</span></div>
+              <div id="hatchedFree" class="hatched-free"><span class="hatched-label">Egress &amp; API · Rp0</span></div>
+            </div>
+            <div class="track-legend mono">
+              <span>0 GB</span>
+              <span id="trackMid">Paket: 100 GB</span>
+              <span>Soft-limit 110%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Free vs Paid Interactive Calculator -->
+        <div class="pricing-grid" data-reveal>
+          <!-- FREE CARD -->
+          <div class="frame-box plan-card">
+            <span class="corner-tr" aria-hidden="true"></span>
+            <span class="corner-bl" aria-hidden="true"></span>
+
+            <div class="plan-head">
+              <div>
+                <h3>Gratis</h3>
+                <span>Untuk uji coba &amp; proyek kecil</span>
+              </div>
+              <span class="plan-tag">Tanpa kartu kredit</span>
+            </div>
+
+            <div class="mini-stats">
+              <div class="mini-stat">
+                <strong>1 GB</strong>
+                <small>Object Storage</small>
+              </div>
+              <div class="mini-stat">
+                <strong>Rp0</strong>
+                <small>Egress &amp; API</small>
+              </div>
+            </div>
+
+            <ul class="plan-list">
+              <li>100% S3 API (PUT, GET, HEAD, DELETE, ListV2)</li>
+              <li>2 Bucket dengan kredensial IAM terisolasi</li>
+              <li>Mendukung Presigned URL &amp; Public Read</li>
+              <li>HTTP Range (206) untuk streaming video &amp; audio</li>
+            </ul>
+
+            <button class="btn btn-outline" style="margin-top: auto; width: 100%;" id="freeBtn">
+              Buat bucket sandbox gratis
+            </button>
+          </div>
+
+          <!-- PAID INTERACTIVE CARD -->
+          <div class="frame-box plan-card plan-card-paid">
+            <span class="corner-tr" aria-hidden="true"></span>
+            <span class="corner-bl" aria-hidden="true"></span>
+
+            <div class="plan-head">
+              <div>
+                <h3>Pro Storage</h3>
+                <span>Mulai Rp3.000 / bulan (10 GB)</span>
+              </div>
+              <span class="plan-tag">Rp300 / GB</span>
+            </div>
+
+            <div class="calc-row">
+              <label for="capacitySlider" style="font-size: 0.88rem; color: var(--text-muted);">Pilih kapasitas</label>
+              <span id="capacityDisplay" class="calc-gb mono">100 GB</span>
+            </div>
+
+            <input id="capacitySlider" class="range-slider" type="range" min="10" max="5000" step="10" value="100" />
+
+            <div class="period-tabs" role="group" aria-label="Periode pembayaran">
+              <button class="period-btn active" data-months="1">Bulanan</button>
+              <button class="period-btn" data-months="3">3 Bulan</button>
+              <button class="period-btn" data-months="6">6 Bulan</button>
+              <button class="period-btn" data-months="12">Tahunan</button>
+            </div>
+
+            <div class="price-box">
+              <div id="priceAmount" class="price-amount">Rp30.000</div>
+              <div id="priceNote" class="price-note">100 GB × Rp300/GB · Egress gratis hingga 100 GB/bulan</div>
+            </div>
+
+            <ul class="plan-list">
+              <li>Hingga 10 bucket per layanan, aktif instan</li>
+              <li>Notifikasi otomatis di 80% &amp; 100%, soft-limit 110%</li>
+              <li>Pembayaran QRIS, Virtual Account, dan e-Wallet</li>
+            </ul>
+
+            <button class="btn btn-orange" style="margin-top: auto; width: 100%;" id="orderBtn">
+              Pesan kapasitas 100 GB →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: WORKFLOW BENTO -->
+    <section id="workflow" class="section">
+      <div class="container">
+        <div class="section-header" data-reveal>
+          <h2 class="section-title">Dirancang untuk tim Anda</h2>
+          <p class="section-sub">Cukup sederhana untuk proyek solo, cukup tangguh untuk backup &amp; media produksi skala besar.</p>
+        </div>
+
+        <div class="bento-top" data-reveal>
+          <div class="frame-box bento-card">
+            <span class="corner-tr" aria-hidden="true"></span>
+            <span class="corner-bl" aria-hidden="true"></span>
+
+            <div class="feed-viewport">
+              <div class="feed-list" id="syncFeed" aria-live="polite"></div>
+            </div>
+
+            <div>
+              <h3 style="margin: 0 0 6px; font-size: 1.1rem;">Masuk mulus ke workflow harian</h3>
+              <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">
+                Jadwalkan backup dari cron, GitHub Actions, atau offload upload pengguna langsung tanpa lock-in vendor.
+              </p>
+            </div>
+          </div>
+
+          <div class="frame-box bento-card bento-orange">
+            <div style="display: inline-flex; align-items: center;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9">
+                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+              </svg>
+            </div>
+            <div>
+              <h3 style="margin: 0 0 10px; font-size: 1.35rem; line-height: 1.25;">Satu tempat untuk semua file aplikasi</h3>
+              <p style="margin: 0; font-size: 0.92rem;">
+                Pisahkan file statis, media pengguna, dan backup dari server utama. Kelola bucket dan kunci akses dalam satu dashboard.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bento-bottom" data-reveal>
+          <div class="frame-box bento-card">
+            <span class="corner-tr" aria-hidden="true"></span>
+            <span class="corner-bl" aria-hidden="true"></span>
+            <div class="pillar-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </div>
+            <div>
+              <h3 style="margin: 0 0 8px; font-size: 1.15rem;">Aman secara default</h3>
+              <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">
+                Verifikasi AWS Signature V4 ketat, enkripsi TLS penuh, dukungan Presigned URL kedaluwarsa, serta isolasi bucket per akun.
+              </p>
+            </div>
+          </div>
+
+          <div class="frame-box bento-card">
+            <span class="corner-tr" aria-hidden="true"></span>
+            <span class="corner-bl" aria-hidden="true"></span>
+
+            <div class="terminal-box mono" id="liveTerminal" aria-live="polite"></div>
+
+            <div style="margin-top: 18px;">
+              <h3 style="margin: 0 0 6px; font-size: 1.1rem;">Siap untuk otomasi &amp; CI/CD</h3>
+              <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">
+                Upload artefak build, arsip database, dan media terprogram lewat CLI atau API dengan respons XML S3 standar.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: BOTTOM ORANGE CTA -->
+    <section class="section" style="padding-top: 32px;">
+      <div class="container">
+        <div class="cta-banner" data-reveal>
+          <div class="float-icon fi-1" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+          </div>
+          <div class="float-icon fi-2" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          </div>
+          <div class="float-icon fi-3" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          </div>
+          <div class="float-icon fi-4" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          </div>
+          <div class="float-icon fi-5" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path></svg>
+          </div>
+          <div class="float-icon fi-6" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+          </div>
+
+          <div class="cta-body">
+            <h2>Simpan data tanpa batas.</h2>
+            <p>
+              Pindahkan backup, gambar, dan video Anda ke object storage S3 dengan harga tetap yang jelas. Aktif dalam hitungan detik.
+            </p>
+            <div class="hero-cta">
+              <a href="/register" class="btn btn-white">Mulai gratis sekarang</a>
+              <a href="#integrasi" class="btn btn-glass">Baca dokumentasi S3</a>
+            </div>
+          </div>
+
+          <div class="marquee-bar" aria-hidden="true">
+            <div class="marquee-track">
+              <span>✦ Harga tetap Rp300 / GB per bulan</span>
+              <span>✦ Rp0 biaya egress dalam batas wajar</span>
+              <span>✦ 100% Kompatibel S3 API &amp; SigV4</span>
+              <span>✦ HTTP Range 206 siap video streaming</span>
+              <span>✦ Isolasi bucket multi-tenant</span>
+              <span>✦ Harga tetap Rp300 / GB per bulan</span>
+              <span>✦ Rp0 biaya egress dalam batas wajar</span>
+              <span>✦ 100% Kompatibel S3 API &amp; SigV4</span>
+              <span>✦ HTTP Range 206 siap video streaming</span>
+              <span>✦ Isolasi bucket multi-tenant</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <a href="#" class="brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="38" height="20" viewBox="0 0 46 24" fill="none">
+                <path d="M7.2 20.5C4 20.5 1.8 18.2 1.8 15.1C1.8 12.4 3.7 10.2 6.4 9.8C7.7 5.3 12 2.2 17.2 2.2C22.7 2.2 27.3 5.6 28.9 10.6L23.9 20.5H7.2Z" fill="#0077B6"/>
+                <path d="M26.7 20.5L31 11.9C32.3 10.8 34 10.2 35.8 10.2C40 10.2 43.4 12.9 43.4 16.2C43.4 18.6 41.5 20.5 39 20.5H26.7Z" fill="#00B4D8"/>
+              </svg>
+            </span>
+            <span>NEXGO</span>
+          </a>
+          <p class="footer-desc">
+            Layanan S3-compatible object storage yang dirancang sederhana, cepat, dan terprediksi untuk developer Indonesia.
+          </p>
+          <div class="footer-quick-links">
+            <a href="/register">Mulai Gratis <span aria-hidden="true">↗</span></a>
+            <a href="/login">Masuk Console <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+
+        <div>
+          <h4>Produk</h4>
+          <ul>
+            <li><a href="#jaringan">Jaringan Edge</a></li>
+            <li><a href="#integrasi">Integrasi S3</a></li>
+            <li><a href="#harga">Kalkulator Harga</a></li>
+            <li><a href="#workflow">Streaming &amp; Backup</a></li>
+            <li><a href="#perbandingan">Tanpa Biaya Egress</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Developer</h4>
+          <ul>
+            <li><a href="#integrasi">AWS CLI &amp; rclone</a></li>
+            <li><a href="#integrasi">SDK Node.js &amp; Bun</a></li>
+            <li><a href="#integrasi">Laravel Flysystem</a></li>
+            <li><a href="#perbandingan">Aturan Fair Use</a></li>
+            <li><a href="#jaringan">Status Gateway</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Kepatuhan &amp; Legal</h4>
+          <ul>
+            <li><a href="privasi.html">Kebijakan Privasi</a></li>
+            <li><a href="syarat-ketentuan.html">Syarat &amp; Ketentuan</a></li>
+            <li><a href="sla-keamanan.html">SLA &amp; Keamanan</a></li>
+            <li><a href="isolasi-multi-tenant.html">Isolasi Multi-Tenant</a></li>
+            <li><a href="laporkan-penyalahgunaan.html">Laporkan Penyalahgunaan</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Architectural Blueprint Cloud Wireframe -->
+      <div class="footer-artwork" aria-hidden="true">
+        <svg viewBox="0 0 920 270" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Dashed geometric construction circles -->
+          <circle cx="388" cy="148" r="118" stroke="#0077B6" stroke-width="1" stroke-dasharray="5 5" opacity="0.48"/>
+          <circle cx="242" cy="184" r="66" stroke="#0077B6" stroke-width="1" stroke-dasharray="5 5" opacity="0.45"/>
+          <circle cx="578" cy="186" r="64" stroke="#0096C7" stroke-width="1" stroke-dasharray="5 5" opacity="0.45"/>
+          <circle cx="678" cy="198" r="52" stroke="#00B4D8" stroke-width="1" stroke-dasharray="5 5" opacity="0.42"/>
+          <line x1="518" y1="250" x2="594" y2="96" stroke="#0096C7" stroke-width="1" stroke-dasharray="4 5" opacity="0.5"/>
+
+          <!-- Outer blueprint cloud silhouette (solid wireframe) -->
+          <path d="M188 250C144 250 112 221 112 182C112 146 138 118 176 113C196 54 256 16 328 16C414 16 485 68 509 140L452 250H188Z" stroke="#0077B6" stroke-width="1.35" opacity="0.88"/>
+          <path d="M484 250L542 138C560 123 584 114 612 114C676 114 726 152 726 198C726 229 698 250 662 250H484Z" stroke="#00B4D8" stroke-width="1.35" opacity="0.82"/>
+
+          <!-- Inner horizontal data-stream track -->
+          <rect x="276" y="182" width="386" height="14" rx="7" stroke="#0096C7" stroke-width="1.15" opacity="0.72"/>
+          <line x1="112" y1="250" x2="726" y2="250" stroke="#0096C7" stroke-width="1" stroke-dasharray="6 6" opacity="0.38"/>
+        </svg>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="footer-legal-row">
+          <span>© 2026 Nexgo Object Storage</span>
+          <span class="footer-sep" aria-hidden="true">|</span>
+          <a href="privasi.html">Privasi</a>
+          <span class="footer-sep" aria-hidden="true">|</span>
+          <a href="syarat-ketentuan.html">Syarat &amp; Ketentuan</a>
+          <span class="footer-sep" aria-hidden="true">|</span>
+          <a href="sla-keamanan.html">SLA &amp; Keamanan</a>
+        </div>
+        <span class="mono footer-endpoint">s3.nexgo.id · ap-southeast-1</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

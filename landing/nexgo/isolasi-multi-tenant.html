@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Isolasi Multi-Tenant — Nexgo Object Storage</title>
+  <meta name="description" content="Arsitektur isolasi multi-tenant Nexgo Object Storage: pemisahan namespace bucket, kredensial IAM terisolasi, penegakan kuota per akun, dan perlindungan noisy-neighbor." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="legal-page">
+  <div class="page-grid-bg" aria-hidden="true"></div>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="42" height="22" viewBox="0 0 46 24" fill="none">
+            <path d="M7.2 20.5C4 20.5 1.8 18.2 1.8 15.1C1.8 12.4 3.7 10.2 6.4 9.8C7.7 5.3 12 2.2 17.2 2.2C22.7 2.2 27.3 5.6 28.9 10.6L23.9 20.5H7.2Z" fill="#0077B6"/>
+            <path d="M26.7 20.5L31 11.9C32.3 10.8 34 10.2 35.8 10.2C40 10.2 43.4 12.9 43.4 16.2C43.4 18.6 41.5 20.5 39 20.5H26.7Z" fill="#00B4D8"/>
+          </svg>
+        </span>
+        <span>NEXGO</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="/#jaringan">Jaringan</a>
+        <a href="/#integrasi">Integrasi S3</a>
+        <a href="/#perbandingan">Keunggulan</a>
+        <a href="/#harga">Harga</a>
+        <a href="/#workflow">Workflow</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="/login" class="nav-login-link">Masuk</a>
+        <a href="/register" class="btn btn-nav">Mulai Gratis</a>
+        <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobileNav">
+          <svg class="icon-menu" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+          <svg class="icon-close" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="mobileNav" class="mobile-nav" role="dialog" aria-modal="true" aria-label="Navigasi mobile" aria-hidden="true">
+    <nav class="mobile-nav-list" aria-label="Menu utama mobile">
+      <a href="/#jaringan">
+        <span>Jaringan</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </a>
+      <a href="/#integrasi">
+        <span>Integrasi S3</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </a>
+      <a href="/#perbandingan">
+        <span>Keunggulan</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </a>
+      <a href="/#workflow">
+        <span>Workflow</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </a>
+      <a href="/#harga" class="mobile-nav-plain">
+        <span>Harga</span>
+      </a>
+    </nav>
+
+    <div class="mobile-nav-actions">
+      <a href="/laporkan-penyalahgunaan" class="mobile-action-btn is-alert">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="12 2 20 7 20 17 12 22 4 17 4 7 12 2"></polygon>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span>Laporkan Penyalahgunaan</span>
+      </a>
+      <a href="/#integrasi" class="mobile-action-btn">Dokumentasi S3</a>
+      <a href="/login" class="mobile-action-btn">Masuk</a>
+      <a href="/register" class="mobile-action-btn is-primary">Mulai Gratis</a>
+    </div>
+  </div>
+
+  <main class="legal-doc-surface">
+    <nav class="legal-doc-nav-bar" aria-label="Dokumen Legal">
+      <div class="legal-doc-container">
+        <div class="legal-doc-tabs">
+          <a href="/privasi">Kebijakan Privasi</a>
+          <a href="/syarat-ketentuan">Syarat &amp; Ketentuan</a>
+          <a href="/sla-keamanan">SLA &amp; Keamanan</a>
+          <a href="/isolasi-multi-tenant" class="active">Isolasi Multi-Tenant</a>
+          <a href="/laporkan-penyalahgunaan">Laporkan Penyalahgunaan</a>
+        </div>
+      </div>
+    </nav>
+
+    <section class="legal-hero">
+      <div class="legal-doc-container">
+        <div class="legal-breadcrumb mono">
+          <a href="/">Beranda</a>
+          <span>/</span>
+          <span>Kepatuhan &amp; Legal</span>
+          <span>/</span>
+          <span>Isolasi Multi-Tenant</span>
+        </div>
+        <span class="legal-kicker mono">Arsitektur Keamanan</span>
+        <h1 class="legal-title">Isolasi Multi-Tenant</h1>
+        <p class="legal-lead">
+          Bagaimana Nexgo memisahkan control plane, kredensial akses, ruang nama bucket, dan kuota penyimpanan antar pelanggan agar tidak pernah terjadi kebocoran lintas akun.
+        </p>
+        <div class="legal-meta-bar mono">
+          <span>Model: Strict Tenant Boundary</span>
+          <span>·</span>
+          <span>Control Plane &amp; S3 Gateway Terpisah</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="legal-main">
+      <div class="legal-doc-container">
+        <article class="legal-article">
+
+          <div id="pemisahan-plane" class="legal-section">
+            <h2>1. Pemisahan Control Plane &amp; S3 Gateway</h2>
+            <p>
+              Nexgo memisahkan layanan manajemen akun, penagihan, dan penerbitan kunci (<strong>Control Plane</strong>) dari jalur pemrosesan objek (<strong>S3 Gateway</strong>). Setiap permintaan S3 hanya dapat mengakses bucket yang secara eksplisit terikat pada identitas tenant pemanggil.
+            </p>
+          </div>
+
+          <div id="namespace" class="legal-section">
+            <h2>2. Isolasi Namespace &amp; Anti Path-Traversal</h2>
+            <ul>
+              <li>Setiap tenant mendapatkan prefix penyimpanan internal unik di lapisan storage provider yang tidak dapat dimodifikasi oleh parameter klien.</li>
+              <li>Seluruh key objek dinormalisasi dan divalidasi ketat di gateway untuk memblokir pola <em>path traversal</em> (<code class="mono">../</code>) atau manipulasi karakter kontrol.</li>
+              <li>Daftar objek (<code class="mono">ListObjectsV2</code>) selalu di-filter langsung menggunakan <code class="mono">tenant_id</code> dan <code class="mono">bucket_id</code> terverifikasi pada tingkat kueri metadata.</li>
+            </ul>
+          </div>
+
+          <div id="iam-scoped" class="legal-section">
+            <h2>3. Kredensial IAM Terisolasi per Layanan</h2>
+            <p>
+              Anda dapat membuat beberapa pasangan <code class="mono">Access Key</code> dan <code class="mono">Secret Key</code> dengan cakupan izin yang berbeda—misalnya kunci khusus <em>write-only</em> untuk worker backup dan kunci <em>read-only</em> untuk layanan frontend. Pencabutan satu kunci tidak memengaruhi layanan lain yang berjalan.
+            </p>
+          </div>
+
+          <div id="kuota-rate" class="legal-section">
+            <h2>4. Penegakan Kuota &amp; Perlindungan Noisy-Neighbor</h2>
+            <div class="legal-callout">
+              <strong>Stabilitas Bersama:</strong> Pembatasan kuota kapasitas (soft-limit 110%) dan <em>rate limiting</em> adaptif diterapkan per tenant, sehingga lonjakan trafik mendadak dari satu akun tidak menurunkan performa baca/tulis akun lain.
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <a href="/" class="brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="38" height="20" viewBox="0 0 46 24" fill="none">
+                <path d="M7.2 20.5C4 20.5 1.8 18.2 1.8 15.1C1.8 12.4 3.7 10.2 6.4 9.8C7.7 5.3 12 2.2 17.2 2.2C22.7 2.2 27.3 5.6 28.9 10.6L23.9 20.5H7.2Z" fill="#0077B6"/>
+                <path d="M26.7 20.5L31 11.9C32.3 10.8 34 10.2 35.8 10.2C40 10.2 43.4 12.9 43.4 16.2C43.4 18.6 41.5 20.5 39 20.5H26.7Z" fill="#00B4D8"/>
+              </svg>
+            </span>
+            <span>NEXGO</span>
+          </a>
+          <p class="footer-desc">
+            Layanan S3-compatible object storage yang dirancang sederhana, cepat, dan terprediksi untuk developer Indonesia.
+          </p>
+          <div class="footer-quick-links">
+            <a href="/register">Mulai Gratis <span aria-hidden="true">↗</span></a>
+            <a href="/login">Masuk Console <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+
+        <div>
+          <h4>Produk</h4>
+          <ul>
+            <li><a href="/#jaringan">Jaringan Edge</a></li>
+            <li><a href="/#integrasi">Integrasi S3</a></li>
+            <li><a href="/#harga">Kalkulator Harga</a></li>
+            <li><a href="/#workflow">Streaming &amp; Backup</a></li>
+            <li><a href="/#perbandingan">Tanpa Biaya Egress</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Developer</h4>
+          <ul>
+            <li><a href="/#integrasi">AWS CLI &amp; rclone</a></li>
+            <li><a href="/#integrasi">SDK Node.js &amp; Bun</a></li>
+            <li><a href="/#integrasi">Laravel Flysystem</a></li>
+            <li><a href="/#perbandingan">Aturan Fair Use</a></li>
+            <li><a href="/#jaringan">Status Gateway</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Kepatuhan &amp; Legal</h4>
+          <ul>
+            <li><a href="/privasi">Kebijakan Privasi</a></li>
+            <li><a href="/syarat-ketentuan">Syarat &amp; Ketentuan</a></li>
+            <li><a href="/sla-keamanan">SLA &amp; Keamanan</a></li>
+            <li><a href="/isolasi-multi-tenant">Isolasi Multi-Tenant</a></li>
+            <li><a href="/laporkan-penyalahgunaan">Laporkan Penyalahgunaan</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-artwork" aria-hidden="true">
+        <svg viewBox="0 0 920 270" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="388" cy="148" r="118" stroke="#0077B6" stroke-width="1" stroke-dasharray="5 5" opacity="0.48"/>
+          <circle cx="242" cy="184" r="66" stroke="#0077B6" stroke-width="1" stroke-dasharray="5 5" opacity="0.45"/>
+          <circle cx="578" cy="186" r="64" stroke="#0096C7" stroke-width="1" stroke-dasharray="5 5" opacity="0.45"/>
+          <circle cx="678" cy="198" r="52" stroke="#00B4D8" stroke-width="1" stroke-dasharray="5 5" opacity="0.42"/>
+          <line x1="518" y1="250" x2="594" y2="96" stroke="#0096C7" stroke-width="1" stroke-dasharray="4 5" opacity="0.5"/>
+          <path d="M188 250C144 250 112 221 112 182C112 146 138 118 176 113C196 54 256 16 328 16C414 16 485 68 509 140L452 250H188Z" stroke="#0077B6" stroke-width="1.35" opacity="0.88"/>
+          <path d="M484 250L542 138C560 123 584 114 612 114C676 114 726 152 726 198C726 229 698 250 662 250H484Z" stroke="#00B4D8" stroke-width="1.35" opacity="0.82"/>
+          <rect x="276" y="182" width="386" height="14" rx="7" stroke="#0096C7" stroke-width="1.15" opacity="0.72"/>
+          <line x1="112" y1="250" x2="726" y2="250" stroke="#0096C7" stroke-width="1" stroke-dasharray="6 6" opacity="0.38"/>
+        </svg>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="footer-legal-row">
+          <span>© 2026 Nexgo Object Storage</span>
+          <span class="footer-sep" aria-hidden="true">|</span>
+          <a href="/privasi">Privasi</a>
+          <span class="footer-sep" aria-hidden="true">|</span>
+          <a href="/syarat-ketentuan">Syarat &amp; Ketentuan</a>
+          <span class="footer-sep" aria-hidden="true">|</span>
+          <a href="/sla-keamanan">SLA &amp; Keamanan</a>
+        </div>
+        <span class="mono footer-endpoint">s3.nexgo.id · ap-southeast-1</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const btn = document.getElementById("mobileMenuBtn");
+      const closeBtn = document.getElementById("mobileMenuClose");
+      const nav = document.getElementById("mobileNav");
+      if (!btn || !nav) return;
+      const setOpen = (open) => {
+        btn.classList.toggle("is-open", open);
+        nav.classList.toggle("is-open", open);
+        document.body.classList.toggle("mobile-nav-open", open);
+        btn.setAttribute("aria-expanded", String(open));
+        nav.setAttribute("aria-hidden", String(!open));
+      };
+      btn.addEventListener("click", () => setOpen(!nav.classList.contains("is-open")));
+      closeBtn?.addEventListener("click", () => setOpen(false));
+      nav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false); });
+      window.addEventListener("resize", () => { if (window.innerWidth > 960) setOpen(false); });
+    })();
+  </script>
+</body>
+</html>
