@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Copy Haste — Clipboarding done right for macOS</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #0a0a0c;
+      --bg-card: #121215;
+      --bg-card-2: #18181c;
+      --bg-glass: rgba(18, 18, 22, 0.78);
+      --border-hair: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-main: #f5f5f7;
+      --text-muted: #9a9aa4;
+      --text-dim: #64646e;
+      --dot-color: rgba(255, 255, 255, 0.045);
+      --accent: #f97316;
+      --accent-soft: rgba(249, 115, 22, 0.14);
+      --watermark: rgba(255, 255, 255, 0.035);
+    }
+
+    body.light-mode {
+      --bg-page: #f7f7f8;
+      --bg-card: #ffffff;
+      --bg-card-2: #f2f2f5;
+      --bg-glass: rgba(255, 255, 255, 0.82);
+      --border-hair: rgba(0, 0, 0, 0.08);
+      --border-strong: rgba(0, 0, 0, 0.15);
+      --text-main: #0d0d10;
+      --text-muted: #5b5b66;
+      --text-dim: #8c8c98;
+      --dot-color: rgba(0, 0, 0, 0.055);
+      --watermark: rgba(0, 0, 0, 0.04);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--text-main);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    .surface-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-hair);
+    }
+
+    .surface-subtle {
+      background-color: var(--bg-card-2);
+      border: 1px solid var(--border-hair);
+    }
+
+    /* Hero Ambient Aurora */
+    .hero-aurora {
+      background:
+        radial-gradient(ellipse 46% 36% at 50% 18%, rgba(249, 115, 22, 0.22), transparent 72%),
+        radial-gradient(ellipse 52% 40% at 32% 16%, rgba(56, 189, 248, 0.16), transparent 70%),
+        radial-gradient(ellipse 40% 35% at 68% 20%, rgba(99, 102, 241, 0.14), transparent 70%);
+    }
+
+    /* Signature Cyan + Warm Orange Halftone Stage */
+    .halftone-stage {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      border: 1px solid var(--border-hair);
+      background:
+        radial-gradient(circle at 14% 78%, rgba(251, 146, 60, 0.72) 0%, transparent 46%),
+        radial-gradient(circle at 86% 24%, rgba(56, 189, 248, 0.85) 0%, transparent 50%),
+        radial-gradient(circle at 52% 52%, rgba(224, 242, 254, 0.92) 0%, rgba(186, 230, 253, 0.78) 60%, rgba(254, 215, 170, 0.85) 100%);
+    }
+    .halftone-stage::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(rgba(15, 23, 42, 0.14) 1.5px, transparent 1.5px),
+        radial-gradient(rgba(255, 255, 255, 0.35) 1.5px, transparent 1.5px);
+      background-size: 12px 12px;
+      background-position: 0 0, 6px 6px;
+      pointer-events: none;
+    }
+
+    /* Floating scroll pill */
+    .floating-nav {
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-hair);
+    }
+
+    /* ==================== HERO COPY CHOREOGRAPHY ANIMATIONS ==================== */
+    .hero-select-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 12px;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, filter 0.3s ease;
+    }
+
+    .hero-select-overlay {
+      position: absolute;
+      inset: 0;
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e56 0%, #ea7c31 100%);
+      color: #140b05 !important;
+      box-shadow: 0 0 38px rgba(249, 115, 22, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.22) inset;
+      clip-path: inset(0 100% 0 0 round 12px);
+      transition: clip-path 0.72s cubic-bezier(0.25, 0.85, 0.3, 1);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .hero-select-overlay * {
+      color: #140b05 !important;
+    }
+    .hero-select-wrap.is-selected .hero-select-overlay {
+      clip-path: inset(0 0% 0 0 round 12px);
+    }
+
+    /* Flower / Media selection glow */
+    .hero-flower-wrap {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+    }
+    .hero-flower-wrap.is-selected {
+      transform: scale(1.06);
+      filter: drop-shadow(0 0 28px rgba(249, 115, 22, 0.6));
+    }
+
+    /* Copy icon badge popping at the right of the selected hero item */
+    .hero-copy-badge {
+      opacity: 0;
+      transform: scale(0.65) translateX(-6px);
+      transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, box-shadow 0.18s ease;
+      pointer-events: none;
+    }
+    .hero-copy-badge.is-visible {
+      opacity: 1;
+      transform: scale(1) translateX(0);
+      pointer-events: auto;
+    }
+    .hero-copy-badge.is-clicked {
+      transform: scale(0.86);
+      background-color: rgba(249, 115, 22, 0.55);
+      box-shadow: 0 0 24px rgba(249, 115, 22, 0.8);
+    }
+
+    /* Simulated macOS Pointer Cursor */
+    #demo-cursor {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 30;
+      pointer-events: none;
+      opacity: 0;
+      transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
+    }
+    #demo-cursor.cursor-visible {
+      opacity: 1;
+    }
+    #demo-cursor.cursor-clicking svg {
+      transform: scale(0.84);
+    }
+    #demo-cursor svg {
+      transition: transform 0.14s ease;
+    }
+
+    /* New clipboard item pop-in animation */
+    @keyframes clipboardPopIn {
+      0% {
+        opacity: 0;
+        transform: translateY(-12px) scale(0.96);
+        border-color: rgba(249, 115, 22, 0.85);
+        background-color: rgba(249, 115, 22, 0.22);
+        box-shadow: 0 0 20px rgba(249, 115, 22, 0.35);
+      }
+      55% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        border-color: rgba(249, 115, 22, 0.55);
+        background-color: rgba(249, 115, 22, 0.12);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        border-color: rgba(255, 255, 255, 0.08);
+        background-color: rgba(255, 255, 255, 0.045);
+        box-shadow: none;
+      }
+    }
+    .clip-pop-in {
+      animation: clipboardPopIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Hero entrance transition */
+    @keyframes heroStageEnter {
+      0% { opacity: 0; transform: translateY(8px) scale(0.98); filter: blur(6px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    .hero-stage-enter {
+      animation: heroStageEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      filter: blur(4px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.65s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    /* Orange CTA */
+    .cta-orange {
+      background: linear-gradient(180deg, #fb923c 0%, #f97316 100%);
+      color: #0c0a09;
+      box-shadow: 0 10px 30px -8px rgba(249, 115, 22, 0.65), 0 1px 0 rgba(255, 255, 255, 0.35) inset;
+    }
+    .cta-orange:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased overflow-x-hidden selection:bg-orange-500 selection:text-black">
+
+  <!-- ==================== FLOATING HEADER ==================== -->
+  <header class="sticky top-4 z-40 px-4">
+    <div class="max-w-5xl mx-auto floating-nav rounded-full h-12 px-4 sm:px-5 flex items-center justify-between gap-4 shadow-lg">
+      <a href="#top" class="flex items-center gap-2.5 font-semibold text-sm tracking-tight shrink-0">
+        <!-- Layered Clipboard Monochrome Mark -->
+        <span class="w-6 h-6 rounded-md bg-white text-black flex items-center justify-center shadow-sm">
+          <svg viewBox="0 0 20 20" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="6" y="6" width="10" height="11" rx="2" fill="currentColor" fill-opacity="0.15"/>
+            <path d="M4 13V5a2 2 0 0 1 2-2h7"/>
+          </svg>
+        </span>
+        <span>Copy Haste</span>
+      </a>
+
+      <nav class="hidden sm:flex items-center gap-6 text-xs font-medium text-[var(--text-muted)]">
+        <a href="#features" class="hover:text-[var(--text-main)] transition">Features</a>
+        <a href="#pricing" class="hover:text-[var(--text-main)] transition">Pricing</a>
+        <a href="#faq" class="hover:text-[var(--text-main)] transition">FAQ</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="theme-toggle" aria-label="Toggle dark/light mode" class="w-8 h-8 rounded-full flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-white/10 transition">
+          <i data-lucide="sun" id="theme-icon" class="w-4 h-4"></i>
+        </button>
+        <button type="button" data-open-download class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--text-main)] text-[var(--bg-page)] text-xs font-semibold hover:opacity-90 transition">
+          <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 fill-current" aria-hidden="true"><path d="M11.182.008C11.148-.03 9.923.023 8.857 1.18c-1.066 1.156-.902 2.482-.878 2.516s1.52.087 2.475-1.258.762-2.391.728-2.43m3.314 11.733c-.048-.096-2.325-1.234-2.113-3.422s1.675-2.789 1.698-2.854-.597-.79-1.254-1.157a3.7 3.7 0 0 0-1.563-.434c-.108-.003-.483-.095-1.254.116-.508.139-1.653.589-1.968.607-.316.018-1.256-.522-2.267-.665-.647-.125-1.333.131-1.824.328-.49.196-1.422.754-2.074 2.237-.652 1.482-.311 3.83-.067 4.56s.625 1.924 1.273 2.796c.576.984 1.34 1.667 1.659 1.899s1.219.386 1.843.067c.502-.308 1.408-.485 1.766-.472.357.013 1.061.154 1.782.539.571.197 1.111.115 1.652-.105.541-.221 1.324-1.059 2.238-2.758q.52-1.185.473-1.282"/></svg>
+          <span>Download</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="relative">
+    <!-- ==================== HERO SECTION WITH LIVE COPY CHOREOGRAPHY ==================== -->
+    <section class="hero-aurora pt-10 sm:pt-14 pb-20 px-4">
+      <div class="max-w-6xl mx-auto">
+
+        <!-- Interactive Animated Copy Stage (Exact replica of copyhaste.app video) -->
+        <div id="hero-stage-container" class="relative h-40 sm:h-48 flex flex-col items-center justify-center mb-6 select-none overflow-visible">
+          <!-- Simulated macOS Pointer Cursor -->
+          <div id="demo-cursor" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+              <path d="M6.5 3.5L21.5 16.5L14.2 17.2L17.4 24.1L14.3 25.5L11.1 18.6L6.5 23.1V3.5Z" fill="#0d0d10" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <!-- Active Hero Target Row -->
+          <div id="hero-stage-row" class="relative flex items-center justify-center gap-3 sm:gap-4 max-w-full px-2">
+            <div id="hero-stage-slot" class="flex items-center justify-center">
+              <!-- Populated dynamically by Hero Choreography Engine -->
+            </div>
+
+            <!-- Floating Orange Copy Icon Button (appears on selection, clicked by cursor or user) -->
+            <button type="button" id="hero-copy-badge" aria-label="Copy current item" class="hero-copy-badge w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-orange-500/20 border border-orange-400/70 text-orange-300 flex items-center justify-center shrink-0 hover:bg-orange-500/35">
+              <svg viewBox="0 0 20 20" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="7" y="7" width="9" height="10" rx="2"/>
+                <path d="M5 13H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v1"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Subtle Step Indicators (allow manual jump or auto-play visual cue) -->
+          <div class="mt-6 flex items-center gap-1.5" id="hero-step-dots" aria-label="Demo steps">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- ==================== LIVE INTERACTIVE COPY HASTE MACOS WINDOW ==================== -->
+        <div class="rounded-2xl bg-[#111114] border border-white/15 shadow-[0_32px_90px_-20px_rgba(0,0,0,0.85)] overflow-hidden text-[#f4f4f6]">
+          <!-- App Top Search Bar -->
+          <div class="h-11 px-4 border-b border-white/10 flex items-center justify-between gap-3 bg-[#151519]">
+            <div class="flex items-center gap-2.5 flex-1">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-neutral-400"></i>
+              <input id="app-search-input" type="text" placeholder="Search" class="w-full bg-transparent text-xs text-white placeholder:text-neutral-500 outline-none" />
+            </div>
+            <div class="hidden sm:flex items-center gap-2 text-[10px] font-mono-code text-neutral-400">
+              <span class="px-1.5 py-0.5 rounded bg-white/10">⌘⇧V</span>
+              <span>Click any item to copy</span>
+            </div>
+          </div>
+
+          <!-- 7-Column macOS App Grid (Exact match to video: History, Text, Code, Links, Files, Media, Colors) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 min-h-[395px] divide-y sm:divide-y-0 lg:divide-x divide-white/10 text-xs">
+            <!-- Column 0: History (fills live as Hero items are copied!) -->
+            <div class="p-3 bg-[#0e0e11] space-y-2.5">
+              <div class="flex items-center justify-between text-[10px] font-medium text-neutral-400 px-1">
+                <span class="flex items-center gap-1.5"><i data-lucide="clock" class="w-3 h-3 text-neutral-400"></i> History</span>
+                <span id="history-count-badge" class="font-mono-code text-[9px] text-orange-400"></span>
+              </div>
+              <div id="col-history" class="space-y-1.5 min-h-[310px]"></div>
+            </div>
+
+            <!-- Column 1: Text -->
+            <div class="p-3 space-y-2.5">
+              <div class="flex items-center justify-between text-[10px] font-medium text-neutral-400 px-1">
+                <span>Text</span><i data-lucide="align-left" class="w-3 h-3"></i>
+              </div>
+              <div id="col-text" class="space-y-1.5"></div>
+            </div>
+
+            <!-- Column 2: Code -->
+            <div class="p-3 space-y-2.5">
+              <div class="flex items-center justify-between text-[10px] font-medium text-neutral-400 px-1">
+                <span>Code</span><i data-lucide="code-2" class="w-3 h-3 text-sky-400"></i>
+              </div>
+              <div id="col-code" class="space-y-1.5"></div>
+            </div>
+
+            <!-- Column 3: Links -->
+            <div class="p-3 space-y-2.5">
+              <div class="flex items-center justify-between text-[10px] font-medium text-neutral-400 px-1">
+                <span>Links</span><i data-lucide="link" class="w-3 h-3 text-emerald-400"></i>
+              </div>
+              <div id="col-links" class="space-y-1.5"></div>
+            </div>
+
+            <!-- Column 4: Files -->
+            <div class="p-3 space-y-2.5">
+              <div class="flex items-center justify-between text-[10px] font-medium text-neutral-400 px-1">
+                <span>Files</span><i data-lucide="folder" class="w-3 h-3 text-amber-400"></i>
+              </div>
+              <div id="col-files" class="space-y-1.5"></div>
+            </div>
+
+            <!-- Column 5: Media (2-column thumbnail grid like video!) -->
+            <div class="p-3 space-y-2.5">
+              <div class="flex items-center justify-between text-[10px] font-medium text-neutral-400 px-1">
+                <span>Media</span><i data-lucide="image" class="w-3 h-3 text-violet-400"></i>
+              </div>
+              <div id="col-media" class="grid grid-cols-2 gap-1.5"></div>
+            </div>
+
+            <!-- Column 6: Colors -->
+            <div class="p-3 space-y-2.5">
+              <div class="flex items-center justify-between text-[10px] font-medium text-neutral-400 px-1">
+                <span>Colors</span><i data-lucide="palette" class="w-3 h-3 text-pink-400"></i>
+              </div>
+              <div id="col-colors" class="space-y-1.5"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5 HALFTONE STAGE FEATURE SECTIONS ==================== -->
+    <div id="features" class="max-w-4xl mx-auto px-4 space-y-24 pb-24">
+
+      <!-- Feature 1: Paste anywhere -->
+      <section class="reveal space-y-5">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Paste anywhere</h2>
+          <p class="mt-1 text-sm text-[var(--text-muted)]">Images, text, code, colors and files. Just open an app and paste.</p>
+        </div>
+        <div class="halftone-stage p-5 sm:p-8">
+          <div class="relative z-10 rounded-xl bg-[#1a1a1e] border border-black/40 shadow-2xl overflow-hidden">
+            <div class="h-8 px-3 bg-[#242429] flex items-center justify-between border-b border-white/10">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f56]"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-[#27c93f]"></span>
+              </div>
+              <span class="text-[11px] font-medium text-neutral-300">Copy Haste — Design Canvas</span>
+              <span class="text-[10px] font-mono-code text-neutral-400">100%</span>
+            </div>
+            <div class="grid grid-cols-12 h-64 sm:h-72">
+              <div class="hidden sm:block col-span-2 bg-[#1e1e23] border-r border-white/10 p-2.5 space-y-2 text-[10px] text-neutral-400 font-mono-code">
+                <div class="text-white/80 font-semibold">LAYERS</div>
+                <div class="px-1.5 py-1 rounded bg-white/10 text-white">Card Stack</div>
+                <div class="px-1.5 py-1">Violet Layer</div>
+                <div class="px-1.5 py-1">Amber Layer</div>
+                <div class="px-1.5 py-1">Emerald Layer</div>
+                <div class="px-1.5 py-1">Cobalt Layer</div>
+              </div>
+              <div class="col-span-12 sm:col-span-8 bg-white flex items-center justify-center relative p-6">
+                <div class="relative w-44 h-32">
+                  <div class="absolute top-0 left-0 w-16 h-20 rounded-md bg-[#a855f7] shadow-md"></div>
+                  <div class="absolute top-2 left-5 w-16 h-20 rounded-md bg-[#facc15] shadow-md"></div>
+                  <div class="absolute top-4 left-10 w-16 h-20 rounded-md bg-[#22c55e] shadow-md"></div>
+                  <div class="absolute top-6 w-16 h-20 rounded-md bg-[#38bdf8] shadow-md" style="left:60px;"></div>
+                  <div class="absolute top-8 w-16 h-20 rounded-md bg-[#2563eb] shadow-lg ring-2 ring-blue-300" style="left:80px;"></div>
+                </div>
+                <div class="absolute bottom-3 px-3 py-1 rounded-full bg-[#18181b] text-white text-[10px] font-mono-code shadow-lg">
+                  ⌘V Pasted 5 vector layers
+                </div>
+              </div>
+              <div class="hidden sm:block col-span-2 bg-[#1e1e23] border-l border-white/10 p-2.5 space-y-2 text-[10px] text-neutral-400 font-mono-code">
+                <div class="text-white/80 font-semibold">INSPECT</div>
+                <div>X: 142 &nbsp; Y: 88</div>
+                <div>W: 240 &nbsp; H: 180</div>
+                <div class="pt-2 border-t border-white/10">FILL</div>
+                <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[#2563eb]"></span>#2563EB</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Feature 2: Code detection -->
+      <section class="reveal space-y-5">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Code detection</h2>
+          <p class="mt-1 text-sm text-[var(--text-muted)]">Copy a snippet in one of the 50+ supported programming languages and it will be highlighted and placed in the Code column.</p>
+        </div>
+        <div class="halftone-stage p-5 sm:p-8">
+          <div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+            <div class="md:col-span-7 rounded-xl bg-[#141519] border border-white/15 shadow-2xl overflow-hidden font-mono-code text-[11px]">
+              <div class="h-8 px-3 bg-[#1d1e24] flex items-center gap-2 border-b border-white/10 text-neutral-400">
+                <span class="px-2 py-0.5 rounded bg-white/10 text-white">app.css</span>
+                <span>ClipboardItemRow.swift</span>
+                <span class="hidden sm:inline">inventory.py</span>
+              </div>
+              <div class="p-4 space-y-1.5 text-neutral-300 leading-relaxed">
+                <div class="text-neutral-500">/* Auto-detected CSS */</div>
+                <div><span class="text-sky-400">.clipboard-card</span> {</div>
+                <div class="pl-4"><span class="text-orange-300">font-size</span>: <span class="text-emerald-400">1rem</span>;</div>
+                <div class="pl-4"><span class="text-orange-300">backdrop-filter</span>: <span class="text-amber-300">blur(16px)</span>;</div>
+                <div class="pl-4"><span class="text-orange-300">border-radius</span>: <span class="text-emerald-400">14px</span>;</div>
+                <div>}</div>
+              </div>
+            </div>
+            <div class="md:col-span-5 rounded-xl bg-[#101114]/95 border border-white/20 p-3.5 shadow-2xl font-mono-code text-[10.5px] space-y-2 text-white">
+              <div class="flex items-center justify-between text-neutral-400 border-b border-white/10 pb-1.5">
+                <span>CODE COLUMN</span><span class="text-orange-400">50+ LANGS</span>
+              </div>
+              <div class="p-2 rounded bg-white/5 border border-orange-500/40">
+                <div class="text-[9px] text-sky-400 mb-0.5">CSS &middot; JUST NOW</div>
+                <div class="text-neutral-200 truncate">.clipboard-card { font-size: 1rem; }</div>
+              </div>
+              <div class="p-2 rounded bg-white/5">
+                <div class="text-[9px] text-amber-400 mb-0.5">SWIFT &middot; 2M AGO</div>
+                <div class="text-neutral-300 truncate">struct ClipboardItemRow: View { ... }</div>
+              </div>
+              <div class="p-2 rounded bg-white/5">
+                <div class="text-[9px] text-emerald-400 mb-0.5">PYTHON &middot; 8M AGO</div>
+                <div class="text-neutral-300 truncate">def sync_inventory(items: list):</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Feature 3: Color formats -->
+      <section class="reveal space-y-5">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Color formats</h2>
+          <p class="mt-1 text-sm text-[var(--text-muted)]">Detects 20+ color formats such as RGB, HSL, LCH, Lab, Oklch, Oklab, CMYK, even UIColor, NSColor and SwiftUI Color().</p>
+        </div>
+        <div class="halftone-stage p-5 sm:p-8 flex justify-end">
+          <div class="relative z-10 w-full md:w-4/5 rounded-xl bg-[#121316] border border-white/15 shadow-2xl overflow-hidden text-white">
+            <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+              <span class="text-sm font-bold">Supported color formats</span>
+              <span class="text-[10px] font-mono-code text-orange-400">20+ FORMATS</span>
+            </div>
+            <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono-code text-[11px]">
+              <div class="p-2.5 rounded-lg bg-white/5 flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-4 h-4 rounded bg-[#008AD6]"></span>#008AD6</span><span class="text-neutral-400">HEX</span></div>
+              <div class="p-2.5 rounded-lg bg-white/5 flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-4 h-4 rounded bg-[#14b8a6]"></span>hsl(173, 80%, 40%)</span><span class="text-neutral-400">HSL</span></div>
+              <div class="p-2.5 rounded-lg bg-white/5 flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-4 h-4 rounded bg-[#a855f7]"></span>oklch(0.62 0.23 303)</span><span class="text-neutral-400">OKLCH</span></div>
+              <div class="p-2.5 rounded-lg bg-white/5 flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-4 h-4 rounded bg-[#38bdf8]"></span>Color(red: 0.22, ...)</span><span class="text-neutral-400">SWIFTUI</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Feature 4: Files -->
+      <section class="reveal space-y-5">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Files</h2>
+          <p class="mt-1 text-sm text-[var(--text-muted)]">Copy one file, multiple files or a whole folder and the app keeps the selection as a single item.</p>
+        </div>
+        <div class="halftone-stage p-5 sm:p-8">
+          <div class="relative z-10 max-w-2xl rounded-xl bg-[#18191d] border border-white/15 shadow-2xl overflow-hidden text-white">
+            <div class="h-8 px-3 bg-[#222328] border-b border-white/10 flex items-center justify-between text-[11px] text-neutral-300">
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#ff5f56]"></span><span class="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]"></span><span class="w-2.5 h-2.5 rounded-full bg-[#27c93f]"></span></div>
+              <span>miscellaneous — Finder</span>
+              <span class="text-[10px] text-neutral-400">6 Items</span>
+            </div>
+            <div class="p-5 grid grid-cols-3 sm:grid-cols-6 gap-4 text-center text-[10px] text-neutral-300">
+              <div class="space-y-1.5"><div class="w-11 h-9 mx-auto rounded-md bg-sky-500/80"></div><div>Folders</div></div>
+              <div class="space-y-1.5"><div class="w-10 h-11 mx-auto rounded bg-white/90 text-black flex items-center justify-center font-bold text-[9px]">DOC</div><div>Documents</div></div>
+              <div class="space-y-1.5"><div class="w-10 h-11 mx-auto rounded bg-rose-500/90 text-white flex items-center justify-center font-bold text-[9px]">PDF</div><div>PDF Docs</div></div>
+              <div class="space-y-1.5"><div class="w-10 h-11 mx-auto rounded bg-neutral-700 text-white flex items-center justify-center font-bold text-[10px]">Aa</div><div>Fonts</div></div>
+              <div class="space-y-1.5"><div class="w-10 h-11 mx-auto rounded bg-indigo-500/90 text-white flex items-center justify-center font-mono-code text-[9px]">&lt;/&gt;</div><div>Developer</div></div>
+              <div class="space-y-1.5"><div class="w-10 h-11 mx-auto rounded bg-amber-500/90 text-black flex items-center justify-center font-bold text-[9px]">ZIP</div><div>Archive</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Feature 5: Media -->
+      <section class="reveal space-y-5">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Media</h2>
+          <p class="mt-1 text-sm text-[var(--text-muted)]">Image, video and audio files are automatically added to the Media column. Paste or drop them wherever you need.</p>
+        </div>
+        <div class="halftone-stage p-5 sm:p-8">
+          <div class="relative z-10 max-w-2xl rounded-xl bg-[#18191d] border border-white/15 shadow-2xl overflow-hidden text-white">
+            <div class="h-8 px-3 bg-[#222328] border-b border-white/10 flex items-center justify-between text-[11px] text-neutral-300">
+              <span>media files</span>
+              <span class="text-[10px] font-mono-code text-sky-400">IMAGE · VIDEO · AUDIO</span>
+            </div>
+            <div class="p-4 grid grid-cols-3 sm:grid-cols-5 gap-3 text-center text-[10px] text-neutral-300 font-mono-code">
+              <div class="p-2 rounded-lg bg-white/5 space-y-1.5"><div class="aspect-square rounded bg-gradient-to-br from-orange-400 to-rose-500"></div><div class="truncate">flowers.png</div></div>
+              <div class="p-2 rounded-lg bg-white/5 space-y-1.5"><div class="aspect-square rounded bg-gradient-to-br from-emerald-400 to-teal-600"></div><div class="truncate">garden.png</div></div>
+              <div class="p-2 rounded-lg bg-white/5 space-y-1.5"><div class="aspect-square rounded bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center"><i data-lucide="play" class="w-4 h-4"></i></div><div class="truncate">syros.mp4</div></div>
+              <div class="p-2 rounded-lg bg-white/5 space-y-1.5"><div class="aspect-square rounded bg-gradient-to-br from-amber-300 to-orange-500"></div><div class="truncate">papaya.png</div></div>
+              <div class="p-2 rounded-lg bg-white/5 space-y-1.5"><div class="aspect-square rounded bg-gradient-to-br from-violet-500 to-fuchsia-600 flex items-center justify-center"><i data-lucide="music" class="w-4 h-4"></i></div><div class="truncate">swarm.mp3</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ADDITIONAL FEATURES (Interactive 2-Col Switcher) ==================== -->
+      <section class="reveal space-y-6">
+        <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Additional features</h2>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div class="md:col-span-5 divide-y divide-[var(--border-hair)]">
+            <button type="button" data-add-feat="sizes" class="add-feat-btn w-full text-left py-4 transition">
+              <div class="text-sm font-semibold text-[var(--text-main)]">Panel sizes</div>
+              <div class="text-xs text-[var(--text-muted)] mt-0.5">Resize the panel to fit your space.</div>
+            </button>
+            <button type="button" data-add-feat="search" class="add-feat-btn w-full text-left py-4 opacity-55 hover:opacity-90 transition">
+              <div class="text-sm font-semibold text-[var(--text-main)]">Search</div>
+              <div class="text-xs text-[var(--text-muted)] mt-0.5">Fuzzy search across everything you've copied.</div>
+            </button>
+            <button type="button" data-add-feat="pins" class="add-feat-btn w-full text-left py-4 opacity-55 hover:opacity-90 transition">
+              <div class="text-sm font-semibold text-[var(--text-main)]">Pins</div>
+              <div class="text-xs text-[var(--text-muted)] mt-0.5">Pin the frequently used items to the top.</div>
+            </button>
+          </div>
+          <div class="md:col-span-7">
+            <div class="halftone-stage p-5 sm:p-6 min-h-[220px] flex items-center justify-center">
+              <div id="add-feat-preview" class="relative z-10 w-full rounded-xl bg-[#131418] border border-white/15 p-4 text-white shadow-2xl font-mono-code text-xs">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== WORTHY MENTIONS (3x2 Grid) ==================== -->
+      <section class="reveal space-y-6">
+        <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Worthy mentions</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <article class="surface-card rounded-2xl overflow-hidden flex flex-col">
+            <div class="halftone-stage rounded-none border-0 h-32 p-3 flex items-center justify-center">
+              <div class="relative z-10 w-full bg-[#141418] rounded-lg p-2.5 text-[10px] font-mono-code text-neutral-300 border border-white/15">
+                <div class="flex justify-between text-orange-400"><span>1Password</span><span>IGNORED</span></div>
+                <div class="mt-1 text-neutral-500">••••••••••••••</div>
+              </div>
+            </div>
+            <div class="p-4">
+              <h3 class="text-sm font-semibold">No adult content or passwords</h3>
+              <p class="mt-1 text-xs text-[var(--text-muted)]">Keep sensitive stuff out of the clipboard. Links, passwords and specific URLs.</p>
+            </div>
+          </article>
+
+          <article class="surface-card rounded-2xl overflow-hidden flex flex-col">
+            <div class="halftone-stage rounded-none border-0 h-32 p-3 flex items-center justify-center">
+              <div class="relative z-10 flex items-center gap-1.5">
+                <span class="px-2.5 py-1.5 rounded-lg bg-[#141418] text-white font-mono-code text-xs border border-white/20 shadow">⌘</span>
+                <span class="px-2.5 py-1.5 rounded-lg bg-[#141418] text-white font-mono-code text-xs border border-white/20 shadow">⇧</span>
+                <span class="px-2.5 py-1.5 rounded-lg bg-orange-500 text-black font-mono-code text-xs font-bold shadow">V</span>
+              </div>
+            </div>
+            <div class="p-4">
+              <h3 class="text-sm font-semibold">Shortcuts</h3>
+              <p class="mt-1 text-xs text-[var(--text-muted)]">Custom quick access hotkey, plus other functionality shortcuts.</p>
+            </div>
+          </article>
+
+          <article class="surface-card rounded-2xl overflow-hidden flex flex-col">
+            <div class="halftone-stage rounded-none border-0 h-32 p-3 flex items-center justify-center">
+              <div class="relative z-10 w-full bg-[#141418] rounded-lg p-2.5 grid grid-cols-3 gap-1.5 border border-white/15">
+                <div class="h-8 rounded bg-orange-400/80"></div>
+                <div class="h-8 rounded bg-sky-400/80"></div>
+                <div class="h-8 rounded bg-emerald-400/80"></div>
+              </div>
+            </div>
+            <div class="p-4">
+              <h3 class="text-sm font-semibold">List / Grid view</h3>
+              <p class="mt-1 text-xs text-[var(--text-muted)]">Switch between a compact list and a visual grid layout.</p>
+            </div>
+          </article>
+
+          <article class="surface-card rounded-2xl overflow-hidden flex flex-col">
+            <div class="halftone-stage rounded-none border-0 h-32 p-3 flex items-center justify-center">
+              <div class="relative z-10 w-full bg-[#141418] rounded-lg p-2.5 text-[10px] font-mono-code text-neutral-200 border border-white/15">
+                <span>example.com/post</span><span class="line-through text-rose-400 ml-1">?utm_source=x</span>
+              </div>
+            </div>
+            <div class="p-4">
+              <h3 class="text-sm font-semibold">Link cleaning</h3>
+              <p class="mt-1 text-xs text-[var(--text-muted)]">Strips tracking params (fbclid, utm_, gclid...) from copied links.</p>
+            </div>
+          </article>
+
+          <article class="surface-card rounded-2xl overflow-hidden flex flex-col">
+            <div class="halftone-stage rounded-none border-0 h-32 p-3 flex items-center justify-center">
+              <div class="relative z-10 bg-[#141418] rounded-lg px-3 py-2 text-[10px] font-mono-code text-white border border-white/15 flex items-center gap-2">
+                <span class="px-1.5 py-0.5 rounded bg-white/15">⌥</span>
+                <span>Hold Option to preview</span>
+              </div>
+            </div>
+            <div class="p-4">
+              <h3 class="text-sm font-semibold">Item preview</h3>
+              <p class="mt-1 text-xs text-[var(--text-muted)]">Hold Option ⌥ while hovering an item to preview its content.</p>
+            </div>
+          </article>
+
+          <article class="surface-card rounded-2xl overflow-hidden flex flex-col">
+            <div class="halftone-stage rounded-none border-0 h-32 p-3 flex items-center justify-center">
+              <div class="relative z-10 w-full bg-[#141418] rounded-lg p-2.5 text-[10px] font-mono-code border border-white/15 space-y-1">
+                <div class="text-sky-400">Tokyo Night</div>
+                <div class="text-orange-400">Gruvbox Dark</div>
+                <div class="text-emerald-400">Catppuccin Mocha</div>
+              </div>
+            </div>
+            <div class="p-4">
+              <h3 class="text-sm font-semibold">Code themes</h3>
+              <p class="mt-1 text-xs text-[var(--text-muted)]">Choose from 30+ syntax highlighting themes to match your style.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== PRIVACY BY DEFAULT ==================== -->
+      <section class="reveal space-y-6">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Privacy by default</h2>
+          <p class="mt-1 text-sm text-[var(--text-muted)]">Your clipboard stays on your machine. Syncing pins through iCloud is opt-in.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="surface-card rounded-2xl p-5 space-y-3">
+            <div class="w-9 h-9 rounded-lg bg-orange-500/15 text-orange-400 flex items-center justify-center">
+              <i data-lucide="monitor" class="w-4 h-4"></i>
+            </div>
+            <h3 class="text-sm font-semibold">Local-first</h3>
+            <p class="text-xs text-[var(--text-muted)] leading-relaxed">Your history lives in a SwiftData store on your Mac, never sent over the net. Pins sync through iCloud only if you opt in.</p>
+          </div>
+          <div class="surface-card rounded-2xl p-5 space-y-3">
+            <div class="w-9 h-9 rounded-lg bg-orange-500/15 text-orange-400 flex items-center justify-center">
+              <i data-lucide="key-round" class="w-4 h-4"></i>
+            </div>
+            <h3 class="text-sm font-semibold">Passwords filtered (Premium)</h3>
+            <p class="text-xs text-[var(--text-muted)] leading-relaxed">1Password, Bitwarden, LastPass and other password apps are ignored. Included in your 30-day trial.</p>
+          </div>
+          <div class="surface-card rounded-2xl p-5 space-y-3">
+            <div class="w-9 h-9 rounded-lg bg-orange-500/15 text-orange-400 flex items-center justify-center">
+              <i data-lucide="eye-off" class="w-4 h-4"></i>
+            </div>
+            <h3 class="text-sm font-semibold">Adult content filter</h3>
+            <p class="text-xs text-[var(--text-muted)] leading-relaxed">A filter keeps adult websites out of your history by default, for links from Chrome-based browsers.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PRICING ("Pay once. Yours forever.") ==================== -->
+      <section id="pricing" class="reveal space-y-8 text-center">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Pay once. Yours forever.</h2>
+          <p class="mt-2 text-sm text-[var(--text-muted)]">Try every feature free for 30 days, then unlock the premium ones if you find them useful.</p>
+          <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5 font-mono-code text-[11px]">
+            <span class="px-3 py-1 rounded-full bg-orange-500/15 text-orange-400 border border-orange-500/25">✓ 30-DAY TRIAL</span>
+            <span class="px-3 py-1 rounded-full bg-orange-500/15 text-orange-400 border border-orange-500/25">✓ NO SUBSCRIPTION</span>
+          </div>
+        </div>
+
+        <div class="surface-card rounded-2xl max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-hair)] text-left overflow-hidden">
+          <!-- FREE -->
+          <div class="p-6 sm:p-7 space-y-4">
+            <div class="font-mono-code text-[11px] uppercase tracking-widest text-[var(--text-muted)]">FREE</div>
+            <div class="flex items-baseline gap-1.5">
+              <span class="text-3xl font-extrabold">$0</span>
+              <span class="text-xs text-[var(--text-muted)]">forever</span>
+            </div>
+            <p class="text-xs text-[var(--text-muted)]">Everything you need to get going.</p>
+            <ul class="space-y-2.5 text-xs pt-2">
+              <li class="flex items-center gap-2"><span class="text-neutral-400">✓</span>Up to 50 clipboard items</li>
+              <li class="flex items-center gap-2"><span class="text-neutral-400">✓</span>Code as text</li>
+              <li class="flex items-center gap-2"><span class="text-neutral-400">✓</span>Hex and RGB colors</li>
+              <li class="flex items-center gap-2"><span class="text-neutral-400">✓</span>Copy any URL</li>
+              <li class="flex items-center gap-2"><span class="text-neutral-400">✓</span>All file types in one column</li>
+              <li class="flex items-center gap-2"><span class="text-neutral-400">✓</span>Adult content URL filter*</li>
+            </ul>
+          </div>
+
+          <!-- PREMIUM -->
+          <div class="p-6 sm:p-7 space-y-4 bg-orange-500/[0.04]">
+            <div class="font-mono-code text-[11px] uppercase tracking-widest text-orange-400">PREMIUM</div>
+            <div class="flex items-baseline gap-1.5">
+              <span class="text-3xl font-extrabold">$6.99</span>
+              <span class="text-xs text-[var(--text-muted)]">one-time</span>
+            </div>
+            <p class="text-xs text-[var(--text-muted)]">Everything in Free, plus:</p>
+            <ul class="space-y-2.5 text-xs pt-2">
+              <li class="flex items-center gap-2"><span class="text-orange-400 font-bold">✓</span>Up to 200 clipboard items</li>
+              <li class="flex items-center gap-2"><span class="text-orange-400 font-bold">✓</span>Dedicated Code column</li>
+              <li class="flex items-center gap-2"><span class="text-orange-400 font-bold">✓</span>All color formats (HSL, OKLCH, LCH, CMYK)</li>
+              <li class="flex items-center gap-2"><span class="text-orange-400 font-bold">✓</span>Exclude sensitive URLs</li>
+              <li class="flex items-center gap-2"><span class="text-orange-400 font-bold">✓</span>Dedicated Media column</li>
+              <li class="flex items-center gap-2"><span class="text-orange-400 font-bold">✓</span>Password filter</li>
+            </ul>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-[var(--text-dim)] max-w-md mx-auto">
+          * Chrome-based browsers only (Chrome, Edge, Brave, Arc). Safari and Firefox aren't supported.
+        </p>
+
+        <div class="space-y-2.5">
+          <button type="button" data-open-download class="cta-orange inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold transition">
+            <svg viewBox="0 0 16 16" class="w-4 h-4 fill-current" aria-hidden="true"><path d="M11.182.008C11.148-.03 9.923.023 8.857 1.18c-1.066 1.156-.902 2.482-.878 2.516s1.52.087 2.475-1.258.762-2.391.728-2.43m3.314 11.733c-.048-.096-2.325-1.234-2.113-3.422s1.675-2.789 1.698-2.854-.597-.79-1.254-1.157a3.7 3.7 0 0 0-1.563-.434c-.108-.003-.483-.095-1.254.116-.508.139-1.653.589-1.968.607-.316.018-1.256-.522-2.267-.665-.647-.125-1.333.131-1.824.328-.49.196-1.422.754-2.074 2.237-.652 1.482-.311 3.83-.067 4.56s.625 1.924 1.273 2.796c.576.984 1.34 1.667 1.659 1.899s1.219.386 1.843.067c.502-.308 1.408-.485 1.766-.472.357.013 1.061.154 1.782.539.571.197 1.111.115 1.652-.105.541-.221 1.324-1.059 2.238-2.758q.52-1.185.473-1.282"/></svg>
+            <span>Download, free 30-day trial</span>
+          </button>
+          <div class="text-xs text-[var(--text-muted)]">Unlock premium later, once, from inside the app.</div>
+        </div>
+      </section>
+
+      <!-- ==================== FAQ ==================== -->
+      <section id="faq" class="reveal grid grid-cols-1 md:grid-cols-12 gap-8 items-start pt-4">
+        <div class="md:col-span-4 space-y-2">
+          <h2 class="text-2xl font-bold tracking-tight">FAQ</h2>
+          <p class="text-xs text-[var(--text-muted)]">Report a bug or request a feature.</p>
+          <a href="mailto:contact@copyhaste.app" class="inline-block text-xs font-mono-code text-orange-400 hover:underline">contact@copyhaste.app</a>
+        </div>
+        <div id="faq-accordion" class="md:col-span-8 surface-card rounded-2xl divide-y divide-[var(--border-hair)] overflow-hidden">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-[var(--border-hair)] pt-14 px-4 overflow-hidden">
+    <div class="max-w-4xl mx-auto">
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-8 pb-12 text-xs">
+        <div class="col-span-2 sm:col-span-1 space-y-2">
+          <div class="flex items-center gap-2 font-semibold text-sm">
+            <span class="w-5 h-5 rounded bg-white text-black flex items-center justify-center text-[10px] font-bold">C</span>
+            <span>Copy Haste</span>
+          </div>
+          <p class="text-[var(--text-muted)]">A clipboard manager for macOS.</p>
+        </div>
+
+        <div class="space-y-2">
+          <div class="font-mono-code text-[10px] uppercase tracking-widest text-[var(--text-dim)]">PRODUCT</div>
+          <div class="flex flex-col gap-1.5 text-[var(--text-muted)]">
+            <a href="#features" class="hover:text-[var(--text-main)]">Features</a>
+            <a href="#pricing" class="hover:text-[var(--text-main)]">Pricing</a>
+            <a href="#faq" class="hover:text-[var(--text-main)]">FAQ</a>
+            <button type="button" data-open-download class="text-left hover:text-[var(--text-main)]">Download</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="font-mono-code text-[10px] uppercase tracking-widest text-[var(--text-dim)]">RESOURCES</div>
+          <div class="flex flex-col gap-1.5 text-[var(--text-muted)]">
+            <a href="#faq" class="hover:text-[var(--text-main)]">Support</a>
+            <a href="#faq" class="hover:text-[var(--text-main)]">Privacy</a>
+            <a href="mailto:contact@copyhaste.app" class="hover:text-[var(--text-main)]">contact@copyhaste.app</a>
+            <div class="pt-1 text-[11px]">Built by <strong class="text-[var(--text-main)]">Marcel Pirosca</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="py-4 border-t border-[var(--border-hair)] flex flex-col sm:flex-row items-center justify-between gap-2 font-mono-code text-[10px] tracking-widest text-[var(--text-dim)]">
+        <span>&copy; 2026 COPY HASTE</span>
+        <span>MADE IN MACOS &middot; WITHOUT HASTE</span>
+      </div>
+    </div>
+
+    <!-- Giant Cropped Watermark -->
+    <div aria-hidden="true" class="text-center font-extrabold tracking-tighter leading-none select-none pointer-events-none -mb-6 sm:-mb-10" style="font-size:clamp(3.6rem,15vw,11rem);color:var(--watermark);">
+      COPY HASTE
+    </div>
+  </footer>
+
+  <!-- Download Modal -->
+  <div id="download-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm items-center justify-center p-4">
+    <div class="surface-card rounded-2xl max-w-md w-full p-6 relative shadow-2xl">
+      <button type="button" id="close-download-modal" aria-label="Close" class="absolute top-4 right-4 text-[var(--text-muted)] hover:text-[var(--text-main)]"><i data-lucide="x" class="w-4 h-4"></i></button>
+      <div class="font-mono-code text-[10px] uppercase tracking-widest text-orange-400 mb-2">MACOS 26+ &middot; UNIVERSAL BINARY</div>
+      <h3 class="text-xl font-bold">Download Copy Haste</h3>
+      <p class="mt-2 text-xs text-[var(--text-muted)] leading-relaxed">Includes a full 30-day free trial of all Premium features. No account, no credit card, no subscription.</p>
+      <div class="mt-5 space-y-2.5">
+        <button type="button" id="confirm-dmg-download" class="cta-orange w-full py-3 rounded-xl text-sm font-bold transition">Download CopyHaste.dmg (Apple Silicon &amp; Intel)</button>
+        <div class="text-center text-[11px] text-[var(--text-dim)]">v1.4 &middot; Signed &amp; Notarized by Apple</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-orange-500 text-black font-mono-code text-xs font-bold shadow-xl"></div>
+
+  <script>
+    (function () {
+      if (window.lucide) window.lucide.createIcons();
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(window._chToast);
+        window._chToast = setTimeout(() => el.classList.add('hidden'), 2000);
+      }
+
+      function copyItem(val) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).catch(() => {});
+        }
+        showToast('Copied: ' + (val.length > 30 ? val.slice(0, 30) + '…' : val));
+      }
+
+      // 1. Dark / Light Theme Toggle
+      const themeBtn = document.getElementById('theme-toggle');
+      const themeIcon = document.getElementById('theme-icon');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+          document.body.classList.toggle('light-mode');
+          const isLight = document.body.classList.contains('light-mode');
+          if (themeIcon) {
+            themeIcon.setAttribute('data-lucide', isLight ? 'moon' : 'sun');
+            if (window.lucide) window.lucide.createIcons();
+          }
+        });
+      }
+
+      // 2. Base Clipboard Data (exact items from copyhaste.app video)
+      const baseData = {
+        text: [
+          { t: 'from canvas to code and back' },
+          { t: 'The text-box-trim property trims leading...' },
+          { t: 'For example, on iOS, haptic feedback...' },
+          { t: 'Inferring intent from user actions' },
+          { t: 'Node.js SDK installation guide' },
+          { t: 'Define customizable user permissions: globals: a...' }
+        ],
+        code: [
+          { t: 'function detectEnv() { return typeof window !== "undefined"; }', lang: 'JS' },
+          { t: 'body { font-family: "Inter"; background: var(--bg); }', lang: 'CSS' },
+          { t: 'interface Balance { amount: number; currency: string; }', lang: 'TS' },
+          { t: 'useEffect(() => { const s = sync(); return () => s(); }, []);', lang: 'TSX' }
+        ],
+        links: [
+          { t: 'Google Quantum AI', url: 'quantumai.google/', color: '#38bdf8' },
+          { t: 'light-dark() | CSS-Tricks', url: 'css-tricks.com/light-dark', color: '#f97316' },
+          { t: 'New software gets eaten...', url: 'blog.pragmatic.dev', color: '#a855f7' },
+          { t: 'Reimagining Fluid Flow...', url: 'tympanus.net/codrops', color: '#22c55e' },
+          { t: 'Ladder of inference', url: 'untools.co/ladder', color: '#facc15' }
+        ],
+        files: [
+          { t: 'Chrome', icon: 'chrome', color: '#facc15' },
+          { t: 'Discord.app', icon: 'message-circle', color: '#6366f1' },
+          { t: 'Lo-Fi.xcodeproj', icon: 'hammer', color: '#38bdf8' },
+          { t: 'particle-fx.blend', icon: 'box', color: '#fb923c' },
+          { t: 'github.css', icon: 'file-code', color: '#94a3b8' },
+          { t: 'Papaya.app', icon: 'sparkles', color: '#f43f5e' }
+        ],
+        media: [
+          { t: 'artwork.png', grad: 'from-amber-400 via-orange-500 to-rose-600' },
+          { t: 'syros.mp4', grad: 'from-sky-400 to-indigo-700', video: true },
+          { t: 'garden.png', grad: 'from-emerald-400 to-teal-700' },
+          { t: 'flowers.png', grad: 'from-pink-400 to-rose-600' },
+          { t: 'papaya.png', grad: 'from-yellow-300 to-orange-500' },
+          { t: 'swarm.mp3', grad: 'from-violet-500 to-fuchsia-700', audio: true }
+        ],
+        colors: [
+          { t: 'rgb(249, 115, 22)', hex: '#f97316' },
+          { t: 'hsl(173, 80%, 40%)', hex: '#14b8a6' },
+          { t: 'hwb(271 33% 3%)', hex: '#a855f7' },
+          { t: 'oklab(0.86 -0.005 0.17)', hex: '#facc15' },
+          { t: 'oklch(0.66 0.21 354.3)', hex: '#f43f5e' }
+        ]
+      };
+
+      // Orange 3D Daisy SVG (smol4.png from video)
+      const daisySvg = `
+        <svg viewBox="0 0 120 120" class="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-[0_14px_26px_rgba(249,115,22,0.35)]">
+          <defs>
+            <radialGradient id="petalGrad" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#fdba74"/>
+              <stop offset="55%" stop-color="#f97316"/>
+              <stop offset="100%" stop-color="#c2410c"/>
+            </radialGradient>
+            <radialGradient id="centerGrad" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#3f3f46"/>
+              <stop offset="100%" stop-color="#09090b"/>
+            </radialGradient>
+          </defs>
+          <g fill="url(#petalGrad)">
+            <ellipse cx="60" cy="26" rx="17" ry="22"/>
+            <ellipse cx="60" cy="94" rx="17" ry="22"/>
+            <ellipse cx="29" cy="43" rx="17" ry="22" transform="rotate(-60 29 43)"/>
+            <ellipse cx="91" cy="77" rx="17" ry="22" transform="rotate(-60 91 77)"/>
+            <ellipse cx="91" cy="43" rx="17" ry="22" transform="rotate(60 91 43)"/>
+            <ellipse cx="29" cy="77" rx="17" ry="22" transform="rotate(60 29 77)"/>
+          </g>
+          <circle cx="60" cy="60" r="14" fill="url(#centerGrad)"/>
+        </svg>`;
+
+      const daisyThumbSvg = `
+        <svg viewBox="0 0 60 60" class="w-7 h-7">
+          <g fill="#f97316">
+            <ellipse cx="30" cy="13" rx="8.5" ry="11"/>
+            <ellipse cx="30" cy="47" rx="8.5" ry="11"/>
+            <ellipse cx="14.5" cy="21.5" rx="8.5" ry="11" transform="rotate(-60 14.5 21.5)"/>
+            <ellipse cx="45.5" cy="38.5" rx="8.5" ry="11" transform="rotate(-60 45.5 38.5)"/>
+            <ellipse cx="45.5" cy="21.5" rx="8.5" ry="11" transform="rotate(60 45.5 21.5)"/>
+            <ellipse cx="14.5" cy="38.5" rx="8.5" ry="11" transform="rotate(60 14.5 38.5)"/>
+          </g>
+          <circle cx="30" cy="30" r="7" fill="#18181b"/>
+        </svg>`;
+
+      // Dynamic state (resets on each demo loop)
+      let historyItems = [];
+      let liveAdded = { text: [], code: [], links: [], files: [], media: [], colors: [] };
+      let searchTerm = '';
+
+      function renderWindow(justAddedKey) {
+        const match = (str) => !searchTerm || str.toLowerCase().includes(searchTerm);
+
+        // History column
+        const histEl = document.getElementById('col-history');
+        const histBadge = document.getElementById('history-count-badge');
+        if (histBadge) histBadge.textContent = historyItems.length ? historyItems.length + '' : '';
+        histEl.innerHTML = historyItems.filter((h) => match(h.label)).map((h, i) => {
+          const pop = (justAddedKey && i === 0) ? 'clip-pop-in' : '';
+          if (h.type === 'color') {
+            return `<button type="button" data-copy="${h.copy}" class="${pop} w-full text-left p-2 rounded-lg bg-white/[0.045] hover:bg-white/10 border border-white/[0.08] transition flex items-center gap-2 font-mono-code text-[10px]"><span class="w-4 h-4 rounded shrink-0" style="background:${h.hex}"></span><span class="truncate text-neutral-200">${h.label}</span></button>`;
+          }
+          if (h.type === 'media') {
+            return `<button type="button" data-copy="${h.copy}" class="${pop} w-full text-left p-2 rounded-lg bg-white/[0.045] hover:bg-white/10 border border-white/[0.08] transition flex items-center gap-2 text-[10.5px]"><span class="w-6 h-6 rounded bg-black/50 flex items-center justify-center shrink-0">${daisyThumbSvg}</span><span class="truncate text-neutral-200 font-mono-code">${h.label}</span></button>`;
+          }
+          if (h.type === 'file') {
+            return `<button type="button" data-copy="${h.copy}" class="${pop} w-full text-left p-2 rounded-lg bg-white/[0.045] hover:bg-white/10 border border-white/[0.08] transition flex items-center gap-2 text-[10.5px]"><span class="w-5 h-5 rounded bg-white text-black text-[8px] font-bold flex items-center justify-center shrink-0">ZIP</span><span class="truncate text-neutral-200">${h.label}</span></button>`;
+          }
+          if (h.type === 'code') {
+            return `<button type="button" data-copy="${h.copy}" class="${pop} w-full text-left p-2 rounded-lg bg-white/[0.045] hover:bg-white/10 border border-white/[0.08] transition font-mono-code text-[10px] text-sky-300 truncate">${h.label}</button>`;
+          }
+          if (h.type === 'link') {
+            return `<button type="button" data-copy="${h.copy}" class="${pop} w-full text-left p-2 rounded-lg bg-white/[0.045] hover:bg-white/10 border border-white/[0.08] transition text-[10.5px]"><div class="text-neutral-200 font-medium truncate">${h.label}</div><div class="text-[9px] font-mono-code text-neutral-500 truncate">${h.sub}</div></button>`;
+          }
+          return `<button type="button" data-copy="${h.copy}" class="${pop} w-full text-left p-2 rounded-lg bg-white/[0.045] hover:bg-white/10 border border-white/[0.08] transition text-[10.5px] text-neutral-200 truncate">${h.label}</button>`;
+        }).join('') || '<div class="text-[10px] text-neutral-600 px-1 pt-2 font-mono-code">Waiting for ⌘C…</div>';
+
+        // Text column
+        const texts = [...liveAdded.text, ...baseData.text].filter((i) => match(i.t));
+        document.getElementById('col-text').innerHTML = texts.map((i, idx) => `
+          <button type="button" data-copy="${i.t.replace(/"/g, '&quot;')}" class="${(justAddedKey === 'text' && idx === 0) ? 'clip-pop-in' : ''} w-full text-left p-2 rounded-lg bg-white/[0.04] hover:bg-white/10 border border-white/[0.07] transition text-[10.5px] text-neutral-300 line-clamp-2">${i.t}</button>
+        `).join('') || '<div class="text-[10px] text-neutral-600 p-2">No matches</div>';
+
+        // Code column
+        const codes = [...liveAdded.code, ...baseData.code].filter((i) => match(i.t + ' ' + i.lang));
+        document.getElementById('col-code').innerHTML = codes.map((i, idx) => `
+          <button type="button" data-copy="${i.t.replace(/"/g, '&quot;')}" class="${(justAddedKey === 'code' && idx === 0) ? 'clip-pop-in' : ''} w-full text-left p-2 rounded-lg bg-white/[0.04] hover:bg-white/10 border border-white/[0.07] transition font-mono-code text-[9.5px]">
+            <div class="text-[8.5px] text-sky-400 mb-0.5">${i.lang}</div>
+            <div class="text-neutral-200 truncate">${i.t}</div>
+          </button>
+        `).join('') || '<div class="text-[10px] text-neutral-600 p-2">No matches</div>';
+
+        // Links column
+        const links = [...liveAdded.links, ...baseData.links].filter((i) => match(i.t + ' ' + i.url));
+        document.getElementById('col-links').innerHTML = links.map((i, idx) => `
+          <button type="button" data-copy="https://${i.url}" class="${(justAddedKey === 'links' && idx === 0) ? 'clip-pop-in' : ''} w-full text-left p-2 rounded-lg bg-white/[0.04] hover:bg-white/10 border border-white/[0.07] transition flex items-start gap-2 text-[10.5px]">
+            <span class="w-4 h-4 rounded mt-0.5 shrink-0" style="background:${i.color}"></span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-neutral-200 font-medium truncate">${i.t}</span>
+              <span class="block text-[9px] font-mono-code text-neutral-500 truncate">${i.url}</span>
+            </span>
+          </button>
+        `).join('') || '<div class="text-[10px] text-neutral-600 p-2">No matches</div>';
+
+        // Files column
+        const files = [...liveAdded.files, ...baseData.files].filter((i) => match(i.t));
+        document.getElementById('col-files').innerHTML = files.map((i, idx) => `
+          <button type="button" data-copy="${i.t}" class="${(justAddedKey === 'files' && idx === 0) ? 'clip-pop-in' : ''} w-full text-left p-2 rounded-lg bg-white/[0.04] hover:bg-white/10 border border-white/[0.07] transition flex items-center gap-2 text-[10.5px]">
+            <span class="w-4 h-4 rounded flex items-center justify-center shrink-0 text-[8px] font-bold text-black" style="background:${i.color}">${i.badge || '●'}</span>
+            <span class="truncate text-neutral-200">${i.t}</span>
+          </button>
+        `).join('') || '<div class="text-[10px] text-neutral-600 p-2">No matches</div>';
+
+        // Media column (2-col thumbnail grid!)
+        const medias = [...liveAdded.media, ...baseData.media].filter((i) => match(i.t));
+        document.getElementById('col-media').innerHTML = medias.map((i, idx) => `
+          <button type="button" data-copy="${i.t}" class="${(justAddedKey === 'media' && idx === 0) ? 'clip-pop-in' : ''} p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 border border-white/[0.07] transition text-center">
+            ${i.isDaisy
+              ? `<div class="aspect-square rounded bg-[#0c0c0e] flex items-center justify-center mb-1">${daisyThumbSvg}</div>`
+              : `<div class="aspect-square rounded bg-gradient-to-br ${i.grad} flex items-center justify-center mb-1 text-white/90 text-[9px] font-mono-code">${i.video ? '▶' : (i.audio ? '♪' : '')}</div>`
+            }
+            <div class="text-[9px] font-mono-code text-neutral-400 truncate">${i.t}</div>
+          </button>
+        `).join('') || '<div class="col-span-2 text-[10px] text-neutral-600 p-2">No matches</div>';
+
+        // Colors column
+        const colors = [...liveAdded.colors, ...baseData.colors].filter((i) => match(i.t + ' ' + i.hex));
+        document.getElementById('col-colors').innerHTML = colors.map((i, idx) => `
+          <button type="button" data-copy="${i.t}" class="${(justAddedKey === 'colors' && idx === 0) ? 'clip-pop-in' : ''} w-full text-left p-2 rounded-lg bg-white/[0.04] hover:bg-white/10 border border-white/[0.07] transition flex items-center gap-2 font-mono-code text-[9.5px]">
+            <span class="w-4 h-4 rounded shrink-0 border border-white/20" style="background:${i.hex}"></span>
+            <span class="truncate text-neutral-200">${i.t}</span>
+          </button>
+        `).join('') || '<div class="text-[10px] text-neutral-600 p-2">No matches</div>';
+
+        document.querySelectorAll('[data-copy]').forEach((btn) => {
+          btn.addEventListener('click', () => copyItem(btn.getAttribute('data-copy')));
+        });
+      }
+
+      document.getElementById('app-search-input').addEventListener('input', (e) => {
+        searchTerm = e.target.value.trim().toLowerCase();
+        renderWindow(null);
+      });
+
+      // ==================== 3. HERO COPY CHOREOGRAPHY ENGINE (EXACT VIDEO SEQUENCE) ====================
+      const heroSteps = [
+        {
+          id: 'text',
+          label: 'Text',
+          isTextSweep: true,
+          renderHtml: () => `
+            <div class="hero-select-wrap" id="active-hero-target">
+              <span class="text-3xl sm:text-6xl font-bold tracking-[-0.035em] leading-none text-[var(--text-main)]">Clipboarding done right.</span>
+              <span class="hero-select-overlay text-3xl sm:text-6xl font-bold tracking-[-0.035em] leading-none" aria-hidden="true">Clipboarding done right.</span>
+            </div>`,
+          applyToWindow: () => {
+            liveAdded.text = [{ t: 'Clipboarding done right.' }];
+            historyItems.unshift({ type: 'text', label: 'Clipboarding done right.', copy: 'Clipboarding done right.' });
+            renderWindow('text');
+          }
+        },
+        {
+          id: 'code',
+          label: 'Code',
+          isTextSweep: true,
+          renderHtml: () => `
+            <div class="hero-select-wrap" id="active-hero-target">
+              <span class="font-mono-code text-2xl sm:text-5xl font-semibold tracking-tight leading-none"><span class="text-sky-400">font-size:</span> <span class="text-orange-400">1rem;</span></span>
+              <span class="hero-select-overlay font-mono-code text-2xl sm:text-5xl font-semibold tracking-tight leading-none" aria-hidden="true">font-size: 1rem;</span>
+            </div>`,
+          applyToWindow: () => {
+            liveAdded.code = [{ t: 'font-size: 1rem;', lang: 'CSS' }];
+            historyItems.unshift({ type: 'code', label: 'font-size: 1rem;', copy: 'font-size: 1rem;' });
+            renderWindow('code');
+          }
+        },
+        {
+          id: 'links',
+          label: 'Link',
+          isTextSweep: true,
+          renderHtml: () => `
+            <div class="hero-select-wrap" id="active-hero-target">
+              <span class="text-3xl sm:text-6xl font-bold tracking-[-0.03em] leading-none text-[#4f8ff7] drop-shadow-[0_0_28px_rgba(79,143,247,0.35)]">copyhaste.app</span>
+              <span class="hero-select-overlay text-3xl sm:text-6xl font-bold tracking-[-0.03em] leading-none" aria-hidden="true">copyhaste.app</span>
+            </div>`,
+          applyToWindow: () => {
+            liveAdded.links = [{ t: 'CopyHaste - The native...', url: 'copyhaste.app', color: '#f97316' }];
+            historyItems.unshift({ type: 'link', label: 'CopyHaste - The native...', sub: 'copyhaste.app', copy: 'https://copyhaste.app' });
+            renderWindow('links');
+          }
+        },
+        {
+          id: 'files',
+          label: 'File',
+          isTextSweep: false,
+          renderHtml: () => `
+            <div class="inline-flex items-center gap-3 sm:gap-4 px-2 py-1" id="active-hero-target">
+              <span class="w-10 h-12 sm:w-12 sm:h-14 rounded-lg bg-white text-neutral-900 flex items-center justify-center shadow-xl shrink-0">
+                <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </span>
+              <span class="text-2xl sm:text-5xl font-bold tracking-[-0.03em] leading-none text-[var(--text-main)]">Europa-font.zip</span>
+            </div>`,
+          applyToWindow: () => {
+            liveAdded.files = [{ t: 'Europa-font.zip', color: '#f8fafc', badge: 'Z' }];
+            historyItems.unshift({ type: 'file', label: 'Europa-font.zip', copy: 'Europa-font.zip' });
+            renderWindow('files');
+          }
+        },
+        {
+          id: 'media',
+          label: 'Media',
+          isTextSweep: false,
+          renderHtml: () => `
+            <div class="hero-flower-wrap p-2 rounded-2xl" id="active-hero-target">
+              ${daisySvg}
+            </div>`,
+          applyToWindow: () => {
+            liveAdded.media = [{ t: 'smol4.png', isDaisy: true }];
+            historyItems.unshift({ type: 'media', label: 'smol4.png', copy: 'smol4.png' });
+            renderWindow('media');
+          }
+        },
+        {
+          id: 'colors',
+          label: 'Color',
+          isTextSweep: true,
+          renderHtml: () => `
+            <div class="flex items-center gap-3 sm:gap-4">
+              <span class="w-11 h-11 sm:w-14 sm:h-14 rounded-xl bg-[#008AD6] shadow-[0_0_32px_rgba(0,138,214,0.45)] shrink-0"></span>
+              <div class="hero-select-wrap" id="active-hero-target">
+                <span class="text-3xl sm:text-6xl font-bold tracking-tight leading-none text-[var(--text-main)]">#008AD6</span>
+                <span class="hero-select-overlay text-3xl sm:text-6xl font-bold tracking-tight leading-none" aria-hidden="true">#008AD6</span>
+              </div>
+            </div>`,
+          applyToWindow: () => {
+            liveAdded.colors = [{ t: '#008AD6', hex: '#008AD6' }];
+            historyItems.unshift({ type: 'color', label: '#008AD6', hex: '#008AD6', copy: '#008AD6' });
+            renderWindow('colors');
+          }
+        }
+      ];
+
+      const stageContainer = document.getElementById('hero-stage-container');
+      const stageSlot = document.getElementById('hero-stage-slot');
+      const copyBadge = document.getElementById('hero-copy-badge');
+      const demoCursor = document.getElementById('demo-cursor');
+      const dotsEl = document.getElementById('hero-step-dots');
+
+      let currentStepIdx = 0;
+      let stepTimers = [];
+
+      function clearStepTimers() {
+        stepTimers.forEach((t) => clearTimeout(t));
+        stepTimers = [];
+      }
+
+      function moveCursorTo(x, y) {
+        if (!demoCursor) return;
+        demoCursor.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+      }
+
+      function renderStepDots() {
+        if (!dotsEl) return;
+        dotsEl.innerHTML = heroSteps.map((s, idx) => `
+          <button type="button" data-jump-step="${idx}" title="${s.label}" class="h-1.5 rounded-full transition-all duration-300 ${idx === currentStepIdx ? 'w-6 bg-orange-400' : 'w-1.5 bg-white/20 hover:bg-white/40'}"></button>
+        `).join('');
+        dotsEl.querySelectorAll('[data-jump-step]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const targetIdx = Number(btn.getAttribute('data-jump-step'));
+            runHeroStep(targetIdx);
+          });
+        });
+      }
+
+      function runHeroStep(idx) {
+        clearStepTimers();
+        currentStepIdx = idx;
+
+        // If starting from step 0, reset live demo history cleanly just like the video
+        if (idx === 0) {
+          historyItems = [];
+          liveAdded = { text: [], code: [], links: [], files: [], media: [], colors: [] };
+          renderWindow(null);
+        }
+
+        const step = heroSteps[idx];
+        renderStepDots();
+
+        // Hide copy badge & mount fresh hero item
+        copyBadge.classList.remove('is-visible', 'is-clicked');
+        stageSlot.innerHTML = step.renderHtml();
+        stageSlot.classList.remove('hero-stage-enter');
+        void stageSlot.offsetWidth;
+        stageSlot.classList.add('hero-stage-enter');
+
+        const targetEl = document.getElementById('active-hero-target');
+
+        if (step.isTextSweep) {
+          // Position cursor at left edge of target
+          stepTimers.push(setTimeout(() => {
+            if (!targetEl || !stageContainer) return;
+            const cRect = stageContainer.getBoundingClientRect();
+            const tRect = targetEl.getBoundingClientRect();
+            const startX = (tRect.left - cRect.left) + 8;
+            const midY = (tRect.top - cRect.top) + tRect.height * 0.58;
+            demoCursor.classList.add('cursor-visible');
+            moveCursorTo(startX, midY);
+          }, 280));
+
+          // Sweep orange selection block across text & move cursor to right edge
+          stepTimers.push(setTimeout(() => {
+            if (!targetEl || !stageContainer) return;
+            const cRect = stageContainer.getBoundingClientRect();
+            const tRect = targetEl.getBoundingClientRect();
+            const endX = (tRect.right - cRect.left) - 4;
+            const midY = (tRect.top - cRect.top) + tRect.height * 0.58;
+            targetEl.classList.add('is-selected');
+            moveCursorTo(endX, midY);
+          }, 860));
+
+          // Show copy icon badge & move cursor onto it
+          stepTimers.push(setTimeout(() => {
+            copyBadge.classList.add('is-visible');
+            if (!stageContainer) return;
+            const cRect = stageContainer.getBoundingClientRect();
+            const bRect = copyBadge.getBoundingClientRect();
+            moveCursorTo((bRect.left - cRect.left) + bRect.width * 0.52, (bRect.top - cRect.top) + bRect.height * 0.55);
+          }, 1620));
+
+          // Click copy icon -> pop item into History + category column!
+          stepTimers.push(setTimeout(() => {
+            demoCursor.classList.add('cursor-clicking');
+            copyBadge.classList.add('is-clicked');
+            step.applyToWindow();
+          }, 2250));
+
+          // Release click & drift cursor gently out
+          stepTimers.push(setTimeout(() => {
+            demoCursor.classList.remove('cursor-clicking');
+            copyBadge.classList.remove('is-clicked');
+            if (stageContainer) {
+              const cRect = stageContainer.getBoundingClientRect();
+              const bRect = copyBadge.getBoundingClientRect();
+              moveCursorTo((bRect.right - cRect.left) + 34, (bRect.top - cRect.top) + 28);
+            }
+          }, 2550));
+
+          const nextDelay = idx === heroSteps.length - 1 ? 4300 : 3750;
+          stepTimers.push(setTimeout(() => {
+            runHeroStep((idx + 1) % heroSteps.length);
+          }, nextDelay));
+        } else {
+          // File & Media: NO selection block — directly show copy icon and click to copy
+          stepTimers.push(setTimeout(() => {
+            copyBadge.classList.add('is-visible');
+            if (!stageContainer) return;
+            const cRect = stageContainer.getBoundingClientRect();
+            const bRect = copyBadge.getBoundingClientRect();
+            demoCursor.classList.add('cursor-visible');
+            moveCursorTo((bRect.left - cRect.left) + bRect.width * 0.52, (bRect.top - cRect.top) + bRect.height * 0.55);
+          }, 380));
+
+          // Click copy icon directly
+          stepTimers.push(setTimeout(() => {
+            demoCursor.classList.add('cursor-clicking');
+            copyBadge.classList.add('is-clicked');
+            step.applyToWindow();
+          }, 1150));
+
+          // Release click & drift gently out
+          stepTimers.push(setTimeout(() => {
+            demoCursor.classList.remove('cursor-clicking');
+            copyBadge.classList.remove('is-clicked');
+            if (stageContainer) {
+              const cRect = stageContainer.getBoundingClientRect();
+              const bRect = copyBadge.getBoundingClientRect();
+              moveCursorTo((bRect.right - cRect.left) + 34, (bRect.top - cRect.top) + 28);
+            }
+          }, 1450));
+
+          stepTimers.push(setTimeout(() => {
+            runHeroStep((idx + 1) % heroSteps.length);
+          }, 2800));
+        }
+      }
+
+      // Allow user to click the copy badge manually at any time
+      copyBadge.addEventListener('click', () => {
+        const step = heroSteps[currentStepIdx];
+        step.applyToWindow();
+        showToast('Copied ' + step.label + ' to Copy Haste');
+        runHeroStep((currentStepIdx + 1) % heroSteps.length);
+      });
+
+      // Kick off window & hero choreography immediately
+      renderWindow(null);
+      runHeroStep(0);
+
+      // 4. Additional Features Switcher
+      const addFeats = {
+        sizes: '<div class="flex justify-between text-neutral-400 mb-2"><span>PANEL WIDTH</span><span class="text-orange-400">COMPACT / EXPANDED</span></div><div class="grid grid-cols-3 gap-2"><div class="h-24 rounded-lg bg-white/10 border border-orange-400/50 p-2 text-[10px]">Compact</div><div class="h-24 rounded-lg bg-white/5 p-2 text-[10px] text-neutral-400">Medium</div><div class="h-24 rounded-lg bg-white/5 p-2 text-[10px] text-neutral-400">Full Width</div></div>',
+        search: '<div class="flex items-center gap-2 p-2 rounded-lg bg-white/10 mb-3"><span class="text-orange-400">⌘F</span><span>oklch</span></div><div class="space-y-1.5 text-[11px]"><div class="p-2 rounded bg-orange-500/20 border border-orange-400/40">oklch(0.66 0.2118 354.3) — Colors</div><div class="p-2 rounded bg-white/5 text-neutral-400">/* oklch palette token */ — Code</div></div>',
+        pins: '<div class="flex justify-between text-neutral-400 mb-2"><span>PINNED ITEMS</span><span class="text-orange-400">iCLOUD OPT-IN</span></div><div class="space-y-1.5 text-[11px]"><div class="p-2 rounded bg-white/10 flex justify-between"><span>★ from canvas to code</span><span class="text-neutral-400">Text</span></div><div class="p-2 rounded bg-white/10 flex justify-between"><span>★ function detectEnv()</span><span class="text-sky-400">JS</span></div></div>'
+      };
+      const addPreview = document.getElementById('add-feat-preview');
+      function renderAddFeat(key) {
+        if (addPreview) addPreview.innerHTML = addFeats[key] || addFeats.sizes;
+        document.querySelectorAll('.add-feat-btn').forEach((b) => {
+          const active = b.getAttribute('data-add-feat') === key;
+          b.classList.toggle('opacity-55', !active);
+        });
+      }
+      document.querySelectorAll('.add-feat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => renderAddFeat(btn.getAttribute('data-add-feat')));
+      });
+      renderAddFeat('sizes');
+
+      // 5. FAQ Accordion
+      const faqs = [
+        { num: '01', q: 'Is my copied content uploaded anywhere?', a: 'Never to us. Copy Haste runs entirely on your Mac: no account, no server and no analytics. Only two things touch the internet: link previews, which grab a title and thumbnail for URLs you copy, and iCloud sync, if you turn it on. Turn off Wi-Fi and everything else works exactly the same.' },
+        { num: '02', q: 'Where is my history stored?', a: 'On your Mac and only your Mac. Your clipboard history lives in a local database on the machine that copied it and is never uploaded or backed up anywhere. Pinned items sync only when you turn iCloud sync on.' },
+        { num: '03', q: 'Does it copy sensitive content?', a: 'It\'s built to avoid it. Tracking junk is stripped from the links you copy and a filter keeps adult websites out of your history by default, for links from Chrome-based browsers. With Premium, or during your 30-day trial, anything an app marks as private, like a password field, is skipped automatically too.' },
+        { num: '04', q: 'What happens to my passwords?', a: 'With Premium, or during your 30-day trial: 1Password, Bitwarden, LastPass and Apple Keychain all mark what you copy as secret and Copy Haste ignores anything flagged that way, so a copied password never lands in your history.' },
+        { num: '05', q: 'Does it sync across my Macs?', a: 'Your pins and settings can, if you want them to. iCloud sync is opt-in and off by default: turn it on in Settings and your pins and settings follow you to every Mac signed in to the same iCloud account. Pinned files up to 100 MB come along too.' },
+        { num: '06', q: 'What macOS version is required?', a: 'macOS 26 or later. Copy Haste is a modern native app built on Apple\'s newest frameworks, which is what keeps it fast and light on both Apple Silicon and Intel.' }
+      ];
+      const faqEl = document.getElementById('faq-accordion');
+      if (faqEl) {
+        faqEl.innerHTML = faqs.map((item, idx) => `
+          <div>
+            <button type="button" class="faq-btn w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-white/[0.02] transition" aria-expanded="${idx === 0 ? 'true' : 'false'}">
+              <span class="flex items-center gap-3 text-xs sm:text-sm font-medium">
+                <span class="font-mono-code text-[11px] text-orange-400">${item.num}</span>
+                <span>${item.q}</span>
+              </span>
+              <span class="faq-plus font-mono-code text-sm text-[var(--text-muted)]">${idx === 0 ? '−' : '+'}</span>
+            </button>
+            <div class="faq-body px-5 pb-4 pl-12 text-xs text-[var(--text-muted)] leading-relaxed ${idx === 0 ? '' : 'hidden'}">${item.a}</div>
+          </div>
+        `).join('');
+        faqEl.querySelectorAll('.faq-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const body = btn.nextElementSibling;
+            const plus = btn.querySelector('.faq-plus');
+            const open = !body.classList.contains('hidden');
+            body.classList.toggle('hidden', open);
+            btn.setAttribute('aria-expanded', String(!open));
+            if (plus) plus.textContent = open ? '+' : '−';
+          });
+        });
+      }
+
+      // 6. Download Modal
+      const dlModal = document.getElementById('download-modal');
+      function closeDl() { dlModal.classList.add('hidden'); dlModal.classList.remove('flex'); }
+      document.querySelectorAll('[data-open-download]').forEach((b) => b.addEventListener('click', () => {
+        dlModal.classList.remove('hidden'); dlModal.classList.add('flex');
+      }));
+      document.getElementById('close-download-modal').addEventListener('click', closeDl);
+      dlModal.addEventListener('click', (e) => { if (e.target === dlModal) closeDl(); });
+      document.getElementById('confirm-dmg-download').addEventListener('click', () => {
+        closeDl();
+        showToast('Starting CopyHaste.dmg download (30-day free trial)');
+      });
+
+      // 7. Scroll Reveal Observer
+      const reveals = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const obs = new IntersectionObserver((entries) => {
+          entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+        }, { threshold: 0.08 });
+        reveals.forEach((el) => obs.observe(el));
+      } else {
+        reveals.forEach((el) => el.classList.add('visible'));
+      }
+    })();
+  </script>
+</body>
+</html>
