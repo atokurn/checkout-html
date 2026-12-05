@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-dos — Component</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- PrismJS for syntax highlighting -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-typescript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-jsx.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-tsx.min.js"></script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #0b0c0e;
+      color: #ffffff;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 24px 80px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Container */
+    .preview-container {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    /* Section Top Bar */
+    .section-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+
+    /* Pill Toggle Switcher */
+    .pill-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: #18191d;
+      border: 1px solid #282a30;
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .pill-btn {
+      border: none;
+      background: transparent;
+      color: #8e8e93;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      line-height: 1.2;
+    }
+
+    .pill-btn:hover {
+      color: #ffffff;
+    }
+
+    .pill-btn.active {
+      background: #2b2d35;
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Main Preview Frame Card */
+    .preview-card {
+      position: relative;
+      border-radius: 16px;
+      min-height: 420px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 32px;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+      overflow: hidden;
+    }
+
+    /* Preview Card Themes */
+    .preview-card.theme-light {
+      background-color: #ffffff;
+      border: 1px solid #e5e7eb;
+      --btn-bg: rgba(0, 0, 0, 0.04);
+      --btn-border: rgba(0, 0, 0, 0.08);
+      --btn-color: #666666;
+      --btn-hover-color: #111111;
+      --btn-hover-bg: rgba(0, 0, 0, 0.08);
+      --todo-fg: #1a1a1a;
+      --todo-bg: #fff;
+      --todo-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.05), 0 2px 4px rgba(0, 0, 0, 0.02);
+      --todo-muted: #a1a1a1;
+      --todo-check: #15a06a;
+      --todo-strong: #1a1a1a;
+      --todo-pie-fg: #1a1a1a;
+      --todo-shine: linear-gradient(90deg, #1a1a1a 0%, #1a1a1a 30%, rgba(26, 26, 26, 0.45) 45%, rgba(26, 26, 26, 0.45) 55%, #1a1a1a 70%, #1a1a1a 100%);
+    }
+
+    .preview-card.theme-dark {
+      background-color: #0e1015;
+      border: 1px solid #1c1e24;
+      --btn-bg: rgba(255, 255, 255, 0.05);
+      --btn-border: rgba(255, 255, 255, 0.09);
+      --btn-color: #8e8e93;
+      --btn-hover-color: #ffffff;
+      --btn-hover-bg: rgba(255, 255, 255, 0.1);
+      --todo-fg: #f5f5f5;
+      --todo-bg: #1a1a1a;
+      --todo-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.3);
+      --todo-muted: #737373;
+      --todo-check: #34d399;
+      --todo-strong: #f5f5f5;
+      --todo-pie-fg: #f5f5f5;
+      --todo-shine: linear-gradient(90deg, #f5f5f5 0%, #f5f5f5 30%, rgba(245, 245, 245, 0.45) 45%, rgba(245, 245, 245, 0.45) 55%, #f5f5f5 70%, #f5f5f5 100%);
+    }
+
+    /* Fullscreen Mode */
+    .preview-card.is-fullscreen {
+      position: fixed;
+      inset: 20px;
+      z-index: 999;
+      width: calc(100% - 40px);
+      height: calc(100% - 40px);
+      min-height: auto;
+    }
+
+    /* Top Right Action Buttons */
+    .preview-actions {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .action-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--btn-border);
+      background: var(--btn-bg);
+      color: var(--btn-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .action-btn:hover {
+      color: var(--btn-hover-color);
+      background: var(--btn-hover-bg);
+    }
+
+    .action-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* =========================================================================
+       To-dos Component Styles
+       ========================================================================= */
+    .todo {
+      width: 360px;
+      max-width: 100%;
+      font-size: 13px;
+      color: var(--todo-fg, #1a1a1a);
+      background: var(--todo-bg, #fff);
+      border-radius: 12px;
+      padding: 8px 14px 14px;
+      box-shadow: var(--todo-shadow);
+      transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .todo-head {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: 8px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      color: var(--todo-fg, #1a1a1a);
+      font-size: 13px;
+      min-height: 22px;
+      user-select: none;
+      font-family: inherit;
+    }
+
+    .todo-head-icon {
+      position: relative;
+      width: 16px;
+      height: 16px;
+      flex: none;
+      color: var(--todo-muted, #a1a1a1);
+    }
+
+    .todo-list-icon, .todo-chevron, .todo-head-check, .todo-head-pie {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      transition: opacity 140ms ease;
+    }
+
+    .todo-list-icon, .todo-chevron {
+      width: 13px;
+      height: 13px;
+    }
+
+    .todo-head-check {
+      width: 16px;
+      height: 16px;
+      color: var(--todo-check, #15a06a);
+    }
+
+    .todo-chevron {
+      opacity: 0;
+      transition: opacity 140ms ease, transform 220ms ease;
+    }
+
+    .todo-head[aria-expanded="false"] .todo-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .todo-head:hover .todo-list-icon,
+    .todo-head:hover .todo-head-pie,
+    .todo-head:hover .todo-head-check {
+      opacity: 0;
+    }
+
+    .todo-head:hover .todo-chevron {
+      opacity: 1;
+    }
+
+    .todo-title {
+      font-weight: 500;
+    }
+
+    .todo-count {
+      margin-left: auto;
+      color: var(--todo-muted, #a1a1a1);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .roll-count {
+      display: inline-flex;
+      align-items: baseline;
+    }
+
+    .roll-digit {
+      display: inline-block;
+      overflow: hidden;
+      height: 1em;
+      line-height: 1em;
+    }
+
+    .roll-inner {
+      display: flex;
+      flex-direction: column;
+      transition: transform 350ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .roll-inner span {
+      height: 1em;
+      line-height: 1em;
+    }
+
+    .roll-inner.on {
+      transform: translateY(-1em);
+    }
+
+    .roll-static {
+      display: inline-block;
+      height: 1em;
+      line-height: 1em;
+    }
+
+    .todo-collapsible {
+      display: grid;
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transition: grid-template-rows 280ms ease, opacity 200ms ease;
+    }
+
+    .todo-collapsible.is-collapsed {
+      grid-template-rows: 0fr;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .todo-inner {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .todo-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 0;
+      padding: 10px 0 0;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      line-height: 18px;
+      color: var(--todo-muted, #a1a1a1);
+      animation: todo-item-in 360ms ease backwards;
+      animation-delay: calc(var(--i, 0) * 50ms);
+    }
+
+    @keyframes todo-item-in {
+      from { opacity: 0; transform: translateY(-7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .todo-icon-wrap {
+      position: relative;
+      width: 16px;
+      height: 16px;
+      flex: none;
+      margin-top: 1px;
+    }
+
+    .todo-icon {
+      position: absolute;
+      inset: 0;
+      width: 16px;
+      height: 16px;
+      color: var(--todo-muted, #a1a1a1);
+      opacity: 0;
+      transition: opacity 320ms ease;
+    }
+
+    .todo-icon.on {
+      opacity: 1;
+    }
+
+    .todo-icon.strong {
+      color: var(--todo-strong, #1a1a1a);
+    }
+
+    .todo-label {
+      position: relative;
+      font-weight: 400;
+      color: var(--todo-muted, #a1a1a1);
+      transition: color 360ms ease;
+    }
+
+    .todo-label::before {
+      content: attr(data-label);
+      position: absolute;
+      inset: 0;
+      background: var(--todo-shine);
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      opacity: 0;
+      transition: opacity 360ms ease;
+      pointer-events: none;
+    }
+
+    .todo-item.active .todo-label {
+      color: transparent;
+    }
+
+    .todo-item.active .todo-label::before {
+      opacity: 1;
+      animation: todo-shine 2.25s cubic-bezier(0.25, 0.1, 0.25, 1) infinite;
+    }
+
+    .todo-item.done .todo-label {
+      color: var(--todo-muted, #a1a1a1);
+      text-decoration: line-through;
+    }
+
+    @keyframes todo-shine {
+      0%, 18% { background-position: 100% 0; }
+      82%, 100% { background-position: 0% 0; }
+    }
+
+    /* Pie ring progress */
+    .todo-head-pie {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      color: var(--todo-pie-fg, #1a1a1a);
+      transition: opacity 140ms ease;
+    }
+
+    .todo-head-pie-ring {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      color: var(--todo-muted, #a1a1a1);
+    }
+
+    .todo-head-pie-inner {
+      position: absolute;
+      inset: 2.6px;
+      border-radius: 50%;
+      background: conic-gradient(currentColor var(--todo-pie, 0%), transparent 0);
+      transition: background 400ms ease;
+    }
+
+    /* =========================================================================
+       Code Section Component
+       ========================================================================= */
+    .code-card {
+      background-color: #0e1015;
+      border: 1px solid #1c1e24;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .code-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      border-bottom: 1px solid #1c1e24;
+      background: #11131a;
+    }
+
+    .code-filename {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      color: #e5e5e5;
+      font-weight: 500;
+    }
+
+    .code-copy-btn {
+      background: transparent;
+      border: none;
+      color: #8e8e93;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .code-copy-btn:hover {
+      color: #ffffff;
+    }
+
+    .code-pre-wrapper {
+      padding: 16px 0;
+      overflow-x: auto;
+      max-height: 520px;
+      background: #0e1015;
+    }
+
+    pre[class*="language-"] {
+      margin: 0 !important;
+      padding: 0 20px !important;
+      background: transparent !important;
+      font-family: "JetBrains Mono", monospace !important;
+      font-size: 13px !important;
+      line-height: 1.65 !important;
+    }
+
+    pre[class*="language-"].line-numbers {
+      padding-left: 3.8em !important;
+    }
+
+    .line-numbers .line-numbers-rows {
+      border-right: none !important;
+      padding: 0 0 0 10px !important;
+    }
+
+    .line-numbers-rows > span:before {
+      color: #4a4d57 !important;
+    }
+
+    code[class*="language-"] {
+      font-family: "JetBrains Mono", monospace !important;
+      font-size: 13px !important;
+    }
+
+    .nav-top {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      margin-bottom: -16px;
+    }
+
+    .home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #18191d;
+      border: 1px solid #282a30;
+      color: #a1a1aa;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      line-height: 1.2;
+    }
+
+    .home-btn:hover {
+      background: #24262e;
+      color: #ffffff;
+      border-color: #3f424e;
+    }
+
+    .home-btn svg {
+      width: 14px;
+      height: 14px;
+      color: #8e8e93;
+      transition: color 0.2s ease;
+    }
+
+    .home-btn:hover svg {
+      color: #ffffff;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="preview-container">
+    
+    <!-- Home Navigation Button -->
+    <div class="nav-top">
+      <a href="../index.html" class="home-btn" title="Back to Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span>Home</span>
+      </a>
+    </div>
+
+    <!-- 1. PREVIEW SECTION -->
+    <div class="section-block">
+      <div class="section-topbar">
+        <h1 class="section-title">Preview</h1>
+        
+        <!-- Theme Switcher -->
+        <div class="pill-switcher">
+          <button type="button" class="pill-btn active" id="lightBtn" onclick="setTheme('light')">Light</button>
+          <button type="button" class="pill-btn" id="darkBtn" onclick="setTheme('dark')">Dark</button>
+        </div>
+      </div>
+
+      <!-- Preview Card Frame -->
+      <div class="preview-card theme-light" id="previewCard">
+        
+        <!-- Action Buttons -->
+        <div class="preview-actions">
+          <!-- Replay Button -->
+          <button type="button" class="action-btn" title="Replay" onclick="restartStream()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+
+          <!-- Fullscreen Button -->
+          <button type="button" class="action-btn" title="Fullscreen" onclick="toggleFullscreen()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 3 21 3 21 9" />
+              <polyline points="9 21 3 21 3 15" />
+              <line x1="21" y1="3" x2="14" y2="10" />
+              <line x1="3" y1="21" x2="10" y2="14" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- To-dos Component -->
+        <div class="todo" id="todoRoot">
+          <button
+            type="button"
+            class="todo-head"
+            id="todoHead"
+            aria-expanded="true"
+            aria-label="Toggle to-dos"
+            onclick="toggleCollapse()"
+          >
+            <span class="todo-head-icon" id="todoHeadIcon"></span>
+            <span class="todo-title">To-dos</span>
+            <span class="todo-count">
+              <span class="roll-count" id="rollCount">
+                <span class="roll-digit" id="rollDigit">
+                  <span class="roll-inner" id="rollInner">
+                    <span id="rollFrom">0</span>
+                    <span id="rollTo">0</span>
+                  </span>
+                </span><span class="roll-static" id="rollTotal">/5</span>
+              </span>
+            </span>
+          </button>
+
+          <div class="todo-collapsible" id="todoCollapsible">
+            <div class="todo-inner">
+              <ul class="todo-list" id="todoList"></ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 2. CODE SECTION (BELOW PREVIEW) -->
+    <div class="section-block">
+      <div class="section-topbar">
+        <h2 class="section-title">Code</h2>
+        
+        <!-- Framework Switcher -->
+        <div class="pill-switcher">
+          <button type="button" class="pill-btn" id="reactTabBtn" onclick="switchCodeTab('react')">React</button>
+          <button type="button" class="pill-btn" id="vueTabBtn" onclick="switchCodeTab('vue')">Vue</button>
+          <button type="button" class="pill-btn active" id="svelteTabBtn" onclick="switchCodeTab('svelte')">Svelte</button>
+        </div>
+      </div>
+
+      <!-- Code Viewer Card -->
+      <div class="code-card">
+        <div class="code-card-header">
+          <span class="code-filename" id="codeFilename">TodoList.svelte</span>
+          <button type="button" class="code-copy-btn" id="copyBtn" onclick="copyCode()">Copy</button>
+        </div>
+        <div class="code-pre-wrapper">
+          <pre class="line-numbers language-html"><code id="codeSnippet" class="language-html"></code></pre>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // Component Progression Logic
+    // =========================================================================
+    const LABELS = [
+      "Scaffold the project structure",
+      "Build the component registry",
+      "Implement entitlement gating",
+      "Wire up Stripe checkout",
+      "Polish the landing page",
+    ];
+
+    const START_DELAY = 700;
+    const STEP_MS = 2250;
+    const n = LABELS.length;
+
+    let collapsed = false;
+    let current = -1;
+    let prevDone = 0;
+    let rollTimer = null;
+    let timers = [];
+
+    const previewCard = document.getElementById("previewCard");
+    const lightBtn = document.getElementById("lightBtn");
+    const darkBtn = document.getElementById("darkBtn");
+    const todoHead = document.getElementById("todoHead");
+    const todoHeadIcon = document.getElementById("todoHeadIcon");
+    const todoCollapsible = document.getElementById("todoCollapsible");
+    const todoList = document.getElementById("todoList");
+    const rollInner = document.getElementById("rollInner");
+    const rollFrom = document.getElementById("rollFrom");
+    const rollTo = document.getElementById("rollTo");
+    const rollTotal = document.getElementById("rollTotal");
+
+    function renderDOM() {
+      const started = current >= 0;
+      const allDone = current >= n;
+      const running = started && !allDone;
+      const done = Math.min(Math.max(current, 0), n);
+      const pct = Math.round((done / n) * 100);
+
+      todoHead.setAttribute("aria-expanded", !collapsed);
+      if (collapsed) {
+        todoCollapsible.classList.add("is-collapsed");
+      } else {
+        todoCollapsible.classList.remove("is-collapsed");
+      }
+
+      // Head Icon
+      let iconHTML = '';
+      if (allDone) {
+        iconHTML = '<svg class="todo-head-check" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">' +
+          '<path fill-rule="evenodd" clip-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm13.36-1.814a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z" fill="currentColor" />' +
+        '</svg>';
+      } else if (running) {
+        iconHTML = '<span class="todo-head-pie" aria-hidden="true">' +
+          '<svg class="todo-head-pie-ring" viewBox="0 0 24 24">' +
+            '<circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="2.2 4.4" stroke-linecap="round" />' +
+          '</svg>' +
+          '<span class="todo-head-pie-inner" style="--todo-pie: ' + pct + '%;"></span>' +
+        '</span>';
+      } else {
+        iconHTML = '<svg class="todo-list-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<path d="M13 5h8" />' +
+          '<path d="M13 12h8" />' +
+          '<path d="M13 19h8" />' +
+          '<path d="m3 17 2 2 4-4" />' +
+          '<path d="m3 7 2 2 4-4" />' +
+        '</svg>';
+      }
+
+      iconHTML += '<svg class="todo-chevron" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">' +
+        '<path d="m19.5 8.25-7.5 7.5-7.5-7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />' +
+      '</svg>';
+      todoHeadIcon.innerHTML = iconHTML;
+
+      // Rolling Counter
+      if (done !== prevDone) {
+        rollFrom.textContent = prevDone;
+        rollTo.textContent = done;
+        rollInner.classList.remove("on");
+        
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            rollInner.classList.add("on");
+          });
+        });
+
+        clearTimeout(rollTimer);
+        rollTimer = setTimeout(() => {
+          rollFrom.textContent = done;
+          rollInner.classList.remove("on");
+        }, 380);
+        
+        prevDone = done;
+      }
+      rollTotal.textContent = '/' + n;
+
+      // List Items
+      todoList.innerHTML = '';
+      LABELS.forEach((label, i) => {
+        const isDone = started && i < current;
+        const isActive = started && i === current && !allDone;
+        const statusClass = isDone ? 'done' : (isActive ? 'active' : '');
+
+        const li = document.createElement('li');
+        li.className = 'todo-item ' + statusClass;
+        li.style.setProperty('--i', i);
+
+        li.innerHTML = '<span class="todo-icon-wrap">' +
+          '<svg class="todo-icon ' + (!isDone && !isActive ? 'on' : '') + '" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">' +
+            '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="1.8 3.6" stroke-linecap="round" />' +
+          '</svg>' +
+          '<svg class="todo-icon strong ' + (isActive ? 'on' : '') + '" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">' +
+            '<path d="m12.75 15 3-3m0 0-3-3m3 3h-7.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />' +
+          '</svg>' +
+          '<svg class="todo-icon ' + (isDone ? 'on' : '') + '" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">' +
+            '<path d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />' +
+          '</svg>' +
+        '</span>' +
+        '<span class="todo-label" data-label="' + label + '">' + label + '</span>';
+        todoList.appendChild(li);
+      });
+    }
+
+    function toggleCollapse() {
+      collapsed = !collapsed;
+      renderDOM();
+    }
+
+    function clearTimers() {
+      timers.forEach(clearTimeout);
+      timers = [];
+    }
+
+    function startProgression() {
+      clearTimers();
+      current = -1;
+      prevDone = 0;
+      rollFrom.textContent = "0";
+      rollTo.textContent = "0";
+      rollInner.classList.remove("on");
+      renderDOM();
+
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        current = n;
+        renderDOM();
+        return;
+      }
+
+      timers.push(setTimeout(() => {
+        current = 0;
+        renderDOM();
+      }, START_DELAY));
+
+      for (let i = 0; i < n; i++) {
+        timers.push(setTimeout(() => {
+          current = i + 1;
+          renderDOM();
+        }, START_DELAY + (i + 1) * STEP_MS));
+      }
+    }
+
+    function restartStream() {
+      startProgression();
+    }
+
+    function setTheme(mode) {
+      if (mode === "light") {
+        previewCard.className = "preview-card theme-light";
+        lightBtn.classList.add("active");
+        darkBtn.classList.remove("active");
+      } else {
+        previewCard.className = "preview-card theme-dark";
+        darkBtn.classList.add("active");
+        lightBtn.classList.remove("active");
+      }
+    }
+
+    function toggleFullscreen() {
+      previewCard.classList.toggle("is-fullscreen");
+    }
+
+    // =========================================================================
+    // Code Snippets Data & Switcher (Safely escaped)
+    // =========================================================================
+    const SVELTE_CODE = `<script>
+  import { onMount, onDestroy } from "svelte";
+
+  const LABELS = [
+    "Scaffold the project structure",
+    "Build the component registry",
+    "Implement entitlement gating",
+    "Wire up Stripe checkout",
+    "Polish the landing page",
+  ];
+  const START_DELAY = 700;
+  const STEP_MS = 2250; // how long each task stays "working"
+
+  let collapsed = false;
+  let current = -1; // -1 = not started, 0..n-1 = working, n = all done
+  const n = LABELS.length;
+
+  $: started = current >= 0;
+  $: allDone = current >= n;
+  $: running = started && !allDone;
+  $: pct = Math.round((Math.min(Math.max(current, 0), n) / n) * 100);
+  $: done = Math.min(Math.max(current, 0), n);
+
+  // roll the numerator up whenever the completed count changes
+  let roll = null;
+  let rollUp = false;
+  let rollTimer;
+  let prevDone = 0;
+  $: if (done !== prevDone) {
+    const from = prevDone;
+    prevDone = done;
+    roll = { from: String(from), to: String(done) };
+    rollUp = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => (rollUp = true)));
+    clearTimeout(rollTimer);
+    rollTimer = setTimeout(() => (roll = null), 380);
+  }
+  $: statuses = LABELS.map((_, i) =>
+    started && i < current
+      ? "done"
+      : started && i === current && !allDone
+        ? "active"
+        : "pending",
+  );
+
+  let timers = [];
+  onMount(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      current = n;
+      return;
+    }
+    timers.push(setTimeout(() => (current = 0), START_DELAY));
+    for (let i = 0; i < n; i++) {
+      timers.push(setTimeout(() => (current = i + 1), START_DELAY + (i + 1) * STEP_MS));
+    }
+  });
+  onDestroy(() => timers.forEach(clearTimeout));
+<\/script>
+
+<div class="todo">
+  <button
+    type="button"
+    class="todo-head"
+    aria-expanded={!collapsed}
+    aria-label="Toggle to-dos"
+    on:click={() => (collapsed = !collapsed)}
+  >
+    <span class="todo-head-icon">
+      {#if allDone}
+        <svg class="todo-head-check" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm13.36-1.814a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z" fill="currentColor" />
+        </svg>
+      {:else if running}
+        <span class="todo-head-pie" style="--todo-pie: {pct}%" aria-hidden="true">
+          <svg class="todo-head-pie-ring" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="2.2 4.4" stroke-linecap="round" />
+          </svg>
+        </span>
+      {:else}
+        <svg class="todo-list-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M13 5h8" />
+          <path d="M13 12h8" />
+          <path d="M13 19h8" />
+          <path d="m3 17 2 2 4-4" />
+          <path d="m3 7 2 2 4-4" />
+        </svg>
+      {/if}
+      <svg class="todo-chevron" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+        <path d="m19.5 8.25-7.5 7.5-7.5-7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </span>
+    <span class="todo-title">To-dos</span>
+    <span class="todo-count">
+      <span class="roll-count" aria-label={done + "/" + n}>
+        <span class="roll-digit">
+          {#if roll}
+            <span class="roll-inner" class:on={rollUp}>
+              <span>{roll.from}</span>
+              <span>{roll.to}</span>
+            </span>
+          {:else}
+            {done}
+          {/if}
+        </span><span class="roll-static">/{n}</span>
+      </span>
+    </span>
+  </button>
+
+  <div class="todo-collapsible" class:is-collapsed={collapsed}>
+    <div class="todo-inner">
+      <ul class="todo-list">
+        {#each LABELS as label, i (i)}
+          <li
+            class="todo-item {statuses[i] === 'done' ? 'done' : statuses[i] === 'active' ? 'active' : ''}"
+            style="--i: {i}"
+          >
+            <span class="todo-icon-wrap">
+              <svg class="todo-icon {statuses[i] === 'pending' ? 'on' : ''}" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="1.8 3.6" stroke-linecap="round" />
+              </svg>
+              <svg class="todo-icon strong {statuses[i] === 'active' ? 'on' : ''}" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path d="m12.75 15 3-3m0 0-3-3m3 3h-7.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <svg class="todo-icon {statuses[i] === 'done' ? 'on' : ''}" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <span class="todo-label" data-label={label}>{label}</span>
+          </li>
+        {/each}
+      </ul>
+    </div>
+  </div>
+</div>`;
+
+    const REACT_CODE = `import React, { useState, useEffect } from "react";
+
+const LABELS = [
+  "Scaffold the project structure",
+  "Build the component registry",
+  "Implement entitlement gating",
+  "Wire up Stripe checkout",
+  "Polish the landing page",
+];
+
+const START_DELAY = 700;
+const STEP_MS = 2250;
+
+export const TodoList: React.FC = () => {
+  const [collapsed, setCollapsed] = useState(false);
+  const [current, setCurrent] = useState(-1);
+  const n = LABELS.length;
+
+  const started = current >= 0;
+  const allDone = current >= n;
+  const running = started && !allDone;
+  const done = Math.min(Math.max(current, 0), n);
+
+  useEffect(() => {
+    const timers: NodeJS.Timeout[] = [];
+    timers.push(setTimeout(() => setCurrent(0), START_DELAY));
+    for (let i = 0; i < n; i++) {
+      timers.push(
+        setTimeout(() => setCurrent(i + 1), START_DELAY + (i + 1) * STEP_MS)
+      );
+    }
+    return () => timers.forEach(clearTimeout);
+  }, [n]);
+
+  return (
+    <div className="todo">
+      <button
+        type="button"
+        className="todo-head"
+        aria-expanded={!collapsed}
+        onClick={() => setCollapsed(!collapsed)}
+      >
+        <span className="todo-head-icon">
+          {allDone ? (
+            <svg className="todo-head-check" viewBox="0 0 24 24" width="16" height="16">
+              <path fillRule="evenodd" clipRule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm13.36-1.814a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z" fill="currentColor" />
+            </svg>
+          ) : (
+            <svg className="todo-list-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M13 5h8M13 12h8M13 19h8M3 17l2 2 4-4M3 7l2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          )}
+        </span>
+        <span className="todo-title">To-dos</span>
+        <span className="todo-count">{done}/{n}</span>
+      </button>
+
+      {!collapsed && (
+        <ul className="todo-list">
+          {LABELS.map((label, i) => {
+            const isDone = started && i < current;
+            const isActive = started && i === current && !allDone;
+            return (
+              <li key={i} className={\`todo-item \${isDone ? "done" : isActive ? "active" : ""}\`}>
+                <span className="todo-label" data-label={label}>{label}</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+};`;
+
+    const VUE_CODE = `<script setup>
+import { ref, computed, onMounted, onUnmounted } from 'vue';
+
+const LABELS = [
+  "Scaffold the project structure",
+  "Build the component registry",
+  "Implement entitlement gating",
+  "Wire up Stripe checkout",
+  "Polish the landing page",
+];
+
+const START_DELAY = 700;
+const STEP_MS = 2250;
+const n = LABELS.length;
+
+const collapsed = ref(false);
+const current = ref(-1);
+
+const started = computed(() => current.value >= 0);
+const allDone = computed(() => current.value >= n);
+const running = computed(() => started.value && !allDone.value);
+const done = computed(() => Math.min(Math.max(current.value, 0), n));
+
+let timers = [];
+onMounted(() => {
+  timers.push(setTimeout(() => (current.value = 0), START_DELAY));
+  for (let i = 0; i < n; i++) {
+    timers.push(setTimeout(() => (current.value = i + 1), START_DELAY + (i + 1) * STEP_MS));
+  }
+});
+
+onUnmounted(() => timers.forEach(clearTimeout));
+<\/script>
+
+<template>
+  <div class="todo">
+    <button type="button" class="todo-head" :aria-expanded="!collapsed" @click="collapsed = !collapsed">
+      <span class="todo-title">To-dos</span>
+      <span class="todo-count">{{ done }}/{{ n }}</span>
+    </button>
+    <ul v-if="!collapsed" class="todo-list">
+      <li v-for="(label, i) in LABELS" :key="i" :class="['todo-item', started && i < current ? 'done' : started && i === current && !allDone ? 'active' : '']">
+        <span class="todo-label" :data-label="label">{{ label }}</span>
+      </li>
+    </ul>
+  </div>
+</template>`;
+
+    const CODE_DATA = {
+      svelte: {
+        filename: "TodoList.svelte",
+        language: "html",
+        code: SVELTE_CODE
+      },
+      react: {
+        filename: "TodoList.tsx",
+        language: "tsx",
+        code: REACT_CODE
+      },
+      vue: {
+        filename: "TodoList.vue",
+        language: "html",
+        code: VUE_CODE
+      }
+    };
+
+    let activeTab = "svelte";
+
+    function switchCodeTab(tab) {
+      activeTab = tab;
+      ["react", "vue", "svelte"].forEach(t => {
+        const btn = document.getElementById(t + "TabBtn");
+        if (t === tab) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+
+      const data = CODE_DATA[tab];
+      document.getElementById("codeFilename").textContent = data.filename;
+      const codeSnippet = document.getElementById("codeSnippet");
+      codeSnippet.className = "language-" + data.language;
+      codeSnippet.textContent = data.code;
+
+      const pre = codeSnippet.parentElement;
+      pre.className = "line-numbers language-" + data.language;
+
+      if (window.Prism) {
+        Prism.highlightElement(codeSnippet);
+      }
+    }
+
+    function copyCode() {
+      const codeText = CODE_DATA[activeTab].code;
+      navigator.clipboard.writeText(codeText).then(() => {
+        const btn = document.getElementById("copyBtn");
+        btn.textContent = "Copied!";
+        setTimeout(() => {
+          btn.textContent = "Copy";
+        }, 2000);
+      });
+    }
+
+    // Initialize
+    window.addEventListener("DOMContentLoaded", () => {
+      startProgression();
+      switchCodeTab("svelte");
+    });
+  </script>
+</body>
+</html>

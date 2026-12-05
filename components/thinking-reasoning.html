@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thinking + Reasoning — Component</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- PrismJS for syntax highlighting -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-typescript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-jsx.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-tsx.min.js"></script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #0b0c0e;
+      color: #ffffff;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 24px 80px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Container */
+    .preview-container {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    /* Top Bar */
+    .section-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+
+    /* Pill Switcher */
+    .pill-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: #18191d;
+      border: 1px solid #282a30;
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .pill-btn {
+      border: none;
+      background: transparent;
+      color: #8e8e93;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      line-height: 1.2;
+    }
+
+    .pill-btn:hover {
+      color: #ffffff;
+    }
+
+    .pill-btn.active {
+      background: #2b2d35;
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Main Preview Card */
+    .preview-card {
+      position: relative;
+      border-radius: 16px;
+      min-height: 420px;
+      width: 100%;
+      border: 1px solid #1c1e24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 32px;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+      overflow: hidden;
+    }
+
+    /* Card Themes */
+    .preview-card.theme-dark {
+      background-color: #0e1015;
+      border-color: #1c1e24;
+      --tre-label: #737373;
+      --tre-verb: #a3a3a3;
+      --tre-chevron: #737373;
+      --tre-sentence: #737373;
+      --tre-hover: #a3a3a3;
+      --tre-shimmer-base: #737373;
+      --tre-shimmer-highlight: #d4d4d4;
+      --btn-bg: rgba(255, 255, 255, 0.05);
+      --btn-border: rgba(255, 255, 255, 0.09);
+      --btn-color: #8e8e93;
+      --btn-hover-color: #ffffff;
+      --btn-hover-bg: rgba(255, 255, 255, 0.1);
+    }
+
+    .preview-card.theme-light {
+      background-color: #ffffff;
+      border-color: #e5e7eb;
+      --tre-label: color-mix(in srgb, #a1a1a1 68%, transparent);
+      --tre-verb: #a1a1a1;
+      --tre-chevron: #a1a1a1;
+      --tre-sentence: #a1a1a1;
+      --tre-hover: #737373;
+      --tre-shimmer-base: #a1a1a1;
+      --tre-shimmer-highlight: #111111;
+      --btn-bg: rgba(0, 0, 0, 0.04);
+      --btn-border: rgba(0, 0, 0, 0.08);
+      --btn-color: #666666;
+      --btn-hover-color: #111111;
+      --btn-hover-bg: rgba(0, 0, 0, 0.08);
+    }
+
+    /* Fullscreen Mode */
+    .preview-card.is-fullscreen {
+      position: fixed;
+      inset: 20px;
+      z-index: 999;
+      width: calc(100% - 40px);
+      height: calc(100% - 40px);
+      min-height: auto;
+    }
+
+    /* Top Right Action Buttons */
+    .preview-actions {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .action-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--btn-border);
+      background: var(--btn-bg);
+      color: var(--btn-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .action-btn:hover {
+      color: var(--btn-hover-color);
+      background: var(--btn-hover-bg);
+    }
+
+    .action-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* =========================================================================
+       Thinking + Reasoning Component
+       ========================================================================= */
+    .tr {
+      display: flex;
+      flex-direction: column;
+      width: 360px;
+      max-width: 100%;
+      min-height: 206px;
+      font-family: "Inter", system-ui, sans-serif;
+      animation: tr-block-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes tr-block-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .tr-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      min-height: 20px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: default;
+      user-select: none;
+    }
+
+    .tr-header.is-clickable {
+      cursor: pointer;
+    }
+
+    .tr-label {
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 500;
+      color: var(--tre-label, #737373);
+      letter-spacing: -0.005em;
+    }
+
+    .tr-verb {
+      color: var(--tre-verb, #a3a3a3);
+    }
+
+    .tr-chevron {
+      color: var(--tre-chevron, #737373);
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotate(180deg);
+    }
+
+    .tr-header[aria-expanded="true"] .tr-chevron {
+      transform: rotate(0deg);
+    }
+
+    .tr-header.is-clickable:hover .tr-chevron {
+      color: var(--tre-hover, #a3a3a3);
+    }
+
+    .tr-collapsible {
+      display: grid;
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transition: grid-template-rows 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+    }
+
+    .tr-collapsible.is-collapsed {
+      grid-template-rows: 0fr;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .tr-inner {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .tr-viewport {
+      margin-top: 6px;
+      overflow: hidden;
+      transition: height 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tr-viewport.is-scroll {
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .tr-viewport.is-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tr-stream {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .tr-sentence {
+      margin: 0;
+      height: 40px;
+      line-height: 20px;
+      font-size: 13px;
+      font-weight: 425;
+      color: var(--tre-sentence, #737373);
+      letter-spacing: -0.005em;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      animation: tr-sentence-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes tr-sentence-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .tr-shimmer {
+      color: transparent !important;
+      -webkit-text-fill-color: transparent !important;
+      background: linear-gradient(
+        90deg,
+        var(--tre-shimmer-base, #737373) 0%,
+        var(--tre-shimmer-base, #737373) 30%,
+        rgba(161, 161, 161, 0.45) 45%,
+        rgba(161, 161, 161, 0.45) 55%,
+        var(--tre-shimmer-base, #737373) 70%,
+        var(--tre-shimmer-base, #737373) 100%
+      );
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      animation: tr-shine 2.25s cubic-bezier(0.25, 0.1, 0.25, 1) infinite;
+    }
+
+    @keyframes tr-shine {
+      0%, 18% { background-position: 100% 0; }
+      82%, 100% { background-position: 0% 0; }
+    }
+
+    /* =========================================================================
+       Code Section Component
+       ========================================================================= */
+    .code-card {
+      background-color: #0e1015;
+      border: 1px solid #1c1e24;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .code-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      border-bottom: 1px solid #1c1e24;
+      background: #11131a;
+    }
+
+    .code-filename {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      color: #e5e5e5;
+      font-weight: 500;
+    }
+
+    .code-copy-btn {
+      background: transparent;
+      border: none;
+      color: #8e8e93;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .code-copy-btn:hover {
+      color: #ffffff;
+    }
+
+    .code-pre-wrapper {
+      padding: 16px 0;
+      overflow-x: auto;
+      max-height: 520px;
+      background: #0e1015;
+    }
+
+    pre[class*="language-"] {
+      margin: 0 !important;
+      padding: 0 20px !important;
+      background: transparent !important;
+      font-family: "JetBrains Mono", monospace !important;
+      font-size: 13px !important;
+      line-height: 1.65 !important;
+    }
+
+    pre[class*="language-"].line-numbers {
+      padding-left: 3.8em !important;
+    }
+
+    .line-numbers .line-numbers-rows {
+      border-right: none !important;
+      padding: 0 0 0 10px !important;
+    }
+
+    .line-numbers-rows > span:before {
+      color: #4a4d57 !important;
+    }
+
+    code[class*="language-"] {
+      font-family: "JetBrains Mono", monospace !important;
+      font-size: 13px !important;
+    }
+
+    .nav-top {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      margin-bottom: -16px;
+    }
+
+    .home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #18191d;
+      border: 1px solid #282a30;
+      color: #a1a1aa;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      line-height: 1.2;
+    }
+
+    .home-btn:hover {
+      background: #24262e;
+      color: #ffffff;
+      border-color: #3f424e;
+    }
+
+    .home-btn svg {
+      width: 14px;
+      height: 14px;
+      color: #8e8e93;
+      transition: color 0.2s ease;
+    }
+
+    .home-btn:hover svg {
+      color: #ffffff;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="preview-container">
+    
+    <!-- Home Navigation Button -->
+    <div class="nav-top">
+      <a href="../index.html" class="home-btn" title="Back to Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span>Home</span>
+      </a>
+    </div>
+
+    <!-- 1. PREVIEW SECTION -->
+    <div class="section-block">
+      <div class="section-topbar">
+        <h1 class="section-title">Preview</h1>
+        
+        <!-- Theme Switcher -->
+        <div class="pill-switcher">
+          <button type="button" class="pill-btn" id="lightBtn" onclick="setTheme('light')">Light</button>
+          <button type="button" class="pill-btn active" id="darkBtn" onclick="setTheme('dark')">Dark</button>
+        </div>
+      </div>
+
+      <!-- Preview Card Frame -->
+      <div class="preview-card theme-dark" id="previewCard">
+        
+        <!-- Action Buttons -->
+        <div class="preview-actions">
+          <button type="button" class="action-btn" title="Replay" onclick="restartStream()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+
+          <button type="button" class="action-btn" title="Fullscreen" onclick="toggleFullscreen()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 3 21 3 21 9" />
+              <polyline points="9 21 3 21 3 15" />
+              <line x1="21" y1="3" x2="14" y2="10" />
+              <line x1="3" y1="21" x2="10" y2="14" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Thinking + Reasoning Component -->
+        <div class="tr" id="trRoot">
+          <button
+            type="button"
+            id="trHeader"
+            class="tr-header"
+            aria-expanded="true"
+            aria-label="Toggle thought"
+            onclick="handleHeaderClick()"
+          >
+            <span id="trLabel" class="tr-label tr-shimmer">Thinking…</span>
+            <svg id="trChevron" class="tr-chevron hidden" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
+              <path d="m4.5 15.75 7.5-7.5 7.5 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+
+          <div id="trCollapsible" class="tr-collapsible">
+            <div class="tr-inner">
+              <div
+                id="trViewport"
+                class="tr-viewport"
+                onscroll="handleScroll()"
+              >
+                <div id="trStream" class="tr-stream"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 2. CODE SECTION (BELOW PREVIEW) -->
+    <div class="section-block">
+      <div class="section-topbar">
+        <h2 class="section-title">Code</h2>
+        
+        <!-- Framework Switcher -->
+        <div class="pill-switcher">
+          <button type="button" class="pill-btn" id="reactTabBtn" onclick="switchCodeTab('react')">React</button>
+          <button type="button" class="pill-btn" id="vueTabBtn" onclick="switchCodeTab('vue')">Vue</button>
+          <button type="button" class="pill-btn active" id="svelteTabBtn" onclick="switchCodeTab('svelte')">Svelte</button>
+        </div>
+      </div>
+
+      <!-- Code Viewer Card -->
+      <div class="code-card">
+        <div class="code-card-header">
+          <span class="code-filename" id="codeFilename">ThinkingReasoning.svelte</span>
+          <button type="button" class="code-copy-btn" id="copyBtn" onclick="copyCode()">Copy</button>
+        </div>
+        <div class="code-pre-wrapper">
+          <pre class="line-numbers language-html"><code id="codeSnippet" class="language-html"></code></pre>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const SENTENCES = [
+      "Reading the request and the current selection, then locating the jwt.verify call inside the auth middleware.",
+      "The verify call sets no algorithms allowlist, so a token signed with 'none' or a weak cipher could be accepted.",
+      "Tracing where the signing secret is loaded from and confirming it is never logged or sent back to the client.",
+      "Planning to pin the algorithm to HS256 and to validate the issuer and audience claims on every incoming request.",
+      "Scanning the existing tests around the middleware so the fix stays covered and nothing downstream regresses.",
+      "Drafting the patch with a focused regression test that rejects tampered, expired, and unsigned tokens."
+    ];
+
+    const DELAYS = [700, 900, 800, 850, 800, 900];
+    const THINK_MS = DELAYS.reduce((a, b) => a + b, 0);
+    const ELAPSED_S = Math.max(1, Math.round(THINK_MS / 1000));
+    const COLLAPSE_BEAT = 360;
+
+    const SENT_H = 40;
+    const GAP = 4;
+    const MAX_H = 180;
+    const FADE = 16;
+
+    let phase = "thinking";
+    let revealed = 0;
+    let open = false;
+    let fade = { top: false, bottom: true };
+    let timers = [];
+
+    const previewCard = document.getElementById("previewCard");
+    const lightBtn = document.getElementById("lightBtn");
+    const darkBtn = document.getElementById("darkBtn");
+    const trHeader = document.getElementById("trHeader");
+    const trLabel = document.getElementById("trLabel");
+    const trChevron = document.getElementById("trChevron");
+    const trCollapsible = document.getElementById("trCollapsible");
+    const trViewport = document.getElementById("trViewport");
+    const trStream = document.getElementById("trStream");
+
+    function updateDOM() {
+      const done = phase === "done";
+      const expanded = done ? open : true;
+      const count = done ? SENTENCES.length : revealed;
+      const contentH = count > 0 ? count * SENT_H + (count - 1) * GAP : 0;
+      const capped = contentH > MAX_H;
+      const viewH = capped ? MAX_H : contentH;
+      const scrollable = done && open;
+      const translate = scrollable ? 0 : (capped ? MAX_H - FADE - contentH : 0);
+      const showTop = scrollable ? fade.top : capped;
+      const showBottom = scrollable ? fade.bottom : capped;
+      const mask = capped
+        ? 'linear-gradient(to bottom, transparent 0, #000 ' + (showTop ? FADE : 0) + 'px, #000 calc(100% - ' + (showBottom ? FADE : 0) + 'px), transparent 100%)'
+        : 'none';
+
+      trHeader.setAttribute("aria-expanded", expanded);
+      
+      if (done) {
+        trHeader.classList.add("is-clickable");
+        trLabel.className = "tr-label";
+        trLabel.innerHTML = '<span class="tr-verb">Thought</span> for ' + ELAPSED_S + 's';
+        trChevron.classList.remove("hidden");
+      } else {
+        trHeader.classList.remove("is-clickable");
+        trLabel.className = "tr-label tr-shimmer";
+        trLabel.innerHTML = "Thinking…";
+        trChevron.classList.add("hidden");
+      }
+
+      if (expanded) {
+        trCollapsible.classList.remove("is-collapsed");
+      } else {
+        trCollapsible.classList.add("is-collapsed");
+      }
+
+      trViewport.style.height = viewH + 'px';
+      trViewport.style.maskImage = mask;
+      trViewport.style.webkitMaskImage = mask;
+
+      if (scrollable) {
+        trViewport.classList.add("is-scroll");
+      } else {
+        trViewport.classList.remove("is-scroll");
+      }
+
+      trStream.style.transform = 'translateY(' + translate + 'px)';
+
+      if (trStream.children.length !== count) {
+        trStream.innerHTML = "";
+        for (let i = 0; i < count; i++) {
+          const p = document.createElement("p");
+          p.className = "tr-sentence";
+          p.textContent = SENTENCES[i];
+          trStream.appendChild(p);
+        }
+      }
+    }
+
+    function handleHeaderClick() {
+      if (phase !== "done") return;
+      open = !open;
+      if (open) {
+        fade = { top: false, bottom: true };
+        trViewport.scrollTop = 0;
+      }
+      updateDOM();
+    }
+
+    function handleScroll() {
+      if (!trViewport) return;
+      fade = {
+        top: trViewport.scrollTop > 1,
+        bottom: trViewport.scrollTop + trViewport.clientHeight < trViewport.scrollHeight - 1,
+      };
+      updateDOM();
+    }
+
+    function clearTimers() {
+      timers.forEach(clearTimeout);
+      timers = [];
+    }
+
+    function startStream() {
+      clearTimers();
+      phase = "thinking";
+      revealed = 0;
+      open = false;
+      fade = { top: false, bottom: true };
+      trStream.innerHTML = "";
+      updateDOM();
+
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        revealed = SENTENCES.length;
+        phase = "done";
+        updateDOM();
+        return;
+      }
+
+      let t = 0;
+      DELAYS.forEach((d, i) => {
+        t += d;
+        timers.push(setTimeout(() => {
+          revealed = i + 1;
+          updateDOM();
+        }, t));
+      });
+
+      timers.push(setTimeout(() => {
+        phase = "done";
+        updateDOM();
+      }, THINK_MS + COLLAPSE_BEAT));
+    }
+
+    function restartStream() {
+      startStream();
+    }
+
+    function setTheme(mode) {
+      if (mode === "light") {
+        previewCard.className = "preview-card theme-light";
+        lightBtn.classList.add("active");
+        darkBtn.classList.remove("active");
+      } else {
+        previewCard.className = "preview-card theme-dark";
+        darkBtn.classList.add("active");
+        lightBtn.classList.remove("active");
+      }
+    }
+
+    function toggleFullscreen() {
+      previewCard.classList.toggle("is-fullscreen");
+    }
+
+    // =========================================================================
+    // Code Data & Snippets (Properly Escaped)
+    // =========================================================================
+    const SVELTE_REASONING_CODE = `<script>
+  import { onMount, onDestroy } from "svelte";
+
+  const SENTENCES = [
+    "Reading the request and the current selection, then locating the jwt.verify call inside the auth middleware.",
+    "The verify call sets no algorithms allowlist, so a token signed with 'none' or a weak cipher could be accepted.",
+    "Tracing where the signing secret is loaded from and confirming it is never logged or sent back to the client.",
+    "Planning to pin the algorithm to HS256 and to validate the issuer and audience claims on every incoming request.",
+    "Scanning the existing tests around the middleware so the fix stays covered and nothing downstream regresses.",
+    "Drafting the patch with a focused regression test that rejects tampered, expired, and unsigned tokens.",
+  ];
+
+  // Per-sentence reveal cadence (ms). Sums to ~5s of "thinking".
+  const DELAYS = [700, 900, 800, 850, 800, 900];
+  const THINK_MS = DELAYS.reduce((a, b) => a + b, 0);
+  const ELAPSED_S = Math.max(1, Math.round(THINK_MS / 1000));
+  const COLLAPSE_BEAT = 360;
+
+  // Geometry - keep in sync with the CSS below.
+  const SENT_H = 40; // 2 lines × 20px
+  const GAP = 4;
+  const MAX_H = 180; // viewport grows with content up to this, then scrolls
+  const FADE = 16; // top/bottom fade once the viewport is capped
+
+  let phase = "thinking";
+  let revealed = 0;
+  let open = false;
+  let fade = { top: false, bottom: true };
+  let viewportEl;
+
+  $: done = phase === "done";
+  $: expanded = done ? open : true;
+  $: count = done ? SENTENCES.length : revealed;
+  $: contentH = count > 0 ? count * SENT_H + (count - 1) * GAP : 0;
+  $: capped = contentH > MAX_H;
+  $: viewH = capped ? MAX_H : contentH;
+  $: scrollable = done && open;
+  $: translate = scrollable ? 0 : capped ? MAX_H - FADE - contentH : 0;
+  $: showTop = scrollable ? fade.top : capped;
+  $: showBottom = scrollable ? fade.bottom : capped;
+  $: mask = capped
+    ? \`linear-gradient(to bottom, transparent 0, #000 \${showTop ? FADE : 0}px, #000 calc(100% - \${showBottom ? FADE : 0}px), transparent 100%)\`
+    : "none";
+
+  function onScroll() {
+    if (!viewportEl) return;
+    fade = {
+      top: viewportEl.scrollTop > 1,
+      bottom: viewportEl.scrollTop + viewportEl.clientHeight < viewportEl.scrollHeight - 1,
+    };
+  }
+
+  function toggle() {
+    const next = !open;
+    if (next) {
+      fade = { top: false, bottom: true };
+      if (viewportEl) viewportEl.scrollTop = 0;
+    }
+    open = next;
+  }
+
+  let timers = [];
+  onMount(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      revealed = SENTENCES.length;
+      phase = "done";
+      return;
+    }
+    const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+    let t = 0;
+    DELAYS.forEach((d, i) => {
+      t += d;
+      at(t, () => (revealed = i + 1));
+    });
+    at(THINK_MS + COLLAPSE_BEAT, () => (phase = "done"));
+  });
+
+  onDestroy(() => timers.forEach(clearTimeout));
+<\/script>
+
+<div class="tr">
+  <button
+    type="button"
+    class="tr-header"
+    class:is-clickable={done}
+    aria-expanded={expanded}
+    aria-label="Toggle thought"
+    on:click={() => done && toggle()}
+  >
+    {#if done}
+      <span class="tr-label"><span class="tr-verb">Thought</span> for {ELAPSED_S}s</span>
+    {:else}
+      <span class="tr-label tr-shimmer">Thinking…</span>
+    {/if}
+    {#if done}
+      <svg class="tr-chevron" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
+        <path d="m4.5 15.75 7.5-7.5 7.5 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    {/if}
+  </button>
+
+  <div class="tr-collapsible" class:is-collapsed={!expanded}>
+    <div class="tr-inner">
+      <div
+        class="tr-viewport"
+        class:is-scroll={scrollable}
+        bind:this={viewportEl}
+        style="height: {viewH}px; mask-image: {mask}; -webkit-mask-image: {mask};"
+        on:scroll={onScroll}
+      >
+        <div class="tr-stream" style="transform: translateY({translate}px)">
+          {#each SENTENCES.slice(0, count) as line, i (i)}
+            <p class="tr-sentence">{line}</p>
+          {/each}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`;
+
+    const REACT_REASONING_CODE = `import React, { useState, useEffect } from "react";
+
+const SENTENCES = [
+  "Reading the request and locating the jwt.verify call inside auth middleware.",
+  "The verify call sets no algorithms allowlist, so a token signed with 'none' could be accepted.",
+  "Tracing where the signing secret is loaded from and confirming it is not logged.",
+  "Planning to pin the algorithm to HS256 and validate issuer/audience claims.",
+  "Scanning existing tests around the middleware so fix stays covered.",
+  "Drafting patch with focused regression test that rejects tampered tokens."
+];
+
+const DELAYS = [700, 900, 800, 850, 800, 900];
+
+export const ThinkingReasoning: React.FC = () => {
+  const [phase, setPhase] = useState<"thinking" | "done">("thinking");
+  const [revealed, setRevealed] = useState(0);
+  const [open, setOpen] = useState(false);
+
+  const done = phase === "done";
+  const expanded = done ? open : true;
+  const elapsedS = Math.round(DELAYS.reduce((a, b) => a + b, 0) / 1000);
+
+  useEffect(() => {
+    let t = 0;
+    const timers: NodeJS.Timeout[] = [];
+    DELAYS.forEach((d, idx) => {
+      t += d;
+      timers.push(setTimeout(() => setRevealed(idx + 1), t));
+    });
+    timers.push(setTimeout(() => setPhase("done"), t + 360));
+    return () => timers.forEach(clearTimeout);
+  }, []);
+
+  return (
+    <div className="tr">
+      <button
+        onClick={() => done && setOpen(!open)}
+        className={\`tr-header \${done ? "is-clickable" : ""}\`}
+        aria-expanded={expanded}
+      >
+        {done ? (
+          <span className="tr-label"><span className="tr-verb">Thought</span> for {elapsedS}s</span>
+        ) : (
+          <span className="tr-label tr-shimmer">Thinking…</span>
+        )}
+      </button>
+      {expanded && (
+        <div className="tr-viewport">
+          <div className="tr-stream">
+            {SENTENCES.slice(0, done ? SENTENCES.length : revealed).map((line, i) => (
+              <p key={i} className="tr-sentence">{line}</p>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};`;
+
+    const VUE_REASONING_CODE = `<script setup>
+import { ref, computed, onMounted, onUnmounted } from 'vue';
+
+const SENTENCES = [
+  "Reading the request and locating the jwt.verify call inside auth middleware.",
+  "The verify call sets no algorithms allowlist, so a token signed with 'none' could be accepted.",
+  "Tracing where the signing secret is loaded from and confirming it is not logged.",
+  "Planning to pin the algorithm to HS256 and validate issuer/audience claims.",
+  "Scanning existing tests around the middleware so fix stays covered.",
+  "Drafting patch with focused regression test that rejects tampered tokens."
+];
+
+const DELAYS = [700, 900, 800, 850, 800, 900];
+const thinkMs = DELAYS.reduce((a, b) => a + b, 0);
+const elapsedS = Math.round(thinkMs / 1000);
+
+const phase = ref("thinking");
+const revealed = ref(0);
+const open = ref(false);
+
+const done = computed(() => phase.value === "done");
+const expanded = computed(() => done.value ? open.value : true);
+
+let timers = [];
+onMounted(() => {
+  let t = 0;
+  DELAYS.forEach((d, i) => {
+    t += d;
+    timers.push(setTimeout(() => revealed.value = i + 1, t));
+  });
+  timers.push(setTimeout(() => phase.value = "done", thinkMs + 360));
+});
+
+onUnmounted(() => timers.forEach(clearTimeout));
+<\/script>
+
+<template>
+  <div class="tr">
+    <button class="tr-header" :class="{ 'is-clickable': done }" @click="done && (open = !open)">
+      <span v-if="done" class="tr-label"><span class="tr-verb">Thought</span> for {{ elapsedS }}s</span>
+      <span v-else class="tr-label tr-shimmer">Thinking…</span>
+    </button>
+    <div v-if="expanded" class="tr-viewport">
+      <div class="tr-stream">
+        <p v-for="(line, i) in SENTENCES.slice(0, done ? SENTENCES.length : revealed)" :key="i" class="tr-sentence">
+          {{ line }}
+        </p>
+      </div>
+    </div>
+  </div>
+</template>`;
+
+    const CODE_DATA = {
+      svelte: {
+        filename: "ThinkingReasoning.svelte",
+        language: "html",
+        code: SVELTE_REASONING_CODE
+      },
+      react: {
+        filename: "ThinkingReasoning.tsx",
+        language: "tsx",
+        code: REACT_REASONING_CODE
+      },
+      vue: {
+        filename: "ThinkingReasoning.vue",
+        language: "html",
+        code: VUE_REASONING_CODE
+      }
+    };
+
+    let activeTab = "svelte";
+
+    function switchCodeTab(tab) {
+      activeTab = tab;
+      ["react", "vue", "svelte"].forEach(t => {
+        const btn = document.getElementById(t + "TabBtn");
+        if (t === tab) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+
+      const data = CODE_DATA[tab];
+      document.getElementById("codeFilename").textContent = data.filename;
+      const codeSnippet = document.getElementById("codeSnippet");
+      codeSnippet.className = "language-" + data.language;
+      codeSnippet.textContent = data.code;
+
+      const pre = codeSnippet.parentElement;
+      pre.className = "line-numbers language-" + data.language;
+
+      if (window.Prism) {
+        Prism.highlightElement(codeSnippet);
+      }
+    }
+
+    function copyCode() {
+      const codeText = CODE_DATA[activeTab].code;
+      navigator.clipboard.writeText(codeText).then(() => {
+        const btn = document.getElementById("copyBtn");
+        btn.textContent = "Copied!";
+        setTimeout(() => {
+          btn.textContent = "Copy";
+        }, 2000);
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      startStream();
+      switchCodeTab("svelte");
+    });
+  </script>
+</body>
+</html>

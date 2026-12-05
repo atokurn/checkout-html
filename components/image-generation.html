@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Generation — Component</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- PrismJS for syntax highlighting -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-typescript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-jsx.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-tsx.min.js"></script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #0b0c0e;
+      color: #ffffff;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 24px 80px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Container */
+    .preview-container {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    /* Home Button Top Bar */
+    .nav-top {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      margin-bottom: -16px;
+    }
+
+    .home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #18191d;
+      border: 1px solid #282a30;
+      color: #a1a1aa;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      line-height: 1.2;
+    }
+
+    .home-btn:hover {
+      background: #24262e;
+      color: #ffffff;
+      border-color: #3f424e;
+    }
+
+    .home-btn svg {
+      width: 14px;
+      height: 14px;
+      color: #8e8e93;
+      transition: color 0.2s ease;
+    }
+
+    .home-btn:hover svg {
+      color: #ffffff;
+    }
+
+    /* Section Top Bar */
+    .section-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+
+    /* Pill Switcher */
+    .pill-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: #18191d;
+      border: 1px solid #282a30;
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .pill-btn {
+      border: none;
+      background: transparent;
+      color: #8e8e93;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      line-height: 1.2;
+    }
+
+    .pill-btn:hover {
+      color: #ffffff;
+    }
+
+    .pill-btn.active {
+      background: #2b2d35;
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Main Preview Card Frame */
+    .preview-card {
+      position: relative;
+      border-radius: 16px;
+      min-height: 480px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 56px 32px;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+      overflow: hidden;
+    }
+
+    /* Themes */
+    .preview-card.theme-light {
+      background-color: #ffffff;
+      border: 1px solid #e5e7eb;
+      --btn-bg: rgba(0, 0, 0, 0.04);
+      --btn-border: rgba(0, 0, 0, 0.08);
+      --btn-color: #666666;
+      --btn-hover-color: #111111;
+      --btn-hover-bg: rgba(0, 0, 0, 0.08);
+      --ig-canvas-bg: #1f1f1f;
+      --ig-dots-color: #a1a1a1;
+      --ig-glow-color: #f5f5f5;
+      --ig-res-bg: rgba(26, 26, 26, 0.72);
+      --ig-res-color: #a3a3a3;
+      --ig-label-grad: linear-gradient(90deg, #1a1a1a 0%, #1a1a1a 30%, rgba(26, 26, 26, 0.45) 45%, rgba(26, 26, 26, 0.45) 55%, #1a1a1a 70%, #1a1a1a 100%);
+      --ig-prompt-color: #8e8e93;
+    }
+
+    .preview-card.theme-dark {
+      background-color: #0e1015;
+      border: 1px solid #1c1e24;
+      --btn-bg: rgba(255, 255, 255, 0.05);
+      --btn-border: rgba(255, 255, 255, 0.09);
+      --btn-color: #8e8e93;
+      --btn-hover-color: #ffffff;
+      --btn-hover-bg: rgba(255, 255, 255, 0.1);
+      --ig-canvas-bg: #1a1b1e;
+      --ig-dots-color: #555760;
+      --ig-glow-color: #f5f5f5;
+      --ig-res-bg: rgba(14, 16, 21, 0.8);
+      --ig-res-color: #a1a1aa;
+      --ig-label-grad: linear-gradient(90deg, #f5f5f5 0%, #f5f5f5 30%, rgba(245, 245, 245, 0.45) 45%, rgba(245, 245, 245, 0.45) 55%, #f5f5f5 70%, #f5f5f5 100%);
+      --ig-prompt-color: #71717a;
+    }
+
+    /* Fullscreen Mode */
+    .preview-card.is-fullscreen {
+      position: fixed;
+      inset: 20px;
+      z-index: 999;
+      width: calc(100% - 40px);
+      height: calc(100% - 40px);
+      min-height: auto;
+    }
+
+    /* Top Right Action Buttons */
+    .preview-actions {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .dropdown-pill {
+      position: relative;
+      display: inline-flex;
+    }
+
+    .dropdown-btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--btn-border);
+      background: var(--btn-bg);
+      color: var(--btn-color);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dropdown-btn:hover {
+      color: var(--btn-hover-color);
+      background: var(--btn-hover-bg);
+    }
+
+    .dropdown-btn svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      background: #18191d;
+      border: 1px solid #282a30;
+      border-radius: 10px;
+      padding: 4px;
+      min-width: 150px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      display: none;
+      flex-direction: column;
+      z-index: 20;
+    }
+
+    .dropdown-menu.show {
+      display: flex;
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: #a1a1aa;
+      font-family: inherit;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .dropdown-item:hover {
+      background: #24262e;
+      color: #ffffff;
+    }
+
+    .dropdown-item.active {
+      background: #2b2d35;
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    .action-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--btn-border);
+      background: var(--btn-bg);
+      color: var(--btn-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .action-btn:hover {
+      color: var(--btn-hover-color);
+      background: var(--btn-hover-bg);
+    }
+
+    .action-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* =========================================================================
+       Image Generation Styles
+       ========================================================================= */
+    .ig-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .ig-canvas {
+      position: relative;
+      width: 220px;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      background: var(--ig-canvas-bg);
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      transition: aspect-ratio 0.3s cubic-bezier(0.22, 1, 0.36, 1), width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ig-dots {
+      position: absolute;
+      inset: 2px;
+      background-image: radial-gradient(circle, var(--ig-dots-color) 0.7px, transparent 1.3px);
+      background-size: 11px 11px;
+      background-repeat: space;
+      opacity: 0.25;
+    }
+
+    .ig-glow {
+      position: absolute;
+      inset: 2px;
+      background-image: radial-gradient(circle, var(--ig-glow-color) 1.1px, transparent 1.6px);
+      background-size: 11px 11px;
+      background-repeat: space;
+      -webkit-mask-image: radial-gradient(ellipse at center, #000 0%, transparent 60%), radial-gradient(ellipse at center, #000 0%, transparent 62%);
+      mask-image: radial-gradient(ellipse at center, #000 0%, transparent 60%), radial-gradient(ellipse at center, #000 0%, transparent 62%);
+      -webkit-mask-repeat: no-repeat, no-repeat;
+      mask-repeat: no-repeat, no-repeat;
+      -webkit-mask-size: 72% 62%, 52% 52%;
+      mask-size: 72% 62%, 52% 52%;
+      -webkit-mask-position: 16% 20%, 30% 32%;
+      mask-position: 16% 20%, 30% 32%;
+      animation: ig-morph 4.2s cubic-bezier(0.35, 1.55, 0.65, 1) infinite, ig-breathe 1.9s cubic-bezier(0.66, 0, 0.34, 1) infinite;
+    }
+
+    @keyframes ig-morph {
+      0% {
+        -webkit-mask-size: 52% 46%, 40% 40%;
+        mask-size: 52% 46%, 40% 40%;
+        -webkit-mask-position: 16% 20%, 30% 32%;
+        mask-position: 16% 20%, 30% 32%;
+      }
+      25% {
+        -webkit-mask-size: 46% 58%, 44% 38%;
+        mask-size: 46% 58%, 44% 38%;
+        -webkit-mask-position: 84% 16%, 66% 30%;
+        mask-position: 84% 16%, 66% 30%;
+      }
+      50% {
+        -webkit-mask-size: 60% 44%, 38% 46%;
+        mask-size: 60% 44%, 38% 46%;
+        -webkit-mask-position: 82% 84%, 62% 68%;
+        mask-position: 82% 84%, 62% 68%;
+      }
+      75% {
+        -webkit-mask-size: 48% 54%, 46% 40%;
+        mask-size: 48% 54%, 46% 40%;
+        -webkit-mask-position: 14% 82%, 34% 66%;
+        mask-position: 14% 82%, 34% 66%;
+      }
+      100% {
+        -webkit-mask-size: 52% 46%, 40% 40%;
+        mask-size: 52% 46%, 40% 40%;
+        -webkit-mask-position: 16% 20%, 30% 32%;
+        mask-position: 16% 20%, 30% 32%;
+      }
+    }
+
+    @keyframes ig-breathe {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+
+    .ig-res {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--ig-res-color);
+      background: var(--ig-res-bg);
+      padding: 2px 8px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .ig-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      align-items: flex-start;
+      text-align: left;
+      width: 100%;
+      max-width: 220px;
+    }
+
+    .ig-label {
+      background: var(--ig-label-grad);
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      animation: ig-shine 2.25s cubic-bezier(0.25, 0.1, 0.25, 1) infinite;
+      font-weight: 550;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    @keyframes ig-shine {
+      0%, 18% { background-position: 100% 0; }
+      82%, 100% { background-position: 0% 0; }
+    }
+
+    .ig-prompt {
+      color: var(--ig-prompt-color);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ig-glow { animation: none; opacity: 0.7; }
+      .ig-label { animation: none; -webkit-text-fill-color: #1a1a1a; color: #1a1a1a; }
+    }
+
+    /* =========================================================================
+       Code Section Component
+       ========================================================================= */
+    .code-card {
+      background-color: #0e1015;
+      border: 1px solid #1c1e24;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .code-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      border-bottom: 1px solid #1c1e24;
+      background: #11131a;
+    }
+
+    .code-filename {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      color: #e5e5e5;
+      font-weight: 500;
+    }
+
+    .code-copy-btn {
+      background: transparent;
+      border: none;
+      color: #8e8e93;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .code-copy-btn:hover {
+      color: #ffffff;
+    }
+
+    .code-pre-wrapper {
+      padding: 16px 0;
+      overflow-x: auto;
+      max-height: 520px;
+      background: #0e1015;
+    }
+
+    pre[class*="language-"] {
+      margin: 0 !important;
+      padding: 0 20px !important;
+      background: transparent !important;
+      font-family: "JetBrains Mono", monospace !important;
+      font-size: 13px !important;
+      line-height: 1.65 !important;
+    }
+
+    pre[class*="language-"].line-numbers {
+      padding-left: 3.8em !important;
+    }
+
+    .line-numbers .line-numbers-rows {
+      border-right: none !important;
+      padding: 0 0 0 10px !important;
+    }
+
+    .line-numbers-rows > span:before {
+      color: #4a4d57 !important;
+    }
+
+    code[class*="language-"] {
+      font-family: "JetBrains Mono", monospace !important;
+      font-size: 13px !important;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="preview-container">
+    
+    <!-- Home Navigation Button -->
+    <div class="nav-top">
+      <a href="../index.html" class="home-btn" title="Back to Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span>Home</span>
+      </a>
+    </div>
+
+    <!-- 1. PREVIEW SECTION -->
+    <div class="section-block">
+      <div class="section-topbar">
+        <h1 class="section-title">Preview</h1>
+        
+        <!-- Theme Switcher -->
+        <div class="pill-switcher">
+          <button type="button" class="pill-btn active" id="lightBtn" onclick="setTheme('light')">Light</button>
+          <button type="button" class="pill-btn" id="darkBtn" onclick="setTheme('dark')">Dark</button>
+        </div>
+      </div>
+
+      <!-- Preview Card Frame -->
+      <div class="preview-card theme-light" id="previewCard">
+        
+        <!-- Action Buttons -->
+        <div class="preview-actions">
+          <!-- Aspect Ratio Dropdown -->
+          <div class="dropdown-pill">
+            <button type="button" class="dropdown-btn" id="aspectRatioBtn" onclick="toggleDropdown()">
+              <span id="aspectRatioLabel">Square</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="dropdown-menu" id="aspectDropdownMenu">
+              <button type="button" class="dropdown-item active" onclick="setRatio('Square', '1 / 1', '1024 × 1024', 220)">Square (1:1)</button>
+              <button type="button" class="dropdown-item" onclick="setRatio('Landscape', '16 / 9', '1280 × 720', 260)">Landscape (16:9)</button>
+              <button type="button" class="dropdown-item" onclick="setRatio('Portrait', '9 / 16', '720 × 1280', 180)">Portrait (9:16)</button>
+              <button type="button" class="dropdown-item" onclick="setRatio('Standard', '4 / 3', '1024 × 768', 240)">Standard (4:3)</button>
+            </div>
+          </div>
+
+          <!-- Replay Button -->
+          <button type="button" class="action-btn" title="Replay" onclick="restartAnimation()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+
+          <!-- Fullscreen Button -->
+          <button type="button" class="action-btn" title="Fullscreen" onclick="toggleFullscreen()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 3 21 3 21 9" />
+              <polyline points="9 21 3 21 3 15" />
+              <line x1="21" y1="3" x2="14" y2="10" />
+              <line x1="3" y1="21" x2="10" y2="14" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Image Generation Component -->
+        <div class="ig-wrap" id="igWrap">
+          <div class="ig-canvas" id="igCanvas" role="img" aria-label="Generating image">
+            <span class="ig-dots" aria-hidden="true"></span>
+            <span class="ig-glow" id="igGlow" aria-hidden="true"></span>
+            <span class="ig-res" id="igRes">1024 × 1024</span>
+          </div>
+          <div class="ig-meta" id="igMeta">
+            <span class="ig-label">Generating image</span>
+            <span class="ig-prompt">“a calm mountain lake at dawn”</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 2. CODE SECTION (BELOW PREVIEW) -->
+    <div class="section-block">
+      <div class="section-topbar">
+        <h2 class="section-title">Code</h2>
+        
+        <!-- Framework Switcher -->
+        <div class="pill-switcher">
+          <button type="button" class="pill-btn" id="reactTabBtn" onclick="switchCodeTab('react')">React</button>
+          <button type="button" class="pill-btn" id="vueTabBtn" onclick="switchCodeTab('vue')">Vue</button>
+          <button type="button" class="pill-btn active" id="svelteTabBtn" onclick="switchCodeTab('svelte')">Svelte</button>
+        </div>
+      </div>
+
+      <!-- Code Viewer Card -->
+      <div class="code-card">
+        <div class="code-card-header">
+          <span class="code-filename" id="codeFilename">ImageGeneration.svelte</span>
+          <button type="button" class="code-copy-btn" id="copyBtn" onclick="copyCode()">Copy</button>
+        </div>
+        <div class="code-pre-wrapper">
+          <pre class="line-numbers language-html"><code id="codeSnippet" class="language-html"></code></pre>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const previewCard = document.getElementById("previewCard");
+    const lightBtn = document.getElementById("lightBtn");
+    const darkBtn = document.getElementById("darkBtn");
+    const igCanvas = document.getElementById("igCanvas");
+    const igGlow = document.getElementById("igGlow");
+    const igRes = document.getElementById("igRes");
+    const igMeta = document.getElementById("igMeta");
+    const aspectRatioLabel = document.getElementById("aspectRatioLabel");
+    const aspectDropdownMenu = document.getElementById("aspectDropdownMenu");
+
+    function setTheme(mode) {
+      if (mode === "light") {
+        previewCard.className = "preview-card theme-light";
+        lightBtn.classList.add("active");
+        darkBtn.classList.remove("active");
+      } else {
+        previewCard.className = "preview-card theme-dark";
+        darkBtn.classList.add("active");
+        lightBtn.classList.remove("active");
+      }
+    }
+
+    function toggleFullscreen() {
+      previewCard.classList.toggle("is-fullscreen");
+    }
+
+    function toggleDropdown() {
+      aspectDropdownMenu.classList.toggle("show");
+    }
+
+    // Close dropdown on outside click
+    window.addEventListener("click", (e) => {
+      if (!e.target.closest(".dropdown-pill")) {
+        aspectDropdownMenu.classList.remove("show");
+      }
+    });
+
+    function setRatio(label, ratio, resolution, widthPx) {
+      aspectRatioLabel.textContent = label;
+      igCanvas.style.aspectRatio = ratio;
+      igCanvas.style.width = widthPx + "px";
+      igMeta.style.maxWidth = widthPx + "px";
+      igRes.textContent = resolution;
+      
+      const items = aspectDropdownMenu.querySelectorAll(".dropdown-item");
+      items.forEach(item => {
+        if (item.textContent.startsWith(label)) {
+          item.classList.add("active");
+        } else {
+          item.classList.remove("active");
+        }
+      });
+      aspectDropdownMenu.classList.remove("show");
+    }
+
+    function restartAnimation() {
+      igGlow.style.animation = "none";
+      igGlow.offsetHeight; // trigger reflow
+      igGlow.style.animation = "ig-morph 4.2s cubic-bezier(0.35, 1.55, 0.65, 1) infinite, ig-breathe 1.9s cubic-bezier(0.66, 0, 0.34, 1) infinite";
+    }
+
+    // =========================================================================
+    // Code Snippets Data & Switcher (Safely Escaped)
+    // =========================================================================
+    const SVELTE_CODE = `<script>
+  export let prompt = "a calm mountain lake at dawn";
+  export let resolution = "1024 × 1024";
+  export let aspectRatio = "1 / 1";
+<\/script>
+
+<div class="ig-wrap">
+  <div class="ig-canvas" style="aspect-ratio: {aspectRatio};" role="img" aria-label="Generating image">
+    <span class="ig-dots" aria-hidden="true" />
+    <span class="ig-glow" aria-hidden="true" />
+    <span class="ig-res">{resolution}</span>
+  </div>
+  <div class="ig-meta">
+    <span class="ig-label">Generating image</span>
+    <span class="ig-prompt">“{prompt}”</span>
+  </div>
+</div>
+
+<style>
+  .ig-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .ig-canvas { position: relative; width: 100%; max-width: 208px; aspect-ratio: 1 / 1; border-radius: 12px; background: #fafafa; overflow: hidden; }
+  .ig-dots { position: absolute; inset: 2px; background-image: radial-gradient(circle, #a1a1a1 0.7px, transparent 1.3px); background-size: 11px 11px; background-repeat: space; opacity: 0.22; }
+  .ig-glow {
+    position: absolute;
+    inset: 2px;
+    background-image: radial-gradient(circle, #0b0d12 1.1px, transparent 1.6px);
+    background-size: 11px 11px;
+    background-repeat: space;
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 0%, transparent 60%), radial-gradient(ellipse at center, #000 0%, transparent 62%);
+    mask-image: radial-gradient(ellipse at center, #000 0%, transparent 60%), radial-gradient(ellipse at center, #000 0%, transparent 62%);
+    -webkit-mask-repeat: no-repeat, no-repeat;
+    mask-repeat: no-repeat, no-repeat;
+    -webkit-mask-size: 72% 62%, 52% 52%;
+    mask-size: 72% 62%, 52% 52%;
+    -webkit-mask-position: 16% 20%, 30% 32%;
+    mask-position: 16% 20%, 30% 32%;
+    animation: ig-morph 4.2s cubic-bezier(0.35, 1.55, 0.65, 1) infinite, ig-breathe 1.9s cubic-bezier(0.66, 0, 0.34, 1) infinite;
+  }
+  @keyframes ig-morph {
+    0%, 100% { mask-size: 52% 46%, 40% 40%; mask-position: 16% 20%, 30% 32%; }
+    25% { mask-size: 46% 58%, 44% 38%; mask-position: 84% 16%, 66% 30%; }
+    50% { mask-size: 60% 44%, 38% 46%; mask-position: 82% 84%, 62% 68%; }
+    75% { mask-size: 48% 54%, 46% 40%; mask-position: 14% 82%, 34% 66%; }
+  }
+  @keyframes ig-breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+  .ig-res { position: absolute; top: 8px; right: 8px; font-family: ui-monospace, monospace; font-size: 11px; color: #a1a1a1; background: rgba(255, 255, 255, 0.72); padding: 2px 7px; border-radius: 999px; }
+  .ig-meta { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
+  .ig-label { background: linear-gradient(90deg, #1a1a1a 0%, #1a1a1a 30%, rgba(26,26,26,0.45) 45%, rgba(26,26,26,0.45) 55%, #1a1a1a 70%, #1a1a1a 100%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: ig-shine 2.25s infinite; font-weight: 550; font-size: 14px; }
+  @keyframes ig-shine { 0%, 18% { background-position: 100% 0; } 82%, 100% { background-position: 0% 0; } }
+  .ig-prompt { color: #a1a1a1; font-size: 13px; }
+</style>`;
+
+    const REACT_CODE = `import React from "react";
+import "./ImageGeneration.css";
+
+interface ImageGenerationProps {
+  prompt?: string;
+  resolution?: string;
+  aspectRatio?: string;
+}
+
+export const ImageGeneration: React.FC<ImageGenerationProps> = ({
+  prompt = "a calm mountain lake at dawn",
+  resolution = "1024 × 1024",
+  aspectRatio = "1 / 1"
+}) => {
+  return (
+    <div className="ig-wrap">
+      <div className="ig-canvas" style={{ aspectRatio }} role="img" aria-label="Generating image">
+        <span className="ig-dots" aria-hidden="true" />
+        <span className="ig-glow" aria-hidden="true" />
+        <span className="ig-res">{resolution}</span>
+      </div>
+      <div className="ig-meta">
+        <span className="ig-label">Generating image</span>
+        <span className="ig-prompt">“{prompt}”</span>
+      </div>
+    </div>
+  );
+};`;
+
+    const VUE_CODE = `<script setup>
+defineProps({
+  prompt: { type: String, default: "a calm mountain lake at dawn" },
+  resolution: { type: String, default: "1024 × 1024" },
+  aspectRatio: { type: String, default: "1 / 1" }
+});
+<\/script>
+
+<template>
+  <div class="ig-wrap">
+    <div class="ig-canvas" :style="{ aspectRatio }" role="img" aria-label="Generating image">
+      <span class="ig-dots" aria-hidden="true" />
+      <span class="ig-glow" aria-hidden="true" />
+      <span class="ig-res">{{ resolution }}</span>
+    </div>
+    <div class="ig-meta">
+      <span class="ig-label">Generating image</span>
+      <span class="ig-prompt">“{{ prompt }}”</span>
+    </div>
+  </div>
+</template>`;
+
+    const CODE_DATA = {
+      svelte: {
+        filename: "ImageGeneration.svelte",
+        language: "html",
+        code: SVELTE_CODE
+      },
+      react: {
+        filename: "ImageGeneration.tsx",
+        language: "tsx",
+        code: REACT_CODE
+      },
+      vue: {
+        filename: "ImageGeneration.vue",
+        language: "html",
+        code: VUE_CODE
+      }
+    };
+
+    let activeTab = "svelte";
+
+    function switchCodeTab(tab) {
+      activeTab = tab;
+      ["react", "vue", "svelte"].forEach(t => {
+        const btn = document.getElementById(t + "TabBtn");
+        if (t === tab) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+
+      const data = CODE_DATA[tab];
+      document.getElementById("codeFilename").textContent = data.filename;
+      const codeSnippet = document.getElementById("codeSnippet");
+      codeSnippet.className = "language-" + data.language;
+      codeSnippet.textContent = data.code;
+
+      const pre = codeSnippet.parentElement;
+      pre.className = "line-numbers language-" + data.language;
+
+      if (window.Prism) {
+        Prism.highlightElement(codeSnippet);
+      }
+    }
+
+    function copyCode() {
+      const codeText = CODE_DATA[activeTab].code;
+      navigator.clipboard.writeText(codeText).then(() => {
+        const btn = document.getElementById("copyBtn");
+        btn.textContent = "Copied!";
+        setTimeout(() => {
+          btn.textContent = "Copy";
+        }, 2000);
+      });
+    }
+
+    // Initialize
+    window.addEventListener("DOMContentLoaded", () => {
+      switchCodeTab("svelte");
+    });
+  </script>
+</body>
+</html>

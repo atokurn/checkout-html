@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Approval Card — Component</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- PrismJS for syntax highlighting -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-typescript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-jsx.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-tsx.min.js"></script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #0b0c0e;
+      color: #ffffff;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 24px 80px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Container */
+    .preview-container {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    /* Home Button Top Bar */
+    .nav-top {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      margin-bottom: -16px;
+    }
+
+    .home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #18191d;
+      border: 1px solid #282a30;
+      color: #a1a1aa;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      line-height: 1.2;
+    }
+
+    .home-btn:hover {
+      background: #24262e;
+      color: #ffffff;
+      border-color: #3f424e;
+    }
+
+    .home-btn svg {
+      width: 14px;
+      height: 14px;
+      color: #8e8e93;
+      transition: color 0.2s ease;
+    }
+
+    .home-btn:hover svg {
+      color: #ffffff;
+    }
+
+    /* Section Top Bar */
+    .section-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+
+    /* Pill Switcher */
+    .pill-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: #18191d;
+      border: 1px solid #282a30;
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .pill-btn {
+      border: none;
+      background: transparent;
+      color: #8e8e93;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      line-height: 1.2;
+    }
+
+    .pill-btn:hover {
+      color: #ffffff;
+    }
+
+    .pill-btn.active {
+      background: #2b2d35;
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Main Preview Card Frame */
+    .preview-card {
+      position: relative;
+      border-radius: 16px;
+      min-height: 480px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 32px;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+      overflow: hidden;
+    }
+
+    /* Themes */
+    .preview-card.theme-light {
+      background-color: #ffffff;
+      border: 1px solid #e5e7eb;
+      --btn-bg: rgba(0, 0, 0, 0.04);
+      --btn-border: rgba(0, 0, 0, 0.08);
+      --btn-color: #666666;
+      --btn-hover-color: #111111;
+      --btn-hover-bg: rgba(0, 0, 0, 0.08);
+      --stage-label: #8e8e93;
+      --stage-pill-bg: #f4f4f5;
+      --stage-pill-border: #e4e4e7;
+      --stage-pill-color: #71717a;
+      --stage-pill-active-bg: #ffffff;
+      --stage-pill-active-border: #d4d4d8;
+      --stage-pill-active-color: #18181b;
+      --ap-card-bg: #ffffff;
+      --ap-card-border: rgba(0, 0, 0, 0.08);
+      --ap-card-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.05), 0 2px 4px rgba(0, 0, 0, 0.02);
+      --ap-fg: #1a1a1a;
+      --ap-muted: #a1a1a1;
+      --ap-option-border: rgba(0, 0, 0, 0.08);
+      --ap-option-bg: transparent;
+      --ap-option-hover: #fafafa;
+      --ap-well-bg: #fafafa;
+      --ap-btn-ghost-bg: color-mix(in srgb, #1a1a1a 6%, transparent);
+      --ap-btn-ghost-hover: color-mix(in srgb, #1a1a1a 10%, transparent);
+      --ap-btn-ghost-fg: #1a1a1a;
+      --ap-btn-prim-bg: #0b0d12;
+      --ap-btn-prim-hover: #2a2f3a;
+      --ap-btn-prim-fg: #ffffff;
+    }
+
+    .preview-card.theme-dark {
+      background-color: #0e1015;
+      border: 1px solid #1c1e24;
+      --btn-bg: rgba(255, 255, 255, 0.05);
+      --btn-border: rgba(255, 255, 255, 0.09);
+      --btn-color: #8e8e93;
+      --btn-hover-color: #ffffff;
+      --btn-hover-bg: rgba(255, 255, 255, 0.1);
+      --stage-label: #737373;
+      --stage-pill-bg: #18191d;
+      --stage-pill-border: #282a30;
+      --stage-pill-color: #8e8e93;
+      --stage-pill-active-bg: #27272a;
+      --stage-pill-active-border: #3f3f46;
+      --stage-pill-active-color: #ffffff;
+      --ap-card-bg: #1a1a1a;
+      --ap-card-border: rgba(255, 255, 255, 0.12);
+      --ap-card-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.3);
+      --ap-fg: #f5f5f5;
+      --ap-muted: #737373;
+      --ap-option-border: rgba(255, 255, 255, 0.12);
+      --ap-option-bg: transparent;
+      --ap-option-hover: #101010;
+      --ap-well-bg: #101010;
+      --ap-btn-ghost-bg: color-mix(in srgb, #f5f5f5 6%, transparent);
+      --ap-btn-ghost-hover: color-mix(in srgb, #f5f5f5 10%, transparent);
+      --ap-btn-ghost-fg: #f5f5f5;
+      --ap-btn-prim-bg: #f5f5f5;
+      --ap-btn-prim-hover: #ffffff;
+      --ap-btn-prim-fg: #0a0a0a;
+    }
+
+    /* Fullscreen Mode */
+    .preview-card.is-fullscreen {
+      position: fixed;
+      inset: 20px;
+      z-index: 999;
+      width: calc(100% - 40px);
+      height: calc(100% - 40px);
+      min-height: auto;
+    }
+
+    /* Top Right Action Buttons */
+    .preview-actions {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .action-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--btn-border);
+      background: var(--btn-bg);
+      color: var(--btn-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .action-btn:hover {
+      color: var(--btn-hover-color);
+      background: var(--btn-hover-bg);
+    }
+
+    .action-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* Stage Controls */
+    .stage-wrapper {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .stage-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--stage-label);
+      margin-bottom: 6px;
+    }
+
+    .stage-pill-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stage-pill-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--stage-pill-border);
+      background: var(--stage-pill-bg);
+      color: var(--stage-pill-color);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .stage-pill-btn:hover {
+      color: var(--stage-pill-active-color);
+    }
+
+    .stage-pill-btn.active {
+      background: var(--stage-pill-active-bg);
+      border-color: var(--stage-pill-active-border);
+      color: var(--stage-pill-active-color);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* =========================================================================
+       Approval Card Styles
+       ========================================================================= */
+    .card {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--ap-card-bg);
+      box-shadow: var(--ap-card-shadow);
+      color: var(--ap-fg);
+      border: 1px solid var(--ap-card-border);
+      transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 24px;
+      overflow: visible;
+    }
+
+    .icon {
+      flex: none;
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+    }
+
+    .icon[data-variant="questions"] {
+      background: rgba(59, 130, 246, 0.14);
+      color: #3b82f6;
+    }
+
+    .icon[data-variant="command"] {
+      background: rgba(217, 132, 4, 0.14);
+      color: #d98404;
+    }
+
+    .icon[data-variant="plan"] {
+      background: rgba(21, 160, 106, 0.14);
+      color: #15a06a;
+    }
+
+    .iconSvg { width: 14px; height: 14px; }
+
+    .headText {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .title {
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+
+    .headActions {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      margin-left: auto;
+    }
+
+    .headAction {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ap-muted);
+      cursor: pointer;
+    }
+
+    .headAction:hover {
+      color: var(--ap-fg);
+      background: rgba(128, 128, 128, 0.1);
+    }
+
+    .headActionIcon { width: 14px; height: 14px; }
+
+    /* Questions Viewport */
+    .questionsViewport {
+      overflow: hidden;
+      width: 100%;
+      padding: 1px;
+      margin: -1px;
+      min-height: 120px;
+    }
+
+    .question {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .qPrompt {
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.35;
+      padding-left: 2px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      padding: 6px 8px;
+      border: 0.5px solid var(--ap-option-border);
+      border-radius: 7px;
+      background: var(--ap-option-bg);
+      color: var(--ap-fg);
+      font: inherit;
+      font-size: 12.5px;
+      line-height: 1.3;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .option:hover:not([data-selected="true"]) {
+      background: var(--ap-option-hover);
+    }
+
+    .option[data-selected="true"] {
+      border-color: transparent;
+      background: var(--ap-card-bg);
+      box-shadow: var(--ap-card-shadow);
+    }
+
+    .optionInput {
+      flex: 1;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ap-fg);
+      font: inherit;
+      font-size: inherit;
+      outline: none;
+    }
+
+    .optionInput::placeholder { color: var(--ap-muted); }
+
+    .key {
+      position: relative;
+      flex: none;
+      width: 18px;
+      height: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      background: rgba(128, 128, 128, 0.1);
+      color: var(--ap-muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      transition: color 240ms ease, background 240ms ease;
+    }
+
+    .option[data-selected="true"] .key {
+      background: #0b0d12;
+      color: #ffffff;
+    }
+
+    .preview-card.theme-dark .option[data-selected="true"] .key {
+      background: #f5f5f5;
+      color: #0a0a0a;
+    }
+
+    /* Command Block */
+    .cmdBlock {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 12px 10px;
+      border-radius: 8px;
+      background: var(--ap-well-bg);
+    }
+
+    .cwd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--ap-muted);
+    }
+
+    .cmd {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--ap-fg);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Plan View */
+    .planIntro {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-left: 2px;
+    }
+
+    .planHeadline {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--ap-fg);
+    }
+
+    .planSummary {
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: var(--ap-muted);
+      white-space: pre-line;
+    }
+
+    .todoWell {
+      padding: 8px 12px 10px;
+      border-radius: 8px;
+      background: var(--ap-well-bg);
+    }
+
+    .todoHead {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: 8px;
+      min-height: 22px;
+      color: var(--ap-fg);
+      font-size: 13px;
+    }
+
+    .todoHeadIcon {
+      width: 14px;
+      height: 14px;
+      color: var(--ap-fg);
+    }
+
+    .todoTitle { font-weight: 500; }
+
+    .todoCount {
+      margin-left: auto;
+      color: var(--ap-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .todoList {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 0;
+      padding: 8px 0 0;
+      font-size: 13px;
+    }
+
+    .todoItem {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      line-height: 18px;
+      color: var(--ap-muted);
+    }
+
+    .todoIconWrap {
+      width: 16px;
+      height: 16px;
+      flex: none;
+      margin-top: 1px;
+    }
+
+    .todoIcon {
+      width: 16px;
+      height: 16px;
+      color: var(--ap-muted);
+    }
+
+    .todoLabel {
+      font-weight: 400;
+      color: var(--ap-muted);
+    }
+
+    .todoCollapsible {
+      display: grid;
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transition: grid-template-rows 280ms ease, opacity 200ms ease;
+    }
+
+    .todoCollapsed {
+      grid-template-rows: 0fr;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .todoInner {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .todoRest { padding-top: 8px; }
+
+    .todoMore {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 0 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ap-muted);
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .todoMore:hover { color: var(--ap-fg); }
+
+    /* Actions Bar */
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .actionBtns {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .btnGhost,
+    .btnPrimary {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin: 0;
+      padding: 5px 12px;
+      border: 0;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 150ms ease, color 150ms ease, opacity 150ms ease;
+    }
+
+    .btnGhost {
+      background: var(--ap-btn-ghost-bg);
+      color: var(--ap-btn-ghost-fg);
+    }
+
+    .btnGhost:hover {
+      background: var(--ap-btn-ghost-hover);
+    }
+
+    .btnPrimary {
+      background: var(--ap-btn-prim-bg);
+      color: var(--ap-btn-prim-fg);
+    }
+
+    .btnPrimary:hover:not(:disabled) {
+      background: var(--ap-btn-prim-hover);
+    }
+
+    .btnPrimary:disabled {
+      opacity: 0.38;
+      cursor: default;
+    }
+
+    .stepNav {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--ap-muted);
+    }
+
+    .stepArrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .stepArrow:hover:not(:disabled) { color: var(--ap-fg); }
+    .stepArrow:disabled { opacity: 0.28; cursor: default; }
+
+    .stepBadge {
+      font-size: 12px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--ap-muted);
+    }
+
+    /* Auto Approve */
+    .autoApprove {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ap-muted);
+      font-size: 12px;
+    }
+
+    .autoApproveCancel {
+      width: 16px;
+      height: 16px;
+      border: 0;
+      background: transparent;
+      color: #15a06a;
+      cursor: pointer;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .autoApprovePie {
+      width: 16px;
+      height: 16px;
+    }
+
+    .autoApprovePieTrack {
+      stroke: rgba(21, 160, 106, 0.22);
+    }
+
+    .autoApprovePieFill {
+      stroke: currentColor;
+      transition: stroke-dashoffset 1s linear;
+    }
+
+    /* =========================================================================
+       Code Section Component
+       ========================================================================= */
+    .code-card {
+      background-color: #0e1015;
+      border: 1px solid #1c1e24;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .code-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      border-bottom: 1px solid #1c1e24;
+      background: #11131a;
+    }
+
+    .code-filename {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      color: #e5e5e5;
+      font-weight: 500;
+    }
+
+    .code-copy-btn {
+      background: transparent;
+      border: none;
+      color: #8e8e93;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .code-copy-btn:hover {
+      color: #ffffff;
+    }
+
+    .code-pre-wrapper {
+      padding: 16px 0;
+      overflow-x: auto;
+      max-height: 520px;
+      background: #0e1015;
+    }
+
+    pre[class*="language-"] {
+      margin: 0 !important;
+      padding: 0 20px !important;
+      background: transparent !important;
+      font-family: "JetBrains Mono", monospace !important;
+      font-size: 13px !important;
+      line-height: 1.65 !important;
+    }
+
+    pre[class*="language-"].line-numbers {
+      padding-left: 3.8em !important;
+    }
+
+    .line-numbers .line-numbers-rows {
+      border-right: none !important;
+      padding: 0 0 0 10px !important;
+    }
+
+    .line-numbers-rows > span:before {
+      color: #4a4d57 !important;
+    }
+
+    code[class*="language-"] {
+      font-family: "JetBrains Mono", monospace !important;
+      font-size: 13px !important;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="preview-container">
+    
+    <!-- Home Navigation Button -->
+    <div class="nav-top">
+      <a href="../index.html" class="home-btn" title="Back to Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span>Home</span>
+      </a>
+    </div>
+
+    <!-- 1. PREVIEW SECTION -->
+    <div class="section-block">
+      <div class="section-topbar">
+        <h1 class="section-title">Preview</h1>
+        
+        <!-- Theme Switcher -->
+        <div class="pill-switcher">
+          <button type="button" class="pill-btn active" id="lightBtn" onclick="setTheme('light')">Light</button>
+          <button type="button" class="pill-btn" id="darkBtn" onclick="setTheme('dark')">Dark</button>
+        </div>
+      </div>
+
+      <!-- Preview Card Frame -->
+      <div class="preview-card theme-light" id="previewCard">
+        
+        <!-- Action Buttons -->
+        <div class="preview-actions">
+          <!-- Replay Button -->
+          <button type="button" class="action-btn" title="Replay" onclick="restartCard()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+
+          <!-- Fullscreen Button -->
+          <button type="button" class="action-btn" title="Fullscreen" onclick="toggleFullscreen()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 3 21 3 21 9" />
+              <polyline points="9 21 3 21 3 15" />
+              <line x1="21" y1="3" x2="14" y2="10" />
+              <line x1="3" y1="21" x2="10" y2="14" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Stage Playground -->
+        <div class="stage-wrapper">
+          
+          <!-- Variant Selector -->
+          <div>
+            <div class="stage-label">SELECT VARIANT</div>
+            <div class="stage-pill-group">
+              <button type="button" class="stage-pill-btn" id="varPlanBtn" onclick="setVariant('plan')">Plan</button>
+              <button type="button" class="stage-pill-btn active" id="varQuestionsBtn" onclick="setVariant('questions')">Questions</button>
+              <button type="button" class="stage-pill-btn" id="varCommandBtn" onclick="setVariant('command')">Command</button>
+            </div>
+          </div>
+
+          <!-- Component Live Preview -->
+          <div>
+            <div class="stage-label">PREVIEW</div>
+            <div id="cardMount"></div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 2. CODE SECTION (BELOW PREVIEW) -->
+    <div class="section-block">
+      <div class="section-topbar">
+        <h2 class="section-title">Code</h2>
+        
+        <!-- Framework Switcher -->
+        <div class="pill-switcher">
+          <button type="button" class="pill-btn" id="reactTabBtn" onclick="switchCodeTab('react')">React</button>
+          <button type="button" class="pill-btn" id="vueTabBtn" onclick="switchCodeTab('vue')">Vue</button>
+          <button type="button" class="pill-btn active" id="svelteTabBtn" onclick="switchCodeTab('svelte')">Svelte</button>
+        </div>
+      </div>
+
+      <!-- Code Viewer Card -->
+      <div class="code-card">
+        <div class="code-card-header">
+          <span class="code-filename" id="codeFilename">ApprovalCard.svelte</span>
+          <button type="button" class="code-copy-btn" id="copyBtn" onclick="copyCode()">Copy</button>
+        </div>
+        <div class="code-pre-wrapper">
+          <pre class="line-numbers language-html"><code id="codeSnippet" class="language-html"></code></pre>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // Component State & Data
+    // =========================================================================
+    const QUESTIONS = [
+      { id: "q1", prompt: "Which auth approach should we use?", options: ["Session cookies", "JWT bearer", "OAuth only"] },
+      { id: "q2", prompt: "Where should secrets live?", options: [".env.local", "Vault / secrets manager", "CI only"] },
+      { id: "q3", prompt: "Ship behind a feature flag?", options: ["Yes - gradual rollout", "No - full release"] }
+    ];
+
+    const COMMAND = "pnpm db:migrate && pnpm build";
+    const CWD = "~/aicss";
+
+    const PLAN = [
+      { id: "p1", title: "Add migration for sessions table", detail: "Create + apply SQL, keep rollback script" },
+      { id: "p2", title: "Wire auth middleware", detail: "Protect /account and /api/checkout" },
+      { id: "p3", title: "Update login flow + tests", detail: "Magic-link path and happy-path e2e" },
+      { id: "p4", title: "Add account settings page", detail: "Profile, sessions, and danger zone" },
+      { id: "p5", title: "Tighten CSRF + rate limits", detail: "Protect auth and checkout endpoints" },
+      { id: "p6", title: "Write rollout notes", detail: "Changelog + support snippet" }
+    ];
+
+    let currentVariant = "questions";
+    let step = 2; // Step 3 ("Ship behind a feature flag?")
+    let answers = {};
+    let otherSelected = {};
+    let customDraft = {};
+    let planExpanded = false;
+    let autoSecs = 30;
+    let autoActive = true;
+    let autoInterval = null;
+
+    const previewCard = document.getElementById("previewCard");
+    const lightBtn = document.getElementById("lightBtn");
+    const darkBtn = document.getElementById("darkBtn");
+    const cardMount = document.getElementById("cardMount");
+
+    // =========================================================================
+    // Fine-grained DOM Rendering (No full card reconstruction on timer ticks!)
+    // =========================================================================
+    function mountCard() {
+      if (currentVariant === "questions") {
+        mountQuestionsVariant();
+      } else if (currentVariant === "command") {
+        mountCommandVariant();
+      } else if (currentVariant === "plan") {
+        mountPlanVariant();
+      }
+    }
+
+    function mountQuestionsVariant() {
+      cardMount.innerHTML = '<div class="card" data-variant="questions">' +
+        '<div class="head">' +
+          '<span class="icon" data-variant="questions">' +
+            '<svg class="iconSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+              '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>' +
+            '</svg>' +
+          '</span>' +
+          '<div class="headText">' +
+            '<div class="title">Questions</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="questionsViewport" id="qViewport"></div>' +
+
+        '<div class="actions">' +
+          '<div class="stepNav">' +
+            '<button type="button" class="stepArrow" id="stepPrevBtn" onclick="prevStep()">' +
+              '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m18 15-6-6-6 6"/></svg>' +
+            '</button>' +
+            '<span class="stepBadge" id="stepBadgeText">1 / 3</span>' +
+            '<button type="button" class="stepArrow" id="stepNextBtn" onclick="nextStep()">' +
+              '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>' +
+            '</button>' +
+          '</div>' +
+
+          '<div class="actionBtns">' +
+            '<button type="button" class="btnGhost" onclick="skipQuestion()">Skip</button>' +
+            '<button type="button" class="btnPrimary" id="continueBtn" onclick="submitCurrentStep()">' +
+              '<span>Continue</span>' +
+              '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 10 4 15 9 20"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg>' +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+      updateQuestionsUI();
+    }
+
+    function updateQuestionsUI() {
+      const q = QUESTIONS[step];
+      const qViewport = document.getElementById("qViewport");
+      const stepBadgeText = document.getElementById("stepBadgeText");
+      const stepPrevBtn = document.getElementById("stepPrevBtn");
+      const stepNextBtn = document.getElementById("stepNextBtn");
+      const continueBtn = document.getElementById("continueBtn");
+
+      if (!qViewport) return;
+
+      const isOther = otherSelected[q.id] || (answers[q.id] && !q.options.includes(answers[q.id]));
+      const canContinue = Boolean(answers[q.id]);
+
+      stepBadgeText.textContent = (step + 1) + ' / ' + QUESTIONS.length;
+      stepPrevBtn.disabled = (step <= 0);
+      stepNextBtn.disabled = (step >= QUESTIONS.length - 1);
+      continueBtn.disabled = !canContinue;
+
+      qViewport.innerHTML = '<div class="question">' +
+        '<div class="qPrompt">' + q.prompt + '</div>' +
+        '<div class="options">' +
+          q.options.map((opt, oi) => {
+            const sel = (answers[q.id] === opt) && !isOther;
+            return '<button type="button" class="option" data-selected="' + (sel ? "true" : "false") + '" onclick="selectOption(\'' + q.id + '\', \'' + opt.replace(/'/g, "\\'") + '\')">' +
+              '<span class="key">' + String.fromCharCode(65 + oi) + '</span>' +
+              '<span>' + opt + '</span>' +
+            '</button>';
+          }).join('') +
+          '<div class="option" data-selected="' + (isOther ? "true" : "false") + '" onclick="focusCustomInput(\'' + q.id + '\')">' +
+            '<span class="key">' + String.fromCharCode(65 + q.options.length) + '</span>' +
+            '<input id="customInput-' + q.id + '" class="optionInput" type="text" placeholder="Something else…" value="' + (customDraft[q.id] || '') + '" oninput="handleCustomInput(\'' + q.id + '\', this.value)" />' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function mountCommandVariant() {
+      cardMount.innerHTML = '<div class="card" data-variant="command">' +
+        '<div class="head">' +
+          '<span class="icon" data-variant="command">' +
+            '<svg class="iconSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+              '<polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/>' +
+            '</svg>' +
+          '</span>' +
+          '<div class="headText">' +
+            '<div class="title">Run this command?</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="cmdBlock">' +
+          '<div class="cwd">' + CWD + '</div>' +
+          '<pre class="cmd">' + COMMAND + '</pre>' +
+        '</div>' +
+
+        '<div class="actions">' +
+          '<div></div>' +
+          '<div class="actionBtns">' +
+            '<button type="button" class="btnGhost" onclick="alert(\'Command skipped\')">Skip</button>' +
+            '<button type="button" class="btnPrimary" onclick="alert(\'Running command: ' + COMMAND + '\')">' +
+              '<span>Run</span>' +
+              '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 10 4 15 9 20"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg>' +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function mountPlanVariant() {
+      const previewCount = 3;
+      const previewItems = PLAN.slice(0, previewCount);
+      const restItems = PLAN.slice(previewCount);
+      const dash = "0.022 0.06133333333333333";
+
+      cardMount.innerHTML = '<div class="card" data-variant="plan">' +
+        '<div class="head">' +
+          '<span class="icon" data-variant="plan">' +
+            '<svg class="iconSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+              '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>' +
+            '</svg>' +
+          '</span>' +
+          '<div class="headText">' +
+            '<div class="title">Plan Overview</div>' +
+          '</div>' +
+          '<div class="headActions">' +
+            '<button type="button" class="headAction" title="Download plan">' +
+              '<svg class="headActionIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>' +
+            '</button>' +
+            '<button type="button" class="headAction" title="Expand plan" onclick="togglePlanExpand()">' +
+              '<svg class="headActionIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="M9 21H3v-6"/><path d="m3 21 7-7"/></svg>' +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="planIntro">' +
+          '<div class="planHeadline">Session auth migration</div>' +
+          '<div class="planSummary">Ship cookie-based sessions with middleware and tests.\nIncludes a safe rollout path for production.</div>' +
+        '</div>' +
+
+        '<div class="todoWell">' +
+          '<div class="todoHead">' +
+            '<span class="todoHeadIcon">' +
+              '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>' +
+            '</span>' +
+            '<span class="todoTitle">To-dos</span>' +
+            '<span class="todoCount">' + PLAN.length + '</span>' +
+          '</div>' +
+          '<ul class="todoList">' +
+            previewItems.map(p => '<li class="todoItem"><span class="todoIconWrap"><svg class="todoIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8" pathLength="1" stroke-dasharray="' + dash + '" stroke-linecap="round"/></svg></span><span class="todoLabel">' + p.title + '</span></li>').join('') +
+          '</ul>' +
+          (restItems.length > 0 ? (
+            '<div id="planCollapsible" class="todoCollapsible ' + (!planExpanded ? 'todoCollapsed' : '') + '">' +
+              '<div class="todoInner">' +
+                '<ul class="todoList todoRest">' +
+                  restItems.map(p => '<li class="todoItem"><span class="todoIconWrap"><svg class="todoIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8" pathLength="1" stroke-dasharray="' + dash + '" stroke-linecap="round"/></svg></span><span class="todoLabel">' + p.title + '</span></li>').join('') +
+                '</ul>' +
+              '</div>' +
+            '</div>' +
+            '<button type="button" id="planToggleBtn" class="todoMore" onclick="togglePlanExpand()">' +
+              '<span>' + (planExpanded ? 'Show less' : restItems.length + ' more') + '</span>' +
+            '</button>'
+          ) : '') +
+        '</div>' +
+
+        '<div class="actions">' +
+          '<div id="autoApproveBox" class="autoApprove" style="' + (autoActive ? '' : 'display: none;') + '">' +
+            '<button type="button" class="autoApproveCancel" title="Cancel auto approve" onclick="cancelAuto()">' +
+              '<svg class="autoApprovePie" viewBox="0 0 24 24">' +
+                '<circle class="autoApprovePieTrack" cx="12" cy="12" r="9" fill="none" stroke-width="1.8" />' +
+                '<circle id="autoPieFill" class="autoApprovePieFill" cx="12" cy="12" r="9" fill="none" stroke-width="1.8" stroke-linecap="round" pathLength="1" stroke-dasharray="1" style="stroke-dashoffset: ' + (1 - (30 - autoSecs) / 30) + ';" transform="rotate(-90 12 12)" />' +
+              '</svg>' +
+            '</button>' +
+            '<span>Auto Approve in <strong id="autoSecsText">' + autoSecs + 's</strong></span>' +
+          '</div>' +
+
+          '<div class="actionBtns">' +
+            '<button type="button" class="btnGhost" onclick="alert(\'Viewing plan details\')">View Plan</button>' +
+            '<button type="button" class="btnPrimary" onclick="alert(\'Plan Approved!\')">' +
+              '<span>Approve</span>' +
+              '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 10 4 15 9 20"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg>' +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }
+
+    // Target update without destroying the card DOM!
+    function updateAutoTimerUI() {
+      const secsText = document.getElementById("autoSecsText");
+      const pieFill = document.getElementById("autoPieFill");
+      const autoBox = document.getElementById("autoApproveBox");
+
+      if (secsText) secsText.textContent = autoSecs + "s";
+      if (pieFill) pieFill.style.strokeDashoffset = 1 - (30 - autoSecs) / 30;
+      if (autoBox && !autoActive) autoBox.style.display = "none";
+    }
+
+    function selectOption(qId, opt) {
+      otherSelected[qId] = false;
+      answers[qId] = opt;
+      updateQuestionsUI();
+      setTimeout(() => {
+        if (step < QUESTIONS.length - 1) {
+          step++;
+          updateQuestionsUI();
+        }
+      }, 320);
+    }
+
+    function focusCustomInput(qId) {
+      otherSelected[qId] = true;
+      const el = document.getElementById('customInput-' + qId);
+      if (el) el.focus();
+    }
+
+    function handleCustomInput(qId, val) {
+      customDraft[qId] = val;
+      otherSelected[qId] = true;
+      if (val.trim()) {
+        answers[qId] = val.trim();
+      } else {
+        delete answers[qId];
+      }
+      const continueBtn = document.getElementById("continueBtn");
+      if (continueBtn) continueBtn.disabled = !Boolean(answers[qId]);
+    }
+
+    function prevStep() {
+      if (step > 0) {
+        step--;
+        updateQuestionsUI();
+      }
+    }
+
+    function nextStep() {
+      if (step < QUESTIONS.length - 1) {
+        step++;
+        updateQuestionsUI();
+      } else {
+        alert("All questions submitted!");
+      }
+    }
+
+    function submitCurrentStep() {
+      nextStep();
+    }
+
+    function skipQuestion() {
+      nextStep();
+    }
+
+    function togglePlanExpand() {
+      planExpanded = !planExpanded;
+      const collapsible = document.getElementById("planCollapsible");
+      const toggleBtn = document.getElementById("planToggleBtn");
+      if (collapsible) {
+        if (planExpanded) {
+          collapsible.classList.remove("todoCollapsed");
+        } else {
+          collapsible.classList.add("todoCollapsed");
+        }
+      }
+      if (toggleBtn) {
+        toggleBtn.querySelector("span").textContent = planExpanded ? "Show less" : "3 more";
+      }
+    }
+
+    function cancelAuto() {
+      autoActive = false;
+      updateAutoTimerUI();
+    }
+
+    function setVariant(v) {
+      currentVariant = v;
+      ['Plan', 'Questions', 'Command'].forEach(name => {
+        const btn = document.getElementById('var' + name + 'Btn');
+        if (name.toLowerCase() === v) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+      mountCard();
+    }
+
+    function restartCard() {
+      step = 0;
+      answers = {};
+      otherSelected = {};
+      customDraft = {};
+      planExpanded = false;
+      autoSecs = 30;
+      autoActive = true;
+      mountCard();
+    }
+
+    function setTheme(mode) {
+      if (mode === "light") {
+        previewCard.className = "preview-card theme-light";
+        lightBtn.classList.add("active");
+        darkBtn.classList.remove("active");
+      } else {
+        previewCard.className = "preview-card theme-dark";
+        darkBtn.classList.add("active");
+        lightBtn.classList.remove("active");
+      }
+    }
+
+    function toggleFullscreen() {
+      previewCard.classList.toggle("is-fullscreen");
+    }
+
+    // Interval only updates timer text & SVG circle, DOES NOT re-render card!
+    if (autoInterval) clearInterval(autoInterval);
+    autoInterval = setInterval(() => {
+      if (currentVariant === "plan" && autoActive) {
+        if (autoSecs > 0) {
+          autoSecs--;
+          updateAutoTimerUI();
+        } else {
+          cancelAuto();
+        }
+      }
+    }, 1000);
+
+    // =========================================================================
+    // Code Snippets Data & Switcher (Safely Escaped)
+    // =========================================================================
+    const SVELTE_CODE = `<script>
+  import { createEventDispatcher, onDestroy, tick } from "svelte";
+
+  export let variant = "questions";
+  export let questions = [
+    { id: "q1", prompt: "Which auth approach should we use?", options: ["Session cookies", "JWT bearer", "OAuth only"] },
+    { id: "q2", prompt: "Where should secrets live?", options: [".env.local", "Vault / secrets manager", "CI only"] },
+    { id: "q3", prompt: "Ship behind a feature flag?", options: ["Yes - gradual rollout", "No - full release"] },
+  ];
+  export let command = "pnpm db:migrate && pnpm build";
+  export let cwd = "~/aicss";
+  export let plan = [
+    { id: "p1", title: "Add migration for sessions table", detail: "Create + apply SQL, keep rollback script" },
+    { id: "p2", title: "Wire auth middleware", detail: "Protect /account and /api/checkout" },
+    { id: "p3", title: "Update login flow + tests", detail: "Magic-link path and happy-path e2e" },
+    { id: "p4", title: "Add account settings page", detail: "Profile, sessions, and danger zone" },
+    { id: "p5", title: "Tighten CSRF + rate limits", detail: "Protect auth and checkout endpoints" },
+    { id: "p6", title: "Write rollout notes", detail: "Changelog + support snippet" },
+  ];
+
+  const dispatch = createEventDispatcher();
+  let answers = {};
+  let step = 0;
+
+  function selectOption(questionId, opt) {
+    answers[questionId] = opt;
+    if (step < questions.length - 1) {
+      setTimeout(() => step++, 320);
+    }
+  }
+
+  function approve() {
+    dispatch("approve", { answers });
+  }
+<\/script>
+
+<div class="card" data-variant={variant}>
+  <div class="head">
+    <div class="title">{variant === "questions" ? "Questions" : variant === "command" ? "Run this command?" : "Plan Overview"}</div>
+  </div>
+
+  {#if variant === "questions"}
+    <div class="question">
+      <div class="qPrompt">{questions[step].prompt}</div>
+      <div class="options">
+        {#each questions[step].options as opt, oi}
+          <button class="option" on:click={() => selectOption(questions[step].id, opt)}>
+            <span class="key">{String.fromCharCode(65 + oi)}</span>
+            <span>{opt}</span>
+          </button>
+        {/each}
+      </div>
+    </div>
+  {:else if variant === "command"}
+    <div class="cmdBlock">
+      <div class="cwd">{cwd}</div>
+      <pre class="cmd">{command}</pre>
+    </div>
+  {:else if variant === "plan"}
+    <ul class="todoList">
+      {#each plan as item}
+        <li class="todoItem">{item.title}</li>
+      {/each}
+    </ul>
+  {/if}
+
+  <div class="actions">
+    <button class="btnGhost" on:click={() => dispatch("reject")}>Skip</button>
+    <button class="btnPrimary" on:click={approve}>Continue</button>
+  </div>
+</div>`;
+
+    const REACT_CODE = `import React, { useState } from "react";
+
+export const ApprovalCard: React.FC<{ variant?: "questions" | "command" | "plan" }> = ({
+  variant = "questions"
+}) => {
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+
+  const questions = [
+    { id: "q1", prompt: "Which auth approach should we use?", options: ["Session cookies", "JWT bearer", "OAuth only"] },
+    { id: "q2", prompt: "Where should secrets live?", options: [".env.local", "Vault / secrets manager", "CI only"] },
+    { id: "q3", prompt: "Ship behind a feature flag?", options: ["Yes - gradual rollout", "No - full release"] },
+  ];
+
+  return (
+    <div className="card" data-variant={variant}>
+      <div className="head">
+        <span className="title">
+          {variant === "questions" ? "Questions" : variant === "command" ? "Run this command?" : "Plan Overview"}
+        </span>
+      </div>
+
+      {variant === "questions" && (
+        <div className="question">
+          <p className="qPrompt">{questions[step].prompt}</p>
+          <div className="options">
+            {questions[step].options.map((opt, i) => (
+              <button
+                key={i}
+                className="option"
+                onClick={() => {
+                  setAnswers({ ...answers, [questions[step].id]: opt });
+                  if (step < questions.length - 1) setTimeout(() => setStep(step + 1), 320);
+                }}
+              >
+                <span className="key">{String.fromCharCode(65 + i)}</span>
+                <span>{opt}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="actions">
+        <button className="btnGhost">Skip</button>
+        <button className="btnPrimary">Continue</button>
+      </div>
+    </div>
+  );
+};`;
+
+    const VUE_CODE = `<script setup>
+import { ref } from 'vue';
+
+const props = defineProps({
+  variant: { type: String, default: 'questions' }
+});
+
+const step = ref(0);
+const answers = ref({});
+
+const questions = [
+  { id: "q1", prompt: "Which auth approach should we use?", options: ["Session cookies", "JWT bearer", "OAuth only"] },
+  { id: "q2", prompt: "Where should secrets live?", options: [".env.local", "Vault / secrets manager", "CI only"] },
+  { id: "q3", prompt: "Ship behind a feature flag?", options: ["Yes - gradual rollout", "No - full release"] },
+];
+
+function selectOption(id, opt) {
+  answers.value[id] = opt;
+  if (step.value < questions.length - 1) {
+    setTimeout(() => step.value++, 320);
+  }
+}
+<\/script>
+
+<template>
+  <div class="card" :data-variant="variant">
+    <div class="head">
+      <div class="title">{{ variant === 'questions' ? 'Questions' : variant === 'command' ? 'Run this command?' : 'Plan Overview' }}</div>
+    </div>
+
+    <div v-if="variant === 'questions'" class="question">
+      <div class="qPrompt">{{ questions[step].prompt }}</div>
+      <div class="options">
+        <button
+          v-for="(opt, i) in questions[step].options"
+          :key="i"
+          class="option"
+          @click="selectOption(questions[step].id, opt)"
+        >
+          <span class="key">{{ String.fromCharCode(65 + i) }}</span>
+          <span>{{ opt }}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btnGhost">Skip</button>
+      <button class="btnPrimary">Continue</button>
+    </div>
+  </div>
+</template>`;
+
+    const CODE_DATA = {
+      svelte: {
+        filename: "ApprovalCard.svelte",
+        language: "html",
+        code: SVELTE_CODE
+      },
+      react: {
+        filename: "ApprovalCard.tsx",
+        language: "tsx",
+        code: REACT_CODE
+      },
+      vue: {
+        filename: "ApprovalCard.vue",
+        language: "html",
+        code: VUE_CODE
+      }
+    };
+
+    let activeTab = "svelte";
+
+    function switchCodeTab(tab) {
+      activeTab = tab;
+      ["react", "vue", "svelte"].forEach(t => {
+        const btn = document.getElementById(t + "TabBtn");
+        if (t === tab) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+
+      const data = CODE_DATA[tab];
+      document.getElementById("codeFilename").textContent = data.filename;
+      const codeSnippet = document.getElementById("codeSnippet");
+      codeSnippet.className = "language-" + data.language;
+      codeSnippet.textContent = data.code;
+
+      const pre = codeSnippet.parentElement;
+      pre.className = "line-numbers language-" + data.language;
+
+      if (window.Prism) {
+        Prism.highlightElement(codeSnippet);
+      }
+    }
+
+    function copyCode() {
+      const codeText = CODE_DATA[activeTab].code;
+      navigator.clipboard.writeText(codeText).then(() => {
+        const btn = document.getElementById("copyBtn");
+        btn.textContent = "Copied!";
+        setTimeout(() => {
+          btn.textContent = "Copy";
+        }, 2000);
+      });
+    }
+
+    // Initialize
+    window.addEventListener("DOMContentLoaded", () => {
+      mountCard();
+      switchCodeTab("svelte");
+    });
+  </script>
+</body>
+</html>
