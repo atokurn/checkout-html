@@ -3,71 +3,76 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GamePay & TopUp - Mobile App Dashboard (8 Mockup Screens)</title>
-    <!-- Google Fonts -->
+    <title>GamePay &amp; TopUp - Mobile App Dashboard (8 Mockup Screens)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Canvas Confetti -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
     <style>
 /* =========================================================
-   GAMETOPUP & WALLET DASHBOARD - STYLESHEET
-   Pixel-perfect implementation of 8 Mockup Screens
+   GAMEPAY & TOPUP DASHBOARD - OPTIMIZED STYLESHEET
+   Responsive, Accessible, Dark/Light Theme Safe, 8 Screens
    ========================================================= */
 
 :root {
-    --bg-body: #ebf0f8;
-    --bg-surface: #f4f7fc;
+    --bg-body: #eef2f7;
+    --bg-surface: #edf2f8;
     --bg-card: #ffffff;
     --bg-card-subtle: #f8fafc;
-    --text-main: #1e293b;
+    --bg-selected: #eff6ff;
+    --text-main: #0f172a;
     --text-muted: #64748b;
     --text-light: #94a3b8;
     --border-color: #e2e8f0;
     --border-subtle: #edf2f7;
-    
-    /* Primary Colors */
+
     --primary: #2563eb;
     --primary-hover: #1d4ed8;
     --primary-gradient: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-    --promo-gradient: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
-    --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
-    --card-shadow-hover: 0 14px 28px -5px rgba(37, 99, 235, 0.12), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-    
-    /* Accents */
+    --promo-gradient: linear-gradient(135deg, #4f46e5 0%, #2563eb 100%);
+    --card-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05), 0 8px 10px -6px rgba(15, 23, 42, 0.03);
+    --card-shadow-hover: 0 14px 28px -6px rgba(37, 99, 235, 0.16), 0 8px 12px -6px rgba(15, 23, 42, 0.05);
+
     --success: #10b981;
     --success-bg: #ecfdf5;
     --danger: #ef4444;
     --danger-bg: #fef2f2;
     --warning: #f59e0b;
-    --purple: #8b5cf6;
+    --purple: #7c3aed;
     --purple-bg: #f5f3ff;
-    --teal: #06b6d4;
-    --orange: #f97316;
+    --teal: #0891b2;
+    --teal-bg: #ecfeff;
+    --orange: #ea580c;
     --orange-bg: #fff7ed;
-    
-    /* Phone Specs */
+    --blue-bg: #eff6ff;
+
     --phone-width: 390px;
     --phone-height: 800px;
     --phone-radius: 48px;
-    --phone-bezel: #1e2433;
+    --phone-bezel: #182030;
 }
 
 body.theme-dark {
-    --bg-body: #0b0f19;
+    --bg-body: #090d16;
     --bg-surface: #111827;
-    --bg-card: #1f2937;
-    --bg-card-subtle: #192231;
+    --bg-card: #1e293b;
+    --bg-card-subtle: #162032;
+    --bg-selected: rgba(37, 99, 235, 0.22);
     --text-main: #f8fafc;
     --text-muted: #94a3b8;
     --text-light: #64748b;
-    --border-color: #374151;
-    --border-subtle: #243042;
-    --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
-    --phone-bezel: #2d3748;
+    --border-color: #334155;
+    --border-subtle: #263244;
+    --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+    --card-shadow-hover: 0 14px 30px -6px rgba(59, 130, 246, 0.28);
+    --success-bg: rgba(16, 185, 129, 0.16);
+    --danger-bg: rgba(239, 68, 68, 0.16);
+    --purple-bg: rgba(139, 92, 246, 0.18);
+    --teal-bg: rgba(6, 182, 212, 0.16);
+    --orange-bg: rgba(249, 115, 22, 0.16);
+    --blue-bg: rgba(59, 130, 246, 0.18);
+    --phone-bezel: #273449;
 }
 
 * {
@@ -85,6 +90,11 @@ body {
     display: flex;
     flex-direction: column;
     overflow-x: hidden;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.hidden {
+    display: none !important;
 }
 
 /* ================= HEADER SHOWCASE BAR ================= */
@@ -95,16 +105,18 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
     position: sticky;
     top: 0;
     z-index: 100;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
 }
 
 .header-brand {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
 }
 
 .btn-back-hub {
@@ -114,7 +126,7 @@ body {
     background: var(--bg-surface);
     color: var(--text-muted);
     border: 1px solid var(--border-color);
-    padding: 6px 12px;
+    padding: 7px 12px;
     border-radius: 10px;
     font-size: 0.78rem;
     font-weight: 700;
@@ -129,20 +141,21 @@ body {
 }
 
 .logo-box {
-    width: 42px;
-    height: 42px;
+    width: 40px;
+    height: 40px;
     border-radius: 12px;
     background: var(--primary-gradient);
     color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 18px;
+    font-size: 17px;
     box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+    flex-shrink: 0;
 }
 
 .header-brand h1 {
-    font-size: 1.12rem;
+    font-size: 1.08rem;
     font-weight: 800;
     letter-spacing: -0.02em;
 }
@@ -152,14 +165,15 @@ body {
 }
 
 .header-brand .tagline {
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     color: var(--text-muted);
 }
 
 .view-controls {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
+    flex-wrap: wrap;
 }
 
 .mode-tabs {
@@ -173,16 +187,16 @@ body {
 .mode-btn {
     border: none;
     background: transparent;
-    padding: 8px 14px;
-    font-size: 0.84rem;
+    padding: 7px 13px;
+    font-size: 0.82rem;
     font-weight: 600;
     color: var(--text-muted);
     border-radius: 8px;
     cursor: pointer;
     transition: all 0.2s ease;
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
 }
 
 .mode-btn:hover {
@@ -192,7 +206,7 @@ body {
 .mode-btn.active {
     background: var(--bg-card);
     color: var(--primary);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .action-tools {
@@ -218,6 +232,7 @@ body {
     background: var(--bg-surface);
     border-color: var(--primary);
     color: var(--primary);
+    transform: translateY(-1px);
 }
 
 /* ================= MAIN CONTAINER ================= */
@@ -231,29 +246,32 @@ body {
 /* ================= SIMULATOR LAYOUT ================= */
 .simulator-layout {
     display: flex;
-    gap: 36px;
+    gap: 56px;
     align-items: flex-start;
-    max-width: 1200px;
+    justify-content: center;
+    max-width: 980px;
     width: 100%;
+    padding-top: 8px;
 }
 
 .simulator-sidebar {
     width: 320px;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 16px;
+    flex-shrink: 0;
 }
 
 .sidebar-card {
     background: var(--bg-card);
     border-radius: 20px;
-    padding: 20px;
+    padding: 18px 20px;
     border: 1px solid var(--border-color);
     box-shadow: var(--card-shadow);
 }
 
 .sidebar-card h3 {
-    font-size: 0.98rem;
+    font-size: 0.95rem;
     font-weight: 700;
     margin-bottom: 6px;
     display: flex;
@@ -263,9 +281,10 @@ body {
 }
 
 .sidebar-card .desc {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: var(--text-muted);
-    margin-bottom: 14px;
+    margin-bottom: 12px;
+    line-height: 1.45;
 }
 
 .screen-picker-grid {
@@ -276,78 +295,117 @@ body {
 
 .screen-chip {
     border: 1px solid var(--border-color);
-    background: var(--bg-surface);
-    padding: 10px 12px;
-    border-radius: 12px;
-    font-size: 0.82rem;
+    background: var(--bg-card-subtle);
+    height: 40px;
+    padding: 0 11px;
+    border-radius: 11px;
+    font-size: 0.79rem;
     font-weight: 600;
     color: var(--text-main);
     text-align: left;
     cursor: pointer;
-    transition: all 0.2s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: all 0.16s ease;
     display: flex;
     align-items: center;
     gap: 8px;
 }
 
 .screen-chip .chip-num {
-    background: var(--border-color);
-    color: var(--text-main);
-    width: 20px;
-    height: 20px;
+    background: var(--border-subtle);
+    color: var(--text-muted);
+    width: 22px;
+    height: 22px;
     border-radius: 6px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     font-weight: 700;
+    flex-shrink: 0;
 }
 
 .screen-chip:hover {
-    border-color: var(--primary);
+    border-color: var(--text-muted);
     background: var(--bg-card);
 }
 
 .screen-chip.active {
-    background: var(--primary);
-    color: #ffffff;
-    border-color: var(--primary);
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    background: var(--text-main);
+    color: var(--bg-card);
+    border-color: var(--text-main);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
 }
 
 .screen-chip.active .chip-num {
-    background: rgba(255,255,255,0.25);
-    color: #ffffff;
+    background: rgba(255, 255, 255, 0.18);
+    color: var(--bg-card);
 }
 
+body.theme-dark .screen-chip.active .chip-num {
+    background: rgba(15, 23, 42, 0.16);
+}
+
+/* Neutral Inspector Wallet Card (so phone's blue Saldo card stays the single focal point) */
 .wallet-balance-box {
-    background: var(--primary-gradient);
-    border-radius: 16px;
-    padding: 16px;
-    color: #ffffff;
+    background: var(--bg-card-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 14px 16px;
+    color: var(--text-main);
     margin-bottom: 12px;
 }
 
 .wallet-balance-box .w-label {
-    font-size: 0.78rem;
-    opacity: 0.85;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
 }
 
 .wallet-balance-box .w-amount {
-    font-size: 1.5rem;
+    font-size: 1.48rem;
     font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text-main);
     margin: 4px 0 8px 0;
 }
 
 .wallet-balance-box .w-bonus {
-    font-size: 0.8rem;
-    background: rgba(255,255,255,0.18);
+    font-size: 0.74rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
     padding: 4px 10px;
     border-radius: 20px;
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    font-weight: 600;
 }
+
+/* Collapsible Flow Guide */
+details.flow-guide summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+details.flow-guide summary::-webkit-details-marker { display: none; }
+details.flow-guide summary .flow-chev {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    transition: transform 0.2s ease;
+}
+details.flow-guide[open] summary .flow-chev { transform: rotate(180deg); }
+details.flow-guide .flow-body { margin-top: 12px; }
 
 .balance-actions {
     display: flex;
@@ -361,8 +419,8 @@ body {
     color: var(--text-main);
     padding: 8px;
     border-radius: 10px;
-    font-size: 0.82rem;
-    font-weight: 600;
+    font-size: 0.8rem;
+    font-weight: 700;
     cursor: pointer;
     transition: all 0.2s;
 }
@@ -374,17 +432,35 @@ body {
 }
 
 .flow-guide .flow-steps {
-    padding-left: 20px;
-    font-size: 0.82rem;
+    padding-left: 18px;
+    font-size: 0.8rem;
     color: var(--text-muted);
     line-height: 1.6;
 }
 
 .flow-guide .flow-steps li {
-    margin-bottom: 6px;
+    margin-bottom: 5px;
 }
 
 .flow-guide .flow-steps strong {
+    color: var(--text-main);
+}
+
+.kbd-hint {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border-color);
+    font-size: 0.74rem;
+    color: var(--text-muted);
+}
+
+.kbd-hint kbd {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    padding: 1px 5px;
+    font-size: 0.7rem;
+    font-weight: 700;
     color: var(--text-main);
 }
 
@@ -392,7 +468,30 @@ body {
 .phone-wrapper {
     display: flex;
     justify-content: center;
-    flex: 1;
+    align-items: center;
+    flex: 0 0 auto;
+    position: relative;
+    padding: 8px 14px;
+}
+
+.phone-wrapper::before {
+    content: '';
+    position: absolute;
+    inset: -16px -36px;
+    background:
+        radial-gradient(circle at 50% 38%, rgba(37, 99, 235, 0.14) 0%, rgba(37, 99, 235, 0) 64%),
+        radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+    background-size: 100% 100%, 22px 22px;
+    border-radius: 40px;
+    pointer-events: none;
+    z-index: 0;
+}
+
+body.theme-dark .phone-wrapper::before {
+    background:
+        radial-gradient(circle at 50% 38%, rgba(59, 130, 246, 0.22) 0%, rgba(59, 130, 246, 0) 64%),
+        radial-gradient(rgba(248, 250, 252, 0.06) 1px, transparent 1px);
+    background-size: 100% 100%, 22px 22px;
 }
 
 .phone-frame {
@@ -401,9 +500,9 @@ body {
     background: var(--phone-bezel);
     border-radius: var(--phone-radius);
     padding: 12px;
-    box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255,255,255,0.1) inset;
+    box-shadow: 0 32px 72px -18px rgba(15, 23, 42, 0.34), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
     position: relative;
-    box-sizing: border-box;
+    z-index: 1;
 }
 
 .phone-notch {
@@ -411,8 +510,8 @@ body {
     top: 18px;
     left: 50%;
     transform: translateX(-50%);
-    width: 125px;
-    height: 28px;
+    width: 120px;
+    height: 26px;
     background: #000000;
     border-radius: 20px;
     z-index: 50;
@@ -423,15 +522,15 @@ body {
 }
 
 .camera-lens {
-    width: 11px;
-    height: 11px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
     background: #111d2e;
-    box-shadow: inset 0 0 2px rgba(255,255,255,0.4);
+    box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.45);
 }
 
 .speaker-grill {
-    width: 48px;
+    width: 44px;
     height: 4px;
     border-radius: 3px;
     background: #222;
@@ -448,14 +547,13 @@ body {
     flex-direction: column;
 }
 
-/* Status Bar */
 .status-bar {
     height: 44px;
     padding: 10px 22px 0 22px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     font-weight: 700;
     color: var(--text-main);
     z-index: 40;
@@ -466,17 +564,16 @@ body {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
 }
 
-/* Screen Management */
 .app-screen {
     flex: 1;
     display: none;
     flex-direction: column;
     height: calc(100% - 44px);
     position: relative;
-    animation: fadeIn 0.25s ease-out;
+    animation: fadeIn 0.22s ease-out;
 }
 
 .app-screen.active {
@@ -490,37 +587,30 @@ body {
 
 .screen-content {
     flex: 1;
-    padding: 16px 18px;
+    padding: 14px 18px;
     overflow-y: auto;
     overflow-x: hidden;
 }
 
-.screen-content.scrollable {
-    scrollbar-width: none;
-}
-.screen-content.scrollable::-webkit-scrollbar {
-    display: none;
-}
+.screen-content.scrollable { scrollbar-width: none; }
+.screen-content.scrollable::-webkit-scrollbar { display: none; }
 
-.pb-80 { padding-bottom: 80px !important; }
-.pb-90 { padding-bottom: 90px !important; }
+.pb-80 { padding-bottom: 84px !important; }
+.pb-90 { padding-bottom: 94px !important; }
 
-/* Screen Header Bar */
 .screen-header {
-    padding: 8px 16px 12px 16px;
+    padding: 8px 16px 10px 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-shrink: 0;
 }
 
-.screen-header.right-action-only {
-    justify-content: flex-end;
-}
+.screen-header.right-action-only { justify-content: flex-end; }
 
 .btn-icon-back {
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     background: var(--bg-card);
     border: 1px solid var(--border-color);
@@ -529,27 +619,23 @@ body {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    font-size: 0.9rem;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
-    transition: transform 0.15s ease;
+    font-size: 0.88rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    transition: transform 0.15s ease, border-color 0.15s ease;
 }
 
+.btn-icon-back:hover { border-color: var(--primary); color: var(--primary); }
 .btn-icon-back:active { transform: scale(0.92); }
 
 .header-title {
-    font-size: 1.05rem;
+    font-size: 1.02rem;
     font-weight: 700;
     color: var(--text-main);
     text-align: center;
 }
 
-.header-spacer { width: 38px; }
-
-.header-game-title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
+.header-spacer { width: 36px; }
+.header-game-title { display: flex; align-items: center; gap: 8px; }
 
 /* Bottom Navigation Bar */
 .bottom-nav {
@@ -557,15 +643,15 @@ body {
     bottom: 0;
     left: 0;
     right: 0;
-    height: 68px;
+    height: 66px;
     background: var(--bg-card);
     border-top: 1px solid var(--border-color);
     display: flex;
     align-items: center;
     justify-content: space-around;
-    padding: 0 10px 8px 10px;
+    padding: 0 8px 6px 8px;
     z-index: 30;
-    box-shadow: 0 -4px 15px rgba(0,0,0,0.03);
+    box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.04);
 }
 
 .nav-item {
@@ -576,14 +662,16 @@ body {
     align-items: center;
     gap: 4px;
     color: var(--text-muted);
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 600;
     cursor: pointer;
     padding: 6px 12px;
-    transition: all 0.2s ease;
+    border-radius: 12px;
+    transition: color 0.18s ease, transform 0.15s ease;
 }
 
-.nav-item i { font-size: 1.15rem; }
+.nav-item:active { transform: scale(0.94); }
+.nav-item i { font-size: 1.12rem; }
 .nav-item.active { color: var(--primary); }
 
 /* Screen 1 Home */
@@ -591,20 +679,11 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
 }
 
-.user-greeting h2 {
-    font-size: 1.22rem;
-    font-weight: 800;
-    color: var(--text-main);
-}
-
-.user-greeting p {
-    font-size: 0.78rem;
-    color: var(--text-muted);
-    margin-top: 2px;
-}
+.user-greeting h2 { font-size: 1.2rem; font-weight: 800; color: var(--text-main); }
+.user-greeting p { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
 
 .btn-icon-circle {
     width: 40px;
@@ -617,9 +696,13 @@ body {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     position: relative;
+    transition: border-color 0.2s ease, transform 0.15s ease;
 }
+
+.btn-icon-circle:hover { border-color: var(--primary); }
+.btn-icon-circle:active { transform: scale(0.94); }
 
 .notif-badge {
     position: absolute;
@@ -634,18 +717,18 @@ body {
 
 .saldo-card {
     background: var(--primary-gradient);
-    border-radius: 24px;
-    padding: 20px 22px;
+    border-radius: 22px;
+    padding: 18px 20px;
     color: #ffffff;
     display: flex;
     justify-content: space-between;
     align-items: center;
     box-shadow: 0 12px 28px -6px rgba(37, 99, 235, 0.45);
-    margin-bottom: 20px;
+    margin-bottom: 18px;
 }
 
-.saldo-title { font-size: 0.82rem; opacity: 0.9; font-weight: 500; }
-.saldo-val { font-size: 1.65rem; font-weight: 800; margin: 4px 0 8px 0; }
+.saldo-title { font-size: 0.8rem; opacity: 0.9; font-weight: 500; }
+.saldo-val { font-size: 1.62rem; font-weight: 800; margin: 3px 0 8px 0; letter-spacing: -0.02em; }
 .bonus-pill {
     background: rgba(255, 255, 255, 0.2);
     backdrop-filter: blur(8px);
@@ -654,14 +737,14 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 700;
 }
 
 .saldo-add-btn {
     width: 44px;
     height: 44px;
-    border-radius: 16px;
+    border-radius: 15px;
     background: rgba(255, 255, 255, 0.24);
     backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.4);
@@ -671,62 +754,80 @@ body {
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    transition: transform 0.15s ease, background 0.18s ease;
 }
+
+.saldo-add-btn:hover { background: rgba(255, 255, 255, 0.34); }
+.saldo-add-btn:active { transform: scale(0.92); }
 
 .quick-actions-row {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    margin-bottom: 24px;
+    gap: 10px;
+    margin-bottom: 20px;
 }
 
 .action-item {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     cursor: pointer;
+    transition: transform 0.15s ease;
 }
 
+.action-item:hover { transform: translateY(-2px); }
+.action-item:active { transform: scale(0.95); }
+
 .action-icon-circle {
-    width: 52px;
-    height: 52px;
-    border-radius: 18px;
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.2rem;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    font-size: 1.05rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--primary);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.16s ease, background 0.16s ease;
 }
 
-.blue-icon { background: #eff6ff; color: #2563eb; }
-.purple-icon { background: #f5f3ff; color: #7c3aed; }
-.orange-icon { background: #fff7ed; color: #ea580c; }
-.teal-icon { background: #ecfeff; color: #0891b2; }
-.action-item span { font-size: 0.76rem; font-weight: 600; color: var(--text-main); }
+.action-item:hover .action-icon-circle {
+    border-color: var(--primary);
+    background: var(--bg-selected);
+}
+
+.blue-icon, .purple-icon, .orange-icon, .teal-icon {
+    background: var(--bg-card);
+    color: var(--primary);
+}
+.action-item span { font-size: 0.73rem; font-weight: 600; color: var(--text-muted); }
 
 .section-title-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
 }
 
-.section-title-row h3 { font-size: 1.02rem; font-weight: 700; }
-.see-all-link { border: none; background: transparent; color: var(--primary); font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.section-title-row h3 { font-size: 0.98rem; font-weight: 700; }
+.see-all-link { border: none; background: transparent; color: var(--primary); font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+.see-all-link:hover { text-decoration: underline; }
 
 .games-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    padding-bottom: 80px;
+    gap: 10px;
+    padding-bottom: 84px;
 }
 
 .game-card {
     background: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: 18px;
-    padding: 14px 10px;
+    padding: 14px 8px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -734,25 +835,33 @@ body {
     gap: 8px;
     cursor: pointer;
     box-shadow: var(--card-shadow);
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
+.game-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary);
+    box-shadow: var(--card-shadow-hover);
+}
+.game-card:active { transform: scale(0.96); }
+
 .game-thumb {
-    width: 48px;
-    height: 48px;
+    width: 46px;
+    height: 46px;
     border-radius: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     font-weight: 800;
     color: #ffffff;
 }
 
 .ml-thumb { background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); color: #ffd700; }
-.logo-ml-text { font-family: Impact, sans-serif; font-size: 1.3rem; letter-spacing: -1px; }
+.logo-ml-text { font-family: Impact, sans-serif; font-size: 1.2rem; letter-spacing: -1px; }
 .ff-thumb { background: linear-gradient(135deg, #b91c1c 0%, #f97316 100%); }
 .pubg-thumb { background: linear-gradient(135deg, #78350f 0%, #f59e0b 100%); }
-.logo-pubg-text { font-family: Impact, sans-serif; font-size: 0.95rem; }
+.logo-pubg-text { font-family: Impact, sans-serif; font-size: 0.9rem; }
 .genshin-thumb { background: linear-gradient(135deg, #4338ca 0%, #a855f7 100%); }
 .valo-thumb { background: linear-gradient(135deg, #be123c 0%, #fb7185 100%); }
 .logo-v { font-family: Arial Black, sans-serif; font-weight: 900; }
@@ -760,84 +869,110 @@ body {
 .hsr-thumb { background: linear-gradient(135deg, #312e81 0%, #6366f1 100%); }
 .codm-thumb { background: linear-gradient(135deg, #1f2937 0%, #4b5563 100%); }
 .more-thumb { background: var(--bg-surface); color: var(--text-muted); border: 1px dashed var(--border-color); }
-.game-name { font-size: 0.74rem; font-weight: 600; color: var(--text-main); }
+.game-name { font-size: 0.72rem; font-weight: 600; color: var(--text-main); line-height: 1.25; }
 
 /* Screen 2 Game List */
 .search-box {
     background: var(--bg-card);
     border: 1px solid var(--border-color);
-    border-radius: 16px;
-    padding: 12px 16px;
+    border-radius: 14px;
+    padding: 11px 14px;
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 16px;
-    box-shadow: var(--card-shadow);
+    gap: 10px;
+    margin-bottom: 14px;
+    color: var(--text-muted);
+    transition: border-color 0.2s ease;
 }
 
-.search-box input { border: none; background: transparent; outline: none; width: 100%; font-size: 0.88rem; color: var(--text-main); }
-.game-list-container { display: flex; flex-direction: column; gap: 10px; }
+.search-box:focus-within { border-color: var(--primary); }
+.search-box input { border: none; background: transparent; outline: none; width: 100%; font-size: 0.86rem; color: var(--text-main); }
+
+.game-list-container { display: flex; flex-direction: column; gap: 10px; padding-bottom: 84px; }
 .game-row-card {
     background: var(--bg-card);
     border: 1px solid var(--border-color);
-    border-radius: 18px;
-    padding: 12px 16px;
+    border-radius: 16px;
+    padding: 12px 14px;
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
     cursor: pointer;
     box-shadow: var(--card-shadow);
+    transition: transform 0.16s ease, border-color 0.16s ease;
 }
 
-.game-avatar { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; color: #ffffff; }
-.game-row-info { flex: 1; }
-.game-row-info h4 { font-size: 0.92rem; font-weight: 700; color: var(--text-main); }
-.game-row-info p { font-size: 0.76rem; color: var(--text-muted); }
+.game-row-card:hover { border-color: var(--primary); transform: translateX(2px); }
+.game-avatar { width: 42px; height: 42px; border-radius: 13px; display: flex; align-items: center; justify-content: center; color: #ffffff; flex-shrink: 0; }
+.game-row-info { flex: 1; min-width: 0; }
+.game-row-info h4 { font-size: 0.9rem; font-weight: 700; color: var(--text-main); }
+.game-row-info p { font-size: 0.74rem; color: var(--text-muted); }
+.arrow-icon { color: var(--text-light); font-size: 0.78rem; }
+
+.empty-state {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--text-muted);
+    background: var(--bg-card);
+    border: 1px dashed var(--border-color);
+    border-radius: 18px;
+}
+.empty-state i { font-size: 1.8rem; margin-bottom: 10px; opacity: 0.6; }
+.empty-state p { font-size: 0.82rem; font-weight: 600; }
 
 /* Screen 3 Top Up Detail */
-.mini-logo { width: 24px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.68rem; }
+.mini-logo { width: 24px; height: 24px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.66rem; }
 .game-hero-banner {
     background: var(--primary-gradient);
-    border-radius: 22px;
-    padding: 20px;
+    border-radius: 20px;
+    padding: 18px 20px;
     color: #ffffff;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    position: relative;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
 }
 
-.badge-tag { background: rgba(255, 255, 255, 0.2); font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; display: inline-block; margin-bottom: 6px; }
-.banner-text h2 { font-size: 1.35rem; font-weight: 800; }
-.banner-graphics { position: relative; width: 90px; height: 70px; display: flex; align-items: center; justify-content: center; }
-.d-big { font-size: 2.4rem; color: #ffffff; }
-.chest-icon { position: absolute; bottom: -8px; right: -6px; font-size: 1.8rem; color: #fbbf24; }
+.badge-tag { background: rgba(255, 255, 255, 0.22); font-size: 0.7rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; display: inline-block; margin-bottom: 6px; }
+.banner-text h2 { font-size: 1.28rem; font-weight: 800; }
+.banner-graphics { position: relative; width: 80px; height: 64px; display: flex; align-items: center; justify-content: center; }
+.d-big { font-size: 2.2rem; color: #ffffff; }
+.chest-icon { position: absolute; bottom: -6px; right: -4px; font-size: 1.6rem; color: #fbbf24; }
 
-.card-section { margin-bottom: 20px; }
-.section-label { display: block; font-size: 0.88rem; font-weight: 700; color: var(--text-main); margin-bottom: 10px; }
-.id-input-group { display: flex; gap: 10px; }
-.input-field-wrapper { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 12px 14px; flex: 2; }
+.card-section { margin-bottom: 18px; }
+.section-label { display: block; font-size: 0.84rem; font-weight: 700; color: var(--text-main); margin-bottom: 8px; }
+.id-input-group { display: flex; gap: 8px; }
+.input-field-wrapper {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-color);
+    border-radius: 13px;
+    padding: 10px 12px;
+    flex: 2;
+    transition: border-color 0.2s ease;
+}
+.input-field-wrapper:focus-within { border-color: var(--primary); }
 .input-field-wrapper.zone-field { flex: 1; }
-.input-field-wrapper input { border: none; background: transparent; outline: none; width: 100%; font-size: 0.88rem; font-weight: 600; color: var(--text-main); }
+.input-field-wrapper input { border: none; background: transparent; outline: none; width: 100%; font-size: 0.86rem; font-weight: 600; color: var(--text-main); }
 .input-hint { font-size: 0.72rem; color: var(--text-muted); margin-top: 6px; }
 
-.nominal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+.nominal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 12px; }
 .nominal-card {
     background: var(--bg-card);
     border: 1.5px solid var(--border-color);
-    border-radius: 16px;
-    padding: 14px 8px;
+    border-radius: 15px;
+    padding: 13px 6px;
     text-align: center;
     cursor: pointer;
     position: relative;
     box-shadow: var(--card-shadow);
+    transition: all 0.16s ease;
 }
 
-.nominal-card.selected { border-color: var(--primary); background: #f0f7ff; }
-.nom-icon { font-size: 0.86rem; font-weight: 800; color: var(--text-main); margin-bottom: 6px; display: flex; align-items: center; justify-content: center; gap: 5px; }
+.nominal-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+.nominal-card.selected { border-color: var(--primary); background: var(--bg-selected); }
+.nom-icon { font-size: 0.84rem; font-weight: 800; color: var(--text-main); margin-bottom: 5px; display: flex; align-items: center; justify-content: center; gap: 4px; }
 .nom-icon i { color: var(--primary); }
-.nom-price { font-size: 0.76rem; font-weight: 600; color: var(--text-muted); }
+.nom-price { font-size: 0.74rem; font-weight: 600; color: var(--text-muted); }
 .check-badge { position: absolute; top: 6px; right: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--primary); color: #ffffff; font-size: 0.55rem; display: none; align-items: center; justify-content: center; }
 .nominal-card.selected .check-badge { display: flex; }
 
@@ -845,162 +980,284 @@ body {
     background: var(--bg-card);
     border: 1.5px solid var(--border-color);
     border-radius: 16px;
-    padding: 14px 16px;
+    padding: 13px 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     cursor: pointer;
+    transition: all 0.16s ease;
 }
 
+.special-pass-card:hover { border-color: var(--purple); }
 .special-pass-card.selected { border-color: var(--purple); background: var(--purple-bg); }
-.pass-left { display: flex; align-items: center; gap: 12px; }
-.pass-badge-icon { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #7c3aed 0%, #c084fc 100%); color: #ffffff; display: flex; align-items: center; justify-content: center; }
-.pass-price { font-size: 0.86rem; font-weight: 700; color: var(--primary); }
+.pass-left { display: flex; align-items: center; gap: 11px; }
+.pass-left h4 { font-size: 0.86rem; font-weight: 700; color: var(--text-main); }
+.pass-left p { font-size: 0.72rem; color: var(--text-muted); }
+.pass-badge-icon { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #7c3aed 0%, #c084fc 100%); color: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.pass-price { font-size: 0.84rem; font-weight: 800; color: var(--primary); white-space: nowrap; }
 
-.bottom-action-bar { position: absolute; bottom: 0; left: 0; right: 0; padding: 14px 18px; background: var(--bg-card); border-top: 1px solid var(--border-color); }
-.btn-primary-blue { background: var(--primary-gradient); color: #ffffff; border: none; padding: 14px 20px; border-radius: 16px; font-size: 0.95rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.bottom-action-bar { position: absolute; bottom: 0; left: 0; right: 0; padding: 12px 18px; background: var(--bg-card); border-top: 1px solid var(--border-color); z-index: 25; }
+.btn-primary-blue {
+    background: var(--primary-gradient);
+    color: #ffffff;
+    border: none;
+    padding: 13px 18px;
+    border-radius: 14px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+}
+.btn-primary-blue:hover { box-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.45); }
+.btn-primary-blue:active { transform: scale(0.97); }
+.btn-primary-blue:disabled { opacity: 0.7; cursor: wait; }
 .w-full { width: 100%; }
 .mb-10 { margin-bottom: 10px; }
 
 /* Screen 4 Checkout */
-.card-checkout-info { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; padding: 16px; margin-bottom: 14px; }
-.card-heading { font-size: 0.86rem; font-weight: 700; color: var(--text-main); margin-bottom: 12px; }
+.card-checkout-info { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; padding: 14px 16px; margin-bottom: 12px; }
+.card-heading { font-size: 0.84rem; font-weight: 700; color: var(--text-main); margin-bottom: 10px; }
 .tx-item-row { display: flex; align-items: center; gap: 12px; }
-.tx-gem-badge { width: 44px; height: 44px; border-radius: 14px; background: #eff6ff; color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
-.tx-text { flex: 1; }
-.tx-text h5 { font-size: 0.9rem; font-weight: 700; }
-.tx-price { font-size: 0.95rem; font-weight: 800; }
+.tx-gem-badge { width: 42px; height: 42px; border-radius: 13px; background: var(--blue-bg); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0; }
+.tx-text { flex: 1; min-width: 0; }
+.tx-text h5 { font-size: 0.88rem; font-weight: 700; }
+.tx-text p { font-size: 0.76rem; color: var(--text-muted); }
+.tx-price { font-size: 0.92rem; font-weight: 800; }
 .id-row-copy { display: flex; justify-content: space-between; align-items: center; }
-.sub-label { font-size: 0.76rem; color: var(--text-muted); }
-.id-value { font-size: 0.9rem; font-weight: 700; margin-top: 2px; }
-.btn-copy-id { border: none; background: var(--bg-surface); color: var(--text-muted); width: 34px; height: 34px; border-radius: 10px; cursor: pointer; }
+.sub-label { font-size: 0.74rem; color: var(--text-muted); }
+.id-value { font-size: 0.88rem; font-weight: 700; margin-top: 2px; }
+.btn-copy-id { border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-muted); width: 34px; height: 34px; border-radius: 10px; cursor: pointer; transition: all 0.15s; }
+.btn-copy-id:hover { color: var(--primary); border-color: var(--primary); }
+
+/* Voucher Input in Checkout */
+.voucher-apply-row { display: flex; gap: 8px; }
+.voucher-apply-row input {
+    flex: 1;
+    border: 1.5px solid var(--border-color);
+    background: var(--bg-surface);
+    color: var(--text-main);
+    border-radius: 12px;
+    padding: 9px 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    outline: none;
+}
+.voucher-apply-row input:focus { border-color: var(--primary); }
+.btn-apply-voucher {
+    border: none;
+    background: var(--primary);
+    color: #ffffff;
+    padding: 0 14px;
+    border-radius: 12px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.voucher-applied-tag {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--success-bg);
+    color: var(--success);
+    padding: 7px 11px;
+    border-radius: 10px;
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+.voucher-applied-tag button {
+    border: none;
+    background: transparent;
+    color: var(--danger);
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+}
 
 .payment-methods-list { display: flex; flex-direction: column; gap: 8px; }
-.pay-method-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--border-color); background: var(--bg-card); cursor: pointer; }
+.pay-method-item { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 14px; border: 1.5px solid var(--border-color); background: var(--bg-card); cursor: pointer; transition: all 0.16s ease; }
 .pay-method-item input[type="radio"] { display: none; }
-.pay-method-item.selected { border-color: var(--primary); background: #f0f7ff; }
-.pay-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
-.wallet-icon { background: #eff6ff; color: #2563eb; }
-.bank-icon { background: #f1f5f9; color: #475569; }
-.ewallet-icon { background: #f5f3ff; color: #7c3aed; }
-.retail-icon { background: #fff1f2; color: #e11d48; }
-.pulsa-icon { background: #ecfdf5; color: #059669; }
-.qris-icon { background: #f8fafc; color: #0f172a; }
-.pay-info { flex: 1; }
-.pay-name { font-size: 0.84rem; font-weight: 700; color: var(--text-main); }
-.pay-extra { font-size: 0.72rem; color: var(--text-muted); }
-.custom-radio { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border-color); position: relative; }
+.pay-method-item:hover { border-color: var(--primary); }
+.pay-method-item.selected { border-color: var(--primary); background: var(--bg-selected); }
+.pay-icon { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.wallet-icon { background: var(--blue-bg); color: var(--primary); }
+.bank-icon { background: var(--bg-surface); color: var(--text-muted); }
+.ewallet-icon { background: var(--purple-bg); color: var(--purple); }
+.retail-icon { background: var(--danger-bg); color: var(--danger); }
+.pulsa-icon { background: var(--success-bg); color: var(--success); }
+.qris-icon { background: var(--bg-surface); color: var(--text-main); }
+.pay-info { flex: 1; min-width: 0; }
+.pay-name { font-size: 0.82rem; font-weight: 700; color: var(--text-main); }
+.pay-extra { font-size: 0.7rem; color: var(--text-muted); }
+.custom-radio { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border-color); position: relative; flex-shrink: 0; }
 .pay-method-item.selected .custom-radio { border-color: var(--primary); background: var(--primary); }
 .pay-method-item.selected .custom-radio::after { content: ''; position: absolute; width: 6px; height: 6px; background: #ffffff; border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); }
 
-.checkout-footer-bar { position: absolute; bottom: 0; left: 0; right: 0; padding: 14px 18px; background: var(--bg-card); border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
-.total-box h3 { font-size: 1.15rem; font-weight: 800; color: var(--primary); }
+.checkout-footer-bar { position: absolute; bottom: 0; left: 0; right: 0; padding: 12px 18px; background: var(--bg-card); border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; z-index: 25; }
+.total-box span { font-size: 0.72rem; color: var(--text-muted); display: block; }
+.total-box h3 { font-size: 1.12rem; font-weight: 800; color: var(--primary); }
+.total-strike { font-size: 0.7rem; color: var(--text-light); text-decoration: line-through; margin-right: 4px; }
 
 /* Screen 5 Success */
-.center-content { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 24px 18px; }
-.success-burst-wrapper { position: relative; width: 90px; height: 90px; display: flex; align-items: center; justify-content: center; margin: 10px 0 16px 0; }
-.success-circle-badge { width: 74px; height: 74px; border-radius: 50%; background: #22c55e; color: #ffffff; font-size: 2.2rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 25px rgba(34, 197, 94, 0.45); }
-.burst-particle { position: absolute; width: 6px; height: 14px; border-radius: 4px; }
-.p1 { top: -4px; left: 42px; background: #fbbf24; }
+.center-content { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 22px 18px; }
+.success-burst-wrapper { position: relative; width: 86px; height: 86px; display: flex; align-items: center; justify-content: center; margin: 8px 0 14px 0; }
+.success-circle-badge { width: 70px; height: 70px; border-radius: 50%; background: #22c55e; color: #ffffff; font-size: 2rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 25px rgba(34, 197, 94, 0.45); }
+.burst-particle { position: absolute; width: 6px; height: 12px; border-radius: 4px; }
+.p1 { top: -4px; left: 40px; background: #fbbf24; }
 .p2 { top: 12px; right: 4px; background: #3b82f6; }
 .p3 { bottom: 12px; right: 4px; background: #f43f5e; }
-.p4 { bottom: -4px; left: 42px; background: #a855f7; }
+.p4 { bottom: -4px; left: 40px; background: #a855f7; }
 .p5 { bottom: 12px; left: 4px; background: #10b981; }
 .p6 { top: 12px; left: 4px; background: #f97316; }
-.success-title { font-size: 1.35rem; font-weight: 800; }
-.success-desc { font-size: 0.82rem; color: var(--text-muted); margin: 6px 0 20px 0; }
-.receipt-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; padding: 18px; width: 100%; margin-bottom: 22px; text-align: left; }
+.success-title { font-size: 1.3rem; font-weight: 800; }
+.success-desc { font-size: 0.8rem; color: var(--text-muted); margin: 6px 0 18px 0; line-height: 1.45; }
+.receipt-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; padding: 16px; width: 100%; margin-bottom: 18px; text-align: left; }
 .receipt-game-row { display: flex; align-items: center; gap: 12px; }
-.receipt-gem-icon { width: 44px; height: 44px; border-radius: 14px; background: #eff6ff; color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
-.receipt-divider { height: 1px; background: var(--border-color); margin: 14px 0; }
-.receipt-detail-list { display: flex; flex-direction: column; gap: 10px; }
-.r-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; }
+.receipt-gem-icon { width: 42px; height: 42px; border-radius: 13px; background: var(--blue-bg); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.15rem; }
+.receipt-game-info h4 { font-size: 0.92rem; font-weight: 700; }
+.receipt-game-info p { font-size: 0.76rem; color: var(--text-muted); }
+.receipt-divider { height: 1px; background: var(--border-color); margin: 12px 0; }
+.receipt-detail-list { display: flex; flex-direction: column; gap: 9px; }
+.r-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; gap: 8px; }
 .r-lbl { color: var(--text-muted); }
-.r-val { font-weight: 600; }
-.r-val-total { font-size: 1.15rem; font-weight: 800; color: var(--primary); }
-.btn-secondary-white { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); padding: 14px 20px; border-radius: 16px; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
+.r-val { font-weight: 600; text-align: right; }
+.r-val-total { font-size: 1.1rem; font-weight: 800; color: var(--primary); }
+.btn-secondary-white { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); padding: 13px 18px; border-radius: 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer; transition: all 0.16s; }
+.btn-secondary-white:hover { border-color: var(--primary); color: var(--primary); }
 
 /* Screen 6 Riwayat */
-.filter-tab-bar { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; }
-.tab-chip { border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-muted); padding: 8px 16px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+.filter-tab-bar { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; scrollbar-width: none; }
+.tab-chip { border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-muted); padding: 7px 14px; border-radius: 11px; font-size: 0.76rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: all 0.16s; }
 .tab-chip.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
-.history-list { display: flex; flex-direction: column; gap: 12px; padding-bottom: 80px; }
-.history-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; padding: 14px; display: flex; align-items: center; gap: 12px; }
-.h-logo { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; color: #ffffff; flex-shrink: 0; }
-.h-info { flex: 1; }
-.h-info h4 { font-size: 0.88rem; font-weight: 700; }
-.h-item { font-size: 0.74rem; color: var(--text-muted); }
-.h-price { font-size: 0.82rem; font-weight: 700; margin: 2px 0; }
-.h-date { font-size: 0.68rem; color: var(--text-light); }
-.h-status-badge { font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 10px; }
+.history-list { display: flex; flex-direction: column; gap: 10px; padding-bottom: 84px; }
+.history-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: border-color 0.16s, transform 0.15s; }
+.history-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+.h-logo { width: 42px; height: 42px; border-radius: 13px; display: flex; align-items: center; justify-content: center; color: #ffffff; flex-shrink: 0; }
+.h-info { flex: 1; min-width: 0; }
+.h-info h4 { font-size: 0.86rem; font-weight: 700; }
+.h-item { font-size: 0.72rem; color: var(--text-muted); }
+.h-price { font-size: 0.8rem; font-weight: 700; margin: 2px 0; }
+.h-date { font-size: 0.66rem; color: var(--text-light); }
+.h-status-badge { font-size: 0.7rem; font-weight: 700; padding: 4px 10px; border-radius: 10px; flex-shrink: 0; }
 .badge-success { background: var(--success-bg); color: var(--success); }
 .badge-danger { background: var(--danger-bg); color: var(--danger); }
 
 /* Screen 7 Promo */
-.promo-hero-card { background: var(--promo-gradient); border-radius: 22px; padding: 22px 20px; color: #ffffff; position: relative; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-.discount-big { font-size: 2.2rem; font-weight: 900; line-height: 1; }
-.gift-main { font-size: 3.8rem; color: #fca5a5; }
-.voucher-list { display: flex; flex-direction: column; gap: 12px; padding-bottom: 80px; }
-.voucher-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; padding: 14px; display: flex; align-items: center; gap: 12px; }
-.v-icon { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0; }
-.purple-v-icon { background: #f5f3ff; color: #7c3aed; }
-.green-v-icon { background: #ecfdf5; color: #059669; }
-.violet-v-icon { background: #eff6ff; color: #2563eb; }
-.v-details { flex: 1; }
-.v-details h4 { font-size: 0.88rem; font-weight: 700; }
-.v-details p { font-size: 0.72rem; color: var(--text-muted); }
+.promo-hero-card { background: var(--promo-gradient); border-radius: 20px; padding: 20px; color: #ffffff; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.promo-sub { font-size: 0.76rem; opacity: 0.9; font-weight: 600; }
+.promo-hero-content h2 { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+.discount-big { font-size: 2.1rem; font-weight: 900; line-height: 1.05; }
+.promo-freq { font-size: 0.76rem; opacity: 0.9; margin-top: 2px; }
+.gift-main { font-size: 3.4rem; color: #fde68a; }
+.voucher-list { display: flex; flex-direction: column; gap: 10px; padding-bottom: 84px; }
+.voucher-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 13px; display: flex; align-items: center; gap: 11px; }
+.v-icon { width: 42px; height: 42px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+.purple-v-icon { background: var(--purple-bg); color: var(--purple); }
+.green-v-icon { background: var(--success-bg); color: var(--success); }
+.violet-v-icon { background: var(--blue-bg); color: var(--primary); }
+.v-details { flex: 1; min-width: 0; }
+.v-details h4 { font-size: 0.84rem; font-weight: 700; }
+.v-details p { font-size: 0.7rem; color: var(--text-muted); margin: 2px 0; }
+.v-code-label { font-size: 0.7rem; color: var(--text-muted); }
 .v-code-label strong { color: var(--primary); }
-.btn-salin { background: var(--primary-gradient); color: #ffffff; border: none; padding: 6px 14px; border-radius: 12px; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+.v-actions { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+.btn-salin { background: var(--primary-gradient); color: #ffffff; border: none; padding: 6px 12px; border-radius: 10px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+.btn-pakai { background: var(--bg-surface); color: var(--primary); border: 1px solid var(--primary); padding: 4px 10px; border-radius: 10px; font-size: 0.7rem; font-weight: 700; cursor: pointer; }
 
 /* Screen 8 Profile */
-.profile-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 24px; padding: 22px 18px; display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 14px; }
-.avatar-circle { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%); color: #ffffff; font-size: 2.2rem; display: flex; align-items: center; justify-content: center; }
-.profile-name { font-size: 1.15rem; font-weight: 800; }
-.member-badge { background: #f1f5f9; border: 1px solid var(--border-color); font-size: 0.74rem; font-weight: 700; padding: 4px 12px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px; }
-.profile-saldo-card { background: var(--primary-gradient); border-radius: 18px; padding: 16px 20px; color: #ffffff; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-.ps-info h3 { font-size: 1.4rem; font-weight: 800; }
+.profile-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 22px; padding: 20px 16px; display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 12px; }
+.avatar-circle { width: 68px; height: 68px; border-radius: 50%; background: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%); color: #ffffff; font-size: 2rem; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+.profile-name { font-size: 1.1rem; font-weight: 800; }
+.member-badge { background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--text-main); font-size: 0.72rem; font-weight: 700; padding: 4px 12px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px; }
+.profile-saldo-card { background: var(--primary-gradient); border-radius: 18px; padding: 15px 18px; color: #ffffff; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.ps-info h3 { font-size: 1.35rem; font-weight: 800; }
 .ps-add-btn { width: 38px; height: 38px; border-radius: 12px; background: rgba(255, 255, 255, 0.22); border: 1px solid rgba(255, 255, 255, 0.4); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-.profile-menu-list { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; padding: 6px 14px; display: flex; flex-direction: column; padding-bottom: 80px; }
-.profile-menu-item { display: flex; align-items: center; gap: 14px; padding: 14px 4px; border-bottom: 1px solid var(--border-subtle); cursor: pointer; }
+.profile-menu-list { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; padding: 4px 14px 80px 14px; display: flex; flex-direction: column; }
+.profile-menu-item { display: flex; align-items: center; gap: 12px; padding: 13px 2px; border-bottom: 1px solid var(--border-subtle); cursor: pointer; }
 .profile-menu-item:last-child { border-bottom: none; }
 .p-icon-wrap { width: 34px; height: 34px; border-radius: 10px; background: var(--bg-surface); color: var(--text-muted); display: flex; align-items: center; justify-content: center; }
-.profile-menu-item span { flex: 1; font-size: 0.86rem; font-weight: 600; }
+.profile-menu-item span { flex: 1; font-size: 0.84rem; font-weight: 600; }
 .logout-item span { color: var(--danger); }
 .logout-icon { background: var(--danger-bg); color: var(--danger); }
 
 /* Gallery Mode */
-.gallery-layout { width: 100%; max-width: 1600px; display: flex; flex-direction: column; gap: 20px; }
-.gallery-layout.hidden { display: none; }
-.gallery-intro-bar { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; }
-.badge-count { background: var(--primary-gradient); color: #ffffff; padding: 6px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 700; }
+.gallery-layout { width: 100%; max-width: 1500px; display: flex; flex-direction: column; gap: 22px; }
+.gallery-intro-bar { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; box-shadow: var(--card-shadow); }
+.badge-count { background: var(--primary-gradient); color: #ffffff; padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; }
 .mockup-grid-8 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
-@media (max-width: 1400px) { .mockup-grid-8 { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 768px) { .mockup-grid-8 { grid-template-columns: 1fr; } }
-.mockup-column { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.screen-label-tag { background: var(--bg-card); border: 1px solid var(--border-color); padding: 6px 16px; border-radius: 12px; font-size: 0.85rem; font-weight: 700; }
-.static-phone-frame { width: 320px; height: 680px; background: var(--phone-bezel); border-radius: 38px; padding: 10px; box-sizing: border-box; }
-.static-phone-frame .phone-screen { border-radius: 28px; }
+.mockup-column { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.screen-label-tag { background: var(--bg-card); border: 1px solid var(--border-color); padding: 6px 14px; border-radius: 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: all 0.16s; }
+.screen-label-tag:hover { border-color: var(--primary); color: var(--primary); }
+.static-phone-frame {
+    width: 310px;
+    height: 650px;
+    background: var(--phone-bezel);
+    border-radius: 38px;
+    padding: 10px;
+    position: relative;
+    cursor: pointer;
+    box-shadow: 0 20px 45px -16px rgba(15, 23, 42, 0.25);
+    transition: transform 0.2s ease;
+}
+.static-phone-frame:hover { transform: translateY(-4px); }
+.static-phone-frame .phone-screen { border-radius: 28px; pointer-events: none; }
+.static-phone-frame .phone-notch { top: 14px; width: 104px; height: 22px; }
 
 /* Modals & Toast */
-.modal-backdrop { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; }
 .modal-backdrop.show { display: flex; }
-.modal-dialog { background: var(--bg-card); border-radius: 24px; width: 100%; max-width: 420px; border: 1px solid var(--border-color); overflow: hidden; }
-.modal-header { padding: 18px 22px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+.modal-dialog { background: var(--bg-card); border-radius: 22px; width: 100%; max-width: 420px; border: 1px solid var(--border-color); overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); }
+.modal-header { padding: 16px 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
 .btn-close-modal { border: none; background: var(--bg-surface); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; color: var(--text-muted); }
-.modal-body { padding: 20px 22px; }
-.modal-label { font-size: 0.84rem; font-weight: 700; color: var(--text-muted); margin-bottom: 12px; display: block; }
-.wallet-topup-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
-.btn-nominal-pick { border: 1.5px solid var(--border-color); background: var(--bg-surface); color: var(--text-main); padding: 12px 6px; border-radius: 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
-.btn-nominal-pick.active { border-color: var(--primary); background: #eff6ff; color: var(--primary); }
-.custom-amt-box input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-main); font-size: 0.9rem; font-weight: 600; outline: none; }
-.modal-footer { padding: 14px 22px; border-top: 1px solid var(--border-color); display: flex; gap: 10px; justify-content: flex-end; }
-.toast-popup { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: #1e293b; color: #ffffff; padding: 12px 22px; border-radius: 30px; font-size: 0.86rem; font-weight: 600; display: flex; align-items: center; gap: 10px; z-index: 999; opacity: 0; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+.modal-body { padding: 18px 20px; }
+.modal-label { font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin-bottom: 10px; display: block; }
+.wallet-topup-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 14px; }
+.btn-nominal-pick { border: 1.5px solid var(--border-color); background: var(--bg-surface); color: var(--text-main); padding: 11px 6px; border-radius: 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: all 0.16s; }
+.btn-nominal-pick.active { border-color: var(--primary); background: var(--bg-selected); color: var(--primary); }
+.custom-amt-box input { width: 100%; padding: 11px 14px; border-radius: 12px; border: 1.5px solid var(--border-color); background: var(--bg-surface); color: var(--text-main); font-size: 0.88rem; font-weight: 600; outline: none; }
+.custom-amt-box input:focus { border-color: var(--primary); }
+.modal-footer { padding: 12px 20px; border-top: 1px solid var(--border-color); display: flex; gap: 10px; justify-content: flex-end; }
+.toast-popup { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: #0f172a; color: #ffffff; padding: 11px 20px; border-radius: 30px; font-size: 0.84rem; font-weight: 600; display: flex; align-items: center; gap: 9px; z-index: 999; opacity: 0; pointer-events: none; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25); }
 .toast-popup.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 .toast-popup i { color: #22c55e; }
+
+/* ================= RESPONSIVE BREAKPOINTS ================= */
+@media (max-width: 1400px) {
+    .mockup-grid-8 { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 960px) {
+    .simulator-layout {
+        flex-direction: column-reverse;
+        align-items: center;
+        gap: 24px;
+    }
+    .simulator-sidebar {
+        width: 100%;
+        max-width: 460px;
+    }
+}
+
+@media (max-width: 640px) {
+    .showcase-header { padding: 12px 14px; }
+    .app-viewport { padding: 14px 10px; }
+    .phone-frame {
+        width: min(100%, 390px);
+        height: 760px;
+        border-radius: 38px;
+        padding: 10px;
+    }
+    .phone-screen { border-radius: 28px; }
+    .mockup-grid-8 { grid-template-columns: 1fr; }
+}
     </style>
 </head>
 <body class="theme-light">
-    <!-- Top Showcase Control Bar -->
     <header class="showcase-header">
         <div class="header-brand">
             <a href="../index.html" class="btn-back-hub" title="Kembali ke Index Antigravity">
@@ -1010,7 +1267,7 @@ body {
                 <i class="fa-solid fa-gamepad"></i>
             </div>
             <div>
-                <h1>GamePay & TopUp <span>Dashboard</span></h1>
+                <h1>GamePay &amp; TopUp <span>Dashboard</span></h1>
                 <p class="tagline">Mobile App Mockup Implementation &bull; 8 Screens</p>
             </div>
         </div>
@@ -1026,58 +1283,57 @@ body {
             </div>
 
             <div class="action-tools">
-                <button class="tool-btn" id="btnThemeToggle" onclick="toggleDarkMode()" title="Toggle Dark/Light Mode">
-                    <i class="fa-solid fa-moon"></i>
+                <button class="tool-btn" id="btnThemeToggle" onclick="toggleDarkMode()" title="Toggle Dark/Light Mode" aria-label="Toggle Dark/Light Mode">
+                    <i class="fa-solid fa-moon" id="themeIcon"></i>
                 </button>
-                <button class="tool-btn" id="btnResetData" onclick="resetAppData()" title="Reset Saldo & Data">
+                <button class="tool-btn" id="btnResetData" onclick="resetAppData()" title="Reset Saldo & Data" aria-label="Reset Data">
                     <i class="fa-solid fa-rotate-right"></i>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- MAIN CONTAINER -->
     <main class="app-viewport">
         <!-- MODE 1: INTERACTIVE SIMULATOR -->
         <section id="interactiveContainer" class="simulator-layout">
             <aside class="simulator-sidebar">
                 <div class="sidebar-card">
                     <h3><i class="fa-solid fa-compass"></i> Navigasi Layar</h3>
-                    <p class="desc">Klik layar untuk langsung menuju halaman tersebut:</p>
+                    <p class="desc">Klik layar atau tekan tombol angka 1–8 untuk berpindah halaman:</p>
                     <div class="screen-picker-grid">
                         <button class="screen-chip active" id="chip-screen-beranda" onclick="navigateToScreen('screen-beranda')">
-                            <span class="chip-num">1</span> <i class="fa-solid fa-house"></i> Beranda
+                            <span class="chip-num">01</span> Beranda
                         </button>
                         <button class="screen-chip" id="chip-screen-pilih-game" onclick="navigateToScreen('screen-pilih-game')">
-                            <span class="chip-num">2</span> <i class="fa-solid fa-gamepad"></i> Pilih Game
+                            <span class="chip-num">02</span> Pilih Game
                         </button>
                         <button class="screen-chip" id="chip-screen-topup-detail" onclick="navigateToScreen('screen-topup-detail')">
-                            <span class="chip-num">3</span> <i class="fa-solid fa-gem"></i> Top Up Nominal
+                            <span class="chip-num">03</span> Nominal
                         </button>
                         <button class="screen-chip" id="chip-screen-checkout" onclick="navigateToScreen('screen-checkout')">
-                            <span class="chip-num">4</span> <i class="fa-solid fa-credit-card"></i> Checkout
+                            <span class="chip-num">04</span> Checkout
                         </button>
                         <button class="screen-chip" id="chip-screen-success" onclick="navigateToScreen('screen-success')">
-                            <span class="chip-num">5</span> <i class="fa-solid fa-circle-check"></i> Top Up Berhasil
+                            <span class="chip-num">05</span> Berhasil
                         </button>
                         <button class="screen-chip" id="chip-screen-riwayat" onclick="navigateToScreen('screen-riwayat')">
-                            <span class="chip-num">6</span> <i class="fa-solid fa-clock-rotate-left"></i> Riwayat
+                            <span class="chip-num">06</span> Riwayat
                         </button>
                         <button class="screen-chip" id="chip-screen-promo" onclick="navigateToScreen('screen-promo')">
-                            <span class="chip-num">7</span> <i class="fa-solid fa-ticket"></i> Promo & Voucher
+                            <span class="chip-num">07</span> Promo
                         </button>
                         <button class="screen-chip" id="chip-screen-akun" onclick="navigateToScreen('screen-akun')">
-                            <span class="chip-num">8</span> <i class="fa-solid fa-user"></i> Akun / Profil
+                            <span class="chip-num">08</span> Profil
                         </button>
                     </div>
                 </div>
 
                 <div class="sidebar-card">
-                    <h3><i class="fa-solid fa-wallet"></i> Saldo & User Akun</h3>
+                    <h3><i class="fa-solid fa-wallet"></i> Saldo &amp; User Akun</h3>
                     <div class="wallet-balance-box">
                         <div class="w-label">Saldo Wallet Saat Ini</div>
                         <div class="w-amount" id="sideWalletBalance">Rp 125.000</div>
-                        <div class="w-bonus"><i class="fa-solid fa-star text-warning"></i> 2.500 Poin Bonus</div>
+                        <div class="w-bonus"><i class="fa-solid fa-star" style="color:#fde047;"></i> <span id="sideBonusPoints">2.500</span> Poin Bonus</div>
                     </div>
                     <div class="balance-actions">
                         <button class="btn-action-small" onclick="quickAddSaldo(50000)">+ Rp 50.000</button>
@@ -1085,19 +1341,24 @@ body {
                     </div>
                 </div>
 
-                <div class="sidebar-card flow-guide">
-                    <h3><i class="fa-solid fa-wand-magic-sparkles"></i> Alur Demo Transaksi</h3>
-                    <ol class="flow-steps">
-                        <li>Pilih <strong>Mobile Legends</strong> di Beranda</li>
-                        <li>Pilih <strong>86 Diamond</strong> (Rp 20.000)</li>
-                        <li>Klik <strong>Lanjutkan</strong> ke Checkout</li>
-                        <li>Pilih metode pembayaran <strong>Saldo Wallet</strong></li>
-                        <li>Klik <strong>Bayar Sekarang</strong> & nikmati animasinya!</li>
-                    </ol>
-                </div>
+                <details class="sidebar-card flow-guide">
+                    <summary>
+                        <span><i class="fa-solid fa-wand-magic-sparkles" style="margin-right:6px;color:var(--primary);"></i> Alur Demo Transaksi</span>
+                        <i class="fa-solid fa-chevron-down flow-chev"></i>
+                    </summary>
+                    <div class="flow-body">
+                        <ol class="flow-steps">
+                            <li>Pilih <strong>Mobile Legends</strong> di Beranda</li>
+                            <li>Masukkan ID &amp; pilih <strong>86 Diamond</strong> (Rp 20.000)</li>
+                            <li>Klik <strong>Lanjutkan</strong> ke Checkout</li>
+                            <li>Coba kode promo <strong>EWL2000</strong> atau <strong>TOPUP20</strong></li>
+                            <li>Klik <strong>Bayar Sekarang</strong> &amp; lihat struk + poin bonus!</li>
+                        </ol>
+                        <div class="kbd-hint">Shortcut: tekan <kbd>1</kbd>–<kbd>8</kbd> untuk pindah layar cepat.</div>
+                    </div>
+                </details>
             </aside>
 
-            <!-- Center Phone Simulator Frame -->
             <div class="phone-wrapper">
                 <div class="phone-frame">
                     <div class="phone-notch">
@@ -1107,7 +1368,7 @@ body {
 
                     <div class="phone-screen" id="phoneScreen">
                         <div class="status-bar">
-                            <span class="time" id="liveTime">9:41</span>
+                            <span class="time" id="liveTime">09:41</span>
                             <div class="status-icons">
                                 <i class="fa-solid fa-signal"></i>
                                 <i class="fa-solid fa-wifi"></i>
@@ -1120,10 +1381,10 @@ body {
                             <div class="screen-content scrollable">
                                 <div class="home-header">
                                     <div class="user-greeting">
-                                        <h2>Halo, Andi <span class="wave">👋</span></h2>
+                                        <h2>Halo, Andi <span>👋</span></h2>
                                         <p>Selamat datang kembali</p>
                                     </div>
-                                    <button class="btn-icon-circle notif-btn" onclick="showToast('Tidak ada notifikasi baru')">
+                                    <button class="btn-icon-circle" onclick="showToast('Promo aktif: pakai kode EWL2000 untuk diskon Rp 2.000!')" aria-label="Notifikasi">
                                         <i class="fa-regular fa-bell"></i>
                                         <span class="notif-badge"></span>
                                     </button>
@@ -1134,11 +1395,11 @@ body {
                                         <span class="saldo-title">Saldo</span>
                                         <h3 class="saldo-val" id="cardSaldoHome">Rp 125.000</h3>
                                         <div class="bonus-pill">
-                                            <span class="coin-icon">⭐</span>
-                                            <span class="bonus-num">2.500</span>
+                                            <span>⭐</span>
+                                            <span id="homeBonusPoints">2.500</span> Poin
                                         </div>
                                     </div>
-                                    <button class="saldo-add-btn" onclick="openTopupWalletModal()" title="Tambah Saldo">
+                                    <button class="saldo-add-btn" onclick="openTopupWalletModal()" title="Tambah Saldo" aria-label="Tambah Saldo">
                                         <i class="fa-solid fa-plus"></i>
                                     </button>
                                 </div>
@@ -1156,7 +1417,7 @@ body {
                                         <div class="action-icon-circle orange-icon"><i class="fa-solid fa-tags"></i></div>
                                         <span>Promo</span>
                                     </div>
-                                    <div class="action-item" onclick="showToast('Customer Service 24/7 siap membantu')">
+                                    <div class="action-item" onclick="showToast('Customer Service 24/7 siap membantu di live chat')">
                                         <div class="action-icon-circle teal-icon"><i class="fa-solid fa-headset"></i></div>
                                         <span>Bantuan</span>
                                     </div>
@@ -1206,7 +1467,7 @@ body {
                         <!-- SCREEN 2: PILIH GAME -->
                         <div class="app-screen" id="screen-pilih-game">
                             <div class="screen-header">
-                                <button class="btn-icon-back" onclick="navigateToScreen('screen-beranda')"><i class="fa-solid fa-chevron-left"></i></button>
+                                <button class="btn-icon-back" onclick="navigateToScreen('screen-beranda')" aria-label="Kembali"><i class="fa-solid fa-chevron-left"></i></button>
                                 <h3 class="header-title">Pilih Game</h3>
                                 <div class="header-spacer"></div>
                             </div>
@@ -1214,7 +1475,7 @@ body {
                             <div class="screen-content scrollable">
                                 <div class="search-box">
                                     <i class="fa-solid fa-magnifying-glass"></i>
-                                    <input type="text" placeholder="Cari game favoritmu..." oninput="filterGameList(this.value)">
+                                    <input type="text" id="gameSearchInput" placeholder="Cari game favoritmu..." oninput="filterGameList(this.value)">
                                 </div>
 
                                 <div class="game-list-container" id="gameListItems">
@@ -1259,13 +1520,24 @@ body {
                                         <i class="fa-solid fa-chevron-right arrow-icon"></i>
                                     </div>
                                 </div>
+                                <div id="gameEmptyState" class="empty-state hidden">
+                                    <i class="fa-solid fa-gamepad"></i>
+                                    <p>Game tidak ditemukan</p>
+                                </div>
+                            </div>
+
+                            <div class="bottom-nav">
+                                <button class="nav-item" onclick="navigateToScreen('screen-beranda')"><i class="fa-solid fa-house"></i><span>Beranda</span></button>
+                                <button class="nav-item active" onclick="navigateToScreen('screen-pilih-game')"><i class="fa-solid fa-gamepad"></i><span>Games</span></button>
+                                <button class="nav-item" onclick="navigateToScreen('screen-riwayat')"><i class="fa-solid fa-receipt"></i><span>Transaksi</span></button>
+                                <button class="nav-item" onclick="navigateToScreen('screen-akun')"><i class="fa-solid fa-user"></i><span>Akun</span></button>
                             </div>
                         </div>
 
                         <!-- SCREEN 3: TOP UP DETAIL -->
                         <div class="app-screen" id="screen-topup-detail">
                             <div class="screen-header">
-                                <button class="btn-icon-back" onclick="navigateToScreen('screen-pilih-game')"><i class="fa-solid fa-chevron-left"></i></button>
+                                <button class="btn-icon-back" onclick="navigateToScreen('screen-pilih-game')" aria-label="Kembali"><i class="fa-solid fa-chevron-left"></i></button>
                                 <div class="header-game-title">
                                     <span class="mini-logo ml-thumb" id="detailHeaderLogo"><span class="logo-ml-text">ML</span></span>
                                     <h3 class="header-title" id="detailGameTitle">Mobile Legends</h3>
@@ -1291,70 +1563,41 @@ body {
                                         <div class="input-field-wrapper">
                                             <input type="text" id="inputUserId" value="123456789" placeholder="User ID">
                                         </div>
-                                        <div class="input-field-wrapper zone-field">
-                                            <input type="text" id="inputZoneId" value="9876" placeholder="(Zone ID)">
+                                        <div class="input-field-wrapper zone-field" id="zoneFieldWrap">
+                                            <input type="text" id="inputZoneId" value="9876" placeholder="Zone ID">
                                         </div>
                                     </div>
-                                    <p class="input-hint"><i class="fa-solid fa-circle-info"></i> Contoh: 123456789 (9876)</p>
+                                    <p class="input-hint" id="idInputHint"><i class="fa-solid fa-circle-info"></i> Contoh: 123456789 (9876)</p>
                                 </div>
 
                                 <div class="card-section">
                                     <label class="section-label">Pilih Nominal</label>
                                     <div class="nominal-grid" id="nominalGridContainer">
-                                        <div class="nominal-card selected" onclick="selectNominal(this, '86 Diamond', 20000)">
-                                            <div class="nom-icon"><i class="fa-solid fa-gem"></i> 86</div>
-                                            <div class="nom-price">Rp 20.000</div>
-                                            <div class="check-badge"><i class="fa-solid fa-check"></i></div>
-                                        </div>
-                                        <div class="nominal-card" onclick="selectNominal(this, '172 Diamond', 40000)">
-                                            <div class="nom-icon"><i class="fa-solid fa-gem"></i> 172</div>
-                                            <div class="nom-price">Rp 40.000</div>
-                                            <div class="check-badge"><i class="fa-solid fa-check"></i></div>
-                                        </div>
-                                        <div class="nominal-card" onclick="selectNominal(this, '257 Diamond', 60000)">
-                                            <div class="nom-icon"><i class="fa-solid fa-gem"></i> 257</div>
-                                            <div class="nom-price">Rp 60.000</div>
-                                            <div class="check-badge"><i class="fa-solid fa-check"></i></div>
-                                        </div>
-                                        <div class="nominal-card" onclick="selectNominal(this, '514 Diamond', 100000)">
-                                            <div class="nom-icon"><i class="fa-solid fa-gem"></i> 514</div>
-                                            <div class="nom-price">Rp 100.000</div>
-                                            <div class="check-badge"><i class="fa-solid fa-check"></i></div>
-                                        </div>
-                                        <div class="nominal-card" onclick="selectNominal(this, '1003 Diamond', 190000)">
-                                            <div class="nom-icon"><i class="fa-solid fa-gem"></i> 1003</div>
-                                            <div class="nom-price">Rp 190.000</div>
-                                            <div class="check-badge"><i class="fa-solid fa-check"></i></div>
-                                        </div>
-                                        <div class="nominal-card" onclick="selectNominal(this, '2010 Diamond', 380000)">
-                                            <div class="nom-icon"><i class="fa-solid fa-gem"></i> 2010</div>
-                                            <div class="nom-price">Rp 380.000</div>
-                                            <div class="check-badge"><i class="fa-solid fa-check"></i></div>
-                                        </div>
+                                        <!-- Rendered dynamically -->
                                     </div>
 
-                                    <div class="special-pass-card" onclick="selectNominal(this, 'Twilight Pass', 110000)">
+                                    <div class="special-pass-card" id="specialPassCard" onclick="selectNominal(this, 'Twilight Pass', 110000)">
                                         <div class="pass-left">
                                             <div class="pass-badge-icon"><i class="fa-solid fa-crown"></i></div>
                                             <div>
-                                                <h4>Twilight Pass</h4>
-                                                <p>Dapatkan skin & benefit eksklusif</p>
+                                                <h4 id="specialPassTitle">Twilight Pass</h4>
+                                                <p id="specialPassDesc">Dapatkan skin &amp; benefit eksklusif</p>
                                             </div>
                                         </div>
-                                        <div class="pass-price">Rp 110.000</div>
+                                        <div class="pass-price" id="specialPassPrice">Rp 110.000</div>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="bottom-action-bar">
-                                <button class="btn-primary-blue w-full" onclick="proceedToCheckout()">Lanjutkan</button>
+                                <button class="btn-primary-blue w-full" onclick="proceedToCheckout()">Lanjutkan ke Checkout</button>
                             </div>
                         </div>
 
                         <!-- SCREEN 4: CHECKOUT -->
                         <div class="app-screen" id="screen-checkout">
                             <div class="screen-header">
-                                <button class="btn-icon-back" onclick="navigateToScreen('screen-topup-detail')"><i class="fa-solid fa-chevron-left"></i></button>
+                                <button class="btn-icon-back" onclick="navigateToScreen('screen-topup-detail')" aria-label="Kembali"><i class="fa-solid fa-chevron-left"></i></button>
                                 <h3 class="header-title">Checkout</h3>
                                 <div class="header-spacer"></div>
                             </div>
@@ -1375,10 +1618,22 @@ body {
                                 <div class="card-checkout-info">
                                     <div class="id-row-copy">
                                         <div>
-                                            <span class="sub-label">ID Game</span>
+                                            <span class="sub-label">ID Game Tujuan</span>
                                             <div class="id-value" id="checkoutIdValue">123456789 (9876)</div>
                                         </div>
-                                        <button class="btn-copy-id" onclick="copyText('123456789 (9876)')"><i class="fa-regular fa-copy"></i></button>
+                                        <button class="btn-copy-id" onclick="copyCurrentCheckoutId()" aria-label="Salin ID Game"><i class="fa-regular fa-copy"></i></button>
+                                    </div>
+                                </div>
+
+                                <div class="card-checkout-info">
+                                    <h4 class="card-heading">Kode Promo / Voucher</h4>
+                                    <div class="voucher-apply-row">
+                                        <input type="text" id="voucherInput" placeholder="TOPUP20 / CASH10 / EWL2000">
+                                        <button class="btn-apply-voucher" onclick="applyVoucherFromInput()">Pakai</button>
+                                    </div>
+                                    <div id="voucherAppliedTag" class="voucher-applied-tag hidden">
+                                        <span id="voucherAppliedText">Voucher aktif</span>
+                                        <button type="button" onclick="removeVoucher()">Hapus</button>
                                     </div>
                                 </div>
 
@@ -1404,6 +1659,12 @@ body {
                                             <div class="custom-radio"></div>
                                         </label>
                                         <label class="pay-method-item">
+                                            <input type="radio" name="payMethod" value="qris" onchange="changePayMethod(this)">
+                                            <div class="pay-icon qris-icon"><i class="fa-solid fa-qrcode"></i></div>
+                                            <div class="pay-info"><div class="pay-name">QRIS</div><div class="pay-extra">Semua Bank &amp; E-Wallet</div></div>
+                                            <div class="custom-radio"></div>
+                                        </label>
+                                        <label class="pay-method-item">
                                             <input type="radio" name="payMethod" value="retail" onchange="changePayMethod(this)">
                                             <div class="pay-icon retail-icon"><i class="fa-solid fa-store"></i></div>
                                             <div class="pay-info"><div class="pay-name">Alfamart / Indomaret</div><div class="pay-extra">Gerai Terdekat</div></div>
@@ -1415,12 +1676,6 @@ body {
                                             <div class="pay-info"><div class="pay-name">Pulsa</div><div class="pay-extra">Telkomsel, Indosat, XL, Tri</div></div>
                                             <div class="custom-radio"></div>
                                         </label>
-                                        <label class="pay-method-item">
-                                            <input type="radio" name="payMethod" value="qris" onchange="changePayMethod(this)">
-                                            <div class="pay-icon qris-icon"><i class="fa-solid fa-qrcode"></i></div>
-                                            <div class="pay-info"><div class="pay-name">QRIS</div><div class="pay-extra">Semua Bank & E-Wallet</div></div>
-                                            <div class="custom-radio"></div>
-                                        </label>
                                     </div>
                                 </div>
                             </div>
@@ -1428,9 +1683,12 @@ body {
                             <div class="checkout-footer-bar">
                                 <div class="total-box">
                                     <span>Total Pembayaran</span>
-                                    <h3 id="checkoutTotalBottom">Rp 20.000</h3>
+                                    <div>
+                                        <span id="checkoutStrikePrice" class="total-strike hidden"></span>
+                                        <h3 id="checkoutTotalBottom" style="display:inline;">Rp 20.000</h3>
+                                    </div>
                                 </div>
-                                <button class="btn-primary-blue" onclick="processPayment()">
+                                <button class="btn-primary-blue" id="btnPayNow" onclick="processPayment()">
                                     <i class="fa-solid fa-lock"></i> Bayar Sekarang
                                 </button>
                             </div>
@@ -1463,11 +1721,14 @@ body {
                                     <div class="receipt-divider"></div>
                                     <div class="receipt-detail-list">
                                         <div class="r-row"><span class="r-lbl">ID Game</span><span class="r-val" id="receiptIdGame">123456789 (9876)</span></div>
+                                        <div class="r-row"><span class="r-lbl">Metode</span><span class="r-val" id="receiptPayMethod">Saldo Wallet</span></div>
                                         <div class="r-row"><span class="r-lbl">Waktu</span><span class="r-val" id="receiptTime">20 Mei 2024, 09:41</span></div>
-                                        <div class="r-row"><span class="r-lbl">Order ID</span><span class="r-val" id="receiptOrderId">ML20240520094121</span></div>
+                                        <div class="r-row"><span class="r-lbl">Order ID</span><span class="r-val" id="receiptOrderId">ML202405200941</span></div>
+                                        <div class="r-row hidden" id="receiptDiscountRow"><span class="r-lbl">Diskon Promo</span><span class="r-val" style="color:var(--success);" id="receiptDiscountVal">-Rp 0</span></div>
+                                        <div class="r-row"><span class="r-lbl">Poin Bonus</span><span class="r-val" style="color:var(--warning);" id="receiptPointsVal">+200 Poin</span></div>
                                     </div>
                                     <div class="receipt-divider"></div>
-                                    <div class="r-row"><span class="r-lbl">Total</span><span class="r-val-total" id="receiptTotalVal">Rp 20.000</span></div>
+                                    <div class="r-row"><span class="r-lbl">Total Bayar</span><span class="r-val-total" id="receiptTotalVal">Rp 20.000</span></div>
                                 </div>
 
                                 <button class="btn-primary-blue w-full mb-10" onclick="navigateToScreen('screen-beranda')">Kembali ke Beranda</button>
@@ -1478,7 +1739,7 @@ body {
                         <!-- SCREEN 6: RIWAYAT -->
                         <div class="app-screen" id="screen-riwayat">
                             <div class="screen-header">
-                                <button class="btn-icon-back" onclick="navigateToScreen('screen-beranda')"><i class="fa-solid fa-chevron-left"></i></button>
+                                <button class="btn-icon-back" onclick="navigateToScreen('screen-beranda')" aria-label="Kembali"><i class="fa-solid fa-chevron-left"></i></button>
                                 <h3 class="header-title">Riwayat Transaksi</h3>
                                 <div class="header-spacer"></div>
                             </div>
@@ -1487,13 +1748,11 @@ body {
                                 <div class="filter-tab-bar">
                                     <button class="tab-chip active" onclick="filterHistory('semua', this)">Semua</button>
                                     <button class="tab-chip" onclick="filterHistory('topup', this)">Top Up</button>
-                                    <button class="tab-chip" onclick="filterHistory('pembayaran', this)">Pembayaran</button>
+                                    <button class="tab-chip" onclick="filterHistory('pembayaran', this)">Gagal</button>
                                     <button class="tab-chip" onclick="filterHistory('refund', this)">Refund</button>
                                 </div>
 
-                                <div class="history-list" id="historyListContainer">
-                                    <!-- Populated dynamically -->
-                                </div>
+                                <div class="history-list" id="historyListContainer"></div>
                             </div>
 
                             <div class="bottom-nav">
@@ -1507,8 +1766,8 @@ body {
                         <!-- SCREEN 7: PROMO -->
                         <div class="app-screen" id="screen-promo">
                             <div class="screen-header">
-                                <button class="btn-icon-back" onclick="navigateToScreen('screen-beranda')"><i class="fa-solid fa-chevron-left"></i></button>
-                                <h3 class="header-title">Promo</h3>
+                                <button class="btn-icon-back" onclick="navigateToScreen('screen-beranda')" aria-label="Kembali"><i class="fa-solid fa-chevron-left"></i></button>
+                                <h3 class="header-title">Promo &amp; Voucher</h3>
                                 <div class="header-spacer"></div>
                             </div>
 
@@ -1520,7 +1779,7 @@ body {
                                         <div class="discount-big">20%</div>
                                         <p class="promo-freq">Setiap Hari</p>
                                     </div>
-                                    <div class="promo-hero-graphic">
+                                    <div>
                                         <i class="fa-solid fa-gift gift-main"></i>
                                     </div>
                                 </div>
@@ -1530,28 +1789,37 @@ body {
                                         <div class="v-icon purple-v-icon"><i class="fa-solid fa-percent"></i></div>
                                         <div class="v-details">
                                             <h4>Diskon 20% Top Up</h4>
-                                            <p>Minimal transaksi Rp 100.000</p>
+                                            <p>Min. transaksi Rp 100.000 (maks. Rp 40.000)</p>
                                             <div class="v-code-label">KODE: <strong>TOPUP20</strong></div>
                                         </div>
-                                        <button class="btn-salin" onclick="copyVoucher('TOPUP20')">Salin</button>
+                                        <div class="v-actions">
+                                            <button class="btn-salin" onclick="copyVoucher('TOPUP20')">Salin</button>
+                                            <button class="btn-pakai" onclick="useVoucherDirectly('TOPUP20')">Pakai</button>
+                                        </div>
                                     </div>
                                     <div class="voucher-card">
-                                        <div class="v-icon green-v-icon"><span style="font-weight:900;">S</span></div>
+                                        <div class="v-icon green-v-icon"><i class="fa-solid fa-coins"></i></div>
                                         <div class="v-details">
-                                            <h4>Cashback 10%</h4>
-                                            <p>Maksimal cashback Rp 10.000</p>
+                                            <h4>Cashback 10% Poin</h4>
+                                            <p>Ekstra poin bonus hingga 10.000 poin</p>
                                             <div class="v-code-label">KODE: <strong>CASH10</strong></div>
                                         </div>
-                                        <button class="btn-salin" onclick="copyVoucher('CASH10')">Salin</button>
+                                        <div class="v-actions">
+                                            <button class="btn-salin" onclick="copyVoucher('CASH10')">Salin</button>
+                                            <button class="btn-pakai" onclick="useVoucherDirectly('CASH10')">Pakai</button>
+                                        </div>
                                     </div>
                                     <div class="voucher-card">
                                         <div class="v-icon violet-v-icon"><i class="fa-solid fa-wallet"></i></div>
                                         <div class="v-details">
-                                            <h4>Promo E-Wallet</h4>
+                                            <h4>Potongan Langsung</h4>
                                             <p>Diskon Rp 2.000 &bull; Min. Rp 20.000</p>
                                             <div class="v-code-label">KODE: <strong>EWL2000</strong></div>
                                         </div>
-                                        <button class="btn-salin" onclick="copyVoucher('EWL2000')">Salin</button>
+                                        <div class="v-actions">
+                                            <button class="btn-salin" onclick="copyVoucher('EWL2000')">Salin</button>
+                                            <button class="btn-pakai" onclick="useVoucherDirectly('EWL2000')">Pakai</button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -1567,16 +1835,16 @@ body {
                         <!-- SCREEN 8: AKUN -->
                         <div class="app-screen" id="screen-akun">
                             <div class="screen-header right-action-only">
-                                <button class="btn-icon-back" onclick="showToast('Pengaturan Akun')"><i class="fa-solid fa-gear"></i></button>
+                                <button class="btn-icon-back" onclick="toggleDarkMode()" title="Ganti Tema"><i class="fa-solid fa-circle-half-stroke"></i></button>
                             </div>
 
                             <div class="screen-content scrollable">
                                 <div class="profile-card">
                                     <div class="avatar-circle"><i class="fa-solid fa-user-astronaut"></i></div>
                                     <h3 class="profile-name">Andi Pratama</h3>
-                                    <p class="profile-phone" style="font-size:0.78rem;color:var(--text-muted);">0812 3456 7890</p>
-                                    <p class="profile-email" style="font-size:0.74rem;color:var(--text-light);margin-bottom:8px;">andi.pratama@email.com</p>
-                                    <div class="member-badge"><i class="fa-solid fa-shield"></i> Member Silver</div>
+                                    <p style="font-size:0.78rem;color:var(--text-muted);">0812 3456 7890</p>
+                                    <p style="font-size:0.74rem;color:var(--text-light);margin-bottom:8px;">andi.pratama@email.com</p>
+                                    <div class="member-badge"><i class="fa-solid fa-shield" style="color:var(--primary);"></i> Member Silver &bull; <span id="profilePointsBadge">2.500</span> Poin</div>
                                 </div>
 
                                 <div class="profile-saldo-card">
@@ -1584,16 +1852,15 @@ body {
                                         <span style="font-size:0.76rem;opacity:0.85;">Saldo Wallet</span>
                                         <h3 id="cardSaldoAkun">Rp 125.000</h3>
                                     </div>
-                                    <button class="ps-add-btn" onclick="openTopupWalletModal()"><i class="fa-solid fa-plus"></i></button>
+                                    <button class="ps-add-btn" onclick="openTopupWalletModal()" aria-label="Isi Saldo"><i class="fa-solid fa-plus"></i></button>
                                 </div>
 
                                 <div class="profile-menu-list">
-                                    <div class="profile-menu-item" onclick="showToast('Buka Akun Saya')"><div class="p-icon-wrap"><i class="fa-solid fa-user"></i></div><span>Akun Saya</span><i class="fa-solid fa-chevron-right arrow-icon"></i></div>
-                                    <div class="profile-menu-item" onclick="showToast('Buka Keamanan Akun')"><div class="p-icon-wrap"><i class="fa-solid fa-shield-halved"></i></div><span>Keamanan Akun</span><i class="fa-solid fa-chevron-right arrow-icon"></i></div>
-                                    <div class="profile-menu-item" onclick="showToast('Buka Metode Pembayaran')"><div class="p-icon-wrap"><i class="fa-solid fa-credit-card"></i></div><span>Metode Pembayaran</span><i class="fa-solid fa-chevron-right arrow-icon"></i></div>
-                                    <div class="profile-menu-item" onclick="showToast('Buka Alamat Saya')"><div class="p-icon-wrap"><i class="fa-solid fa-location-dot"></i></div><span>Alamat Saya</span><i class="fa-solid fa-chevron-right arrow-icon"></i></div>
-                                    <div class="profile-menu-item" onclick="showToast('Buka Notifikasi')"><div class="p-icon-wrap"><i class="fa-solid fa-bell"></i></div><span>Notifikasi</span><i class="fa-solid fa-chevron-right arrow-icon"></i></div>
-                                    <div class="profile-menu-item logout-item" onclick="confirmLogout()"><div class="p-icon-wrap logout-icon"><i class="fa-solid fa-arrow-right-from-bracket"></i></div><span>Keluar</span></div>
+                                    <div class="profile-menu-item" onclick="showToast('Profil akun terverifikasi (KYC Silver)')"><div class="p-icon-wrap"><i class="fa-solid fa-user"></i></div><span>Akun Saya</span><i class="fa-solid fa-chevron-right arrow-icon"></i></div>
+                                    <div class="profile-menu-item" onclick="showToast('Keamanan PIN & 2FA aktif')"><div class="p-icon-wrap"><i class="fa-solid fa-shield-halved"></i></div><span>Keamanan Akun</span><i class="fa-solid fa-chevron-right arrow-icon"></i></div>
+                                    <div class="profile-menu-item" onclick="navigateToScreen('screen-checkout')"><div class="p-icon-wrap"><i class="fa-solid fa-credit-card"></i></div><span>Metode Pembayaran</span><i class="fa-solid fa-chevron-right arrow-icon"></i></div>
+                                    <div class="profile-menu-item" onclick="navigateToScreen('screen-promo')"><div class="p-icon-wrap"><i class="fa-solid fa-ticket"></i></div><span>Voucher Saya</span><i class="fa-solid fa-chevron-right arrow-icon"></i></div>
+                                    <div class="profile-menu-item logout-item" onclick="openLogoutModal()"><div class="p-icon-wrap logout-icon"><i class="fa-solid fa-arrow-right-from-bracket"></i></div><span>Keluar</span></div>
                                 </div>
                             </div>
 
@@ -1614,31 +1881,31 @@ body {
         <section id="galleryContainer" class="gallery-layout hidden">
             <div class="gallery-intro-bar">
                 <div>
-                    <h2 style="font-size:1.25rem;font-weight:800;"><i class="fa-solid fa-layer-group"></i> 8 Layar Mockup Dashboard & Transaksi</h2>
-                    <p style="font-size:0.85rem;color:var(--text-muted);margin-top:4px;">Tampilan berdampingan dari seluruh layar antarmuka aplikasi sesuai dengan desain mockup asli.</p>
+                    <h2 style="font-size:1.2rem;font-weight:800;"><i class="fa-solid fa-layer-group" style="color:var(--primary);"></i> 8 Layar Mockup Dashboard &amp; Transaksi</h2>
+                    <p style="font-size:0.84rem;color:var(--text-muted);margin-top:4px;">Klik salah satu mockup di bawah untuk langsung membuka layar tersebut di mode Interaktif Simulator.</p>
                 </div>
                 <span class="badge-count">8 Layar Lengkap</span>
             </div>
 
             <div class="mockup-grid-8">
-                <div class="mockup-column"><div class="screen-label-tag">1. Beranda (Home)</div><div class="static-phone-frame" id="mock-screen-1"></div></div>
-                <div class="mockup-column"><div class="screen-label-tag">2. Pilih Game</div><div class="static-phone-frame" id="mock-screen-2"></div></div>
-                <div class="mockup-column"><div class="screen-label-tag">3. Top Up Diamond</div><div class="static-phone-frame" id="mock-screen-3"></div></div>
-                <div class="mockup-column"><div class="screen-label-tag">4. Checkout</div><div class="static-phone-frame" id="mock-screen-4"></div></div>
-                <div class="mockup-column"><div class="screen-label-tag">5. Top Up Berhasil</div><div class="static-phone-frame" id="mock-screen-5"></div></div>
-                <div class="mockup-column"><div class="screen-label-tag">6. Riwayat Transaksi</div><div class="static-phone-frame" id="mock-screen-6"></div></div>
-                <div class="mockup-column"><div class="screen-label-tag">7. Promo & Voucher</div><div class="static-phone-frame" id="mock-screen-7"></div></div>
-                <div class="mockup-column"><div class="screen-label-tag">8. Akun & Profil</div><div class="static-phone-frame" id="mock-screen-8"></div></div>
+                <div class="mockup-column"><button type="button" class="screen-label-tag" onclick="openScreenFromGallery('screen-beranda')">1. Beranda (Home)</button><div class="static-phone-frame" id="mock-screen-1" onclick="openScreenFromGallery('screen-beranda')"></div></div>
+                <div class="mockup-column"><button type="button" class="screen-label-tag" onclick="openScreenFromGallery('screen-pilih-game')">2. Pilih Game</button><div class="static-phone-frame" id="mock-screen-2" onclick="openScreenFromGallery('screen-pilih-game')"></div></div>
+                <div class="mockup-column"><button type="button" class="screen-label-tag" onclick="openScreenFromGallery('screen-topup-detail')">3. Top Up Nominal</button><div class="static-phone-frame" id="mock-screen-3" onclick="openScreenFromGallery('screen-topup-detail')"></div></div>
+                <div class="mockup-column"><button type="button" class="screen-label-tag" onclick="openScreenFromGallery('screen-checkout')">4. Checkout</button><div class="static-phone-frame" id="mock-screen-4" onclick="openScreenFromGallery('screen-checkout')"></div></div>
+                <div class="mockup-column"><button type="button" class="screen-label-tag" onclick="openScreenFromGallery('screen-success')">5. Top Up Berhasil</button><div class="static-phone-frame" id="mock-screen-5" onclick="openScreenFromGallery('screen-success')"></div></div>
+                <div class="mockup-column"><button type="button" class="screen-label-tag" onclick="openScreenFromGallery('screen-riwayat')">6. Riwayat Transaksi</button><div class="static-phone-frame" id="mock-screen-6" onclick="openScreenFromGallery('screen-riwayat')"></div></div>
+                <div class="mockup-column"><button type="button" class="screen-label-tag" onclick="openScreenFromGallery('screen-promo')">7. Promo &amp; Voucher</button><div class="static-phone-frame" id="mock-screen-7" onclick="openScreenFromGallery('screen-promo')"></div></div>
+                <div class="mockup-column"><button type="button" class="screen-label-tag" onclick="openScreenFromGallery('screen-akun')">8. Akun &amp; Profil</button><div class="static-phone-frame" id="mock-screen-8" onclick="openScreenFromGallery('screen-akun')"></div></div>
             </div>
         </section>
     </main>
 
-    <!-- Top Up Wallet Dialog Modal -->
-    <div class="modal-backdrop" id="topupWalletModal">
+    <!-- Top Up Wallet Modal -->
+    <div class="modal-backdrop" id="topupWalletModal" onclick="if(event.target===this) closeTopupWalletModal()">
         <div class="modal-dialog">
             <div class="modal-header">
-                <h3 style="font-size:1.05rem;font-weight:700;"><i class="fa-solid fa-wallet text-primary"></i> Isi Saldo Wallet</h3>
-                <button class="btn-close-modal" onclick="closeTopupWalletModal()"><i class="fa-solid fa-xmark"></i></button>
+                <h3 style="font-size:1rem;font-weight:700;"><i class="fa-solid fa-wallet" style="color:var(--primary);"></i> Isi Saldo Wallet</h3>
+                <button class="btn-close-modal" onclick="closeTopupWalletModal()" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="modal-body">
                 <label class="modal-label">Pilih Nominal Top Up Saldo:</label>
@@ -1651,7 +1918,7 @@ body {
                     <button class="btn-nominal-pick" onclick="pickWalletAmount(1000000, this)">Rp 1.000.000</button>
                 </div>
                 <div class="custom-amt-box">
-                    <input type="number" id="customWalletAmt" placeholder="Atau ketik nominal custom..." oninput="clearPickedAmount()">
+                    <input type="number" id="customWalletAmt" min="10000" step="5000" placeholder="Atau ketik nominal custom (min. 10.000)..." oninput="clearPickedAmount()">
                 </div>
             </div>
             <div class="modal-footer">
@@ -1661,56 +1928,158 @@ body {
         </div>
     </div>
 
-    <!-- Toast Notification -->
-    <div class="toast-popup" id="toastBox">
+    <!-- Logout Confirmation Modal -->
+    <div class="modal-backdrop" id="logoutModal" onclick="if(event.target===this) closeLogoutModal()">
+        <div class="modal-dialog" style="max-width:360px;">
+            <div class="modal-header">
+                <h3 style="font-size:1rem;font-weight:700;">Keluar dari Akun?</h3>
+                <button class="btn-close-modal" onclick="closeLogoutModal()" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size:0.84rem;color:var(--text-muted);line-height:1.5;">Sesi demo Andi Pratama akan dikembalikan ke Beranda. Data saldo lokal tetap tersimpan sampai Anda menekan tombol Reset.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary-white" onclick="closeLogoutModal()">Batal</button>
+                <button class="btn-primary-blue" style="background:var(--danger);" onclick="confirmLogoutAction()">Keluar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-popup" id="toastBox" role="status" aria-live="polite">
         <i class="fa-solid fa-circle-check" id="toastIcon"></i>
         <span id="toastMsg">Tindakan berhasil</span>
     </div>
 
     <script>
+const STORAGE_KEY = 'gamepay_dashboard_state_v2';
+
+const defaultTransactions = [
+    { orderId: 'ML202405200941', game: 'Mobile Legends', item: '86 Diamond', price: 20000, idGame: '123456789 (9876)', payMethod: 'Saldo Wallet', date: '20 Mei 2024, 09:41', status: 'Berhasil', category: 'topup', logoClass: 'ml-thumb', logoContent: '<span class="logo-ml-text">ML</span>' },
+    { orderId: 'FF202405192130', game: 'Free Fire', item: '140 Diamond', price: 20000, idGame: '551902341', payMethod: 'QRIS', date: '19 Mei 2024, 21:30', status: 'Berhasil', category: 'topup', logoClass: 'ff-thumb', logoContent: '<i class="fa-solid fa-fire"></i>' },
+    { orderId: 'PUBG202405191812', game: 'PUBG Mobile', item: '60 UC', price: 15000, idGame: '5129048812', payMethod: 'E-Wallet', date: '19 Mei 2024, 18:12', status: 'Berhasil', category: 'topup', logoClass: 'pubg-thumb', logoContent: '<span class="logo-pubg-text">PUBG</span>' },
+    { orderId: 'GI202405181645', game: 'Genshin Impact', item: '60 Genesis Crystal', price: 16000, idGame: '801928374 (Asia)', payMethod: 'Saldo Wallet', date: '18 Mei 2024, 16:45', status: 'Berhasil', category: 'topup', logoClass: 'genshin-thumb', logoContent: '<i class="fa-solid fa-wand-magic-sparkles"></i>' },
+    { orderId: 'ML202405171021', game: 'Mobile Legends', item: '172 Diamond', price: 40000, idGame: '123456789 (9876)', payMethod: 'Transfer Bank', date: '17 Mei 2024, 10:21', status: 'Gagal', category: 'pembayaran', logoClass: 'ml-thumb', logoContent: '<span class="logo-ml-text">ML</span>' }
+];
+
+const gamesData = {
+    ml: { id: 'ml', prefix: 'ML', name: 'Mobile Legends', currency: 'Diamond', typeText: 'Top Up Diamond', hasZone: true, hint: 'Contoh: 123456789 (9876)', pass: { name: 'Twilight Pass', desc: 'Dapatkan skin & benefit eksklusif', price: 110000 }, logoClass: 'ml-thumb', logoText: 'ML', nominals: [ { name: '86 Diamond', price: 20000, iconVal: '86' }, { name: '172 Diamond', price: 40000, iconVal: '172' }, { name: '257 Diamond', price: 60000, iconVal: '257' }, { name: '514 Diamond', price: 100000, iconVal: '514' }, { name: '1003 Diamond', price: 190000, iconVal: '1003' }, { name: '2010 Diamond', price: 380000, iconVal: '2010' } ] },
+    ff: { id: 'ff', prefix: 'FF', name: 'Free Fire', currency: 'Diamond', typeText: 'Top Up Diamond', hasZone: false, hint: 'Contoh Player ID: 551902341', pass: { name: 'Membership Mingguan', desc: 'Total 450 Diamond selama 7 hari', price: 30000 }, logoClass: 'ff-thumb', logoIcon: 'fa-solid fa-fire', nominals: [ { name: '70 Diamond', price: 10000, iconVal: '70' }, { name: '140 Diamond', price: 20000, iconVal: '140' }, { name: '355 Diamond', price: 50000, iconVal: '355' }, { name: '720 Diamond', price: 100000, iconVal: '720' }, { name: '1450 Diamond', price: 195000, iconVal: '1450' }, { name: '2180 Diamond', price: 290000, iconVal: '2180' } ] },
+    pubg: { id: 'pubg', prefix: 'PUBG', name: 'PUBG Mobile', currency: 'UC', typeText: 'Top Up UC', hasZone: false, hint: 'Contoh Character ID: 5129048812', pass: { name: 'Royale Pass Pack', desc: 'Upgrade Royale Pass + bonus misi', price: 145000 }, logoClass: 'pubg-thumb', logoText: 'PUBG', nominals: [ { name: '60 UC', price: 15000, iconVal: '60' }, { name: '325 UC', price: 75000, iconVal: '325' }, { name: '660 UC', price: 150000, iconVal: '660' }, { name: '1800 UC', price: 375000, iconVal: '1800' } ] },
+    genshin: { id: 'genshin', prefix: 'GI', name: 'Genshin Impact', currency: 'Genesis Crystal', typeText: 'Top Up Genesis Crystal', hasZone: true, hint: 'Contoh UID & Server: 801928374 (Asia)', pass: { name: 'Blessing of the Welkin Moon', desc: '300 Crystal + 90 Primogem/hari', price: 79000 }, logoClass: 'genshin-thumb', logoIcon: 'fa-solid fa-wand-magic-sparkles', nominals: [ { name: '60 Genesis Crystal', price: 16000, iconVal: '60' }, { name: '300 Genesis Crystal', price: 79000, iconVal: '300' }, { name: '980 Genesis Crystal', price: 249000, iconVal: '980' } ] },
+    valorant: { id: 'valorant', prefix: 'VAL', name: 'Valorant', currency: 'Points', typeText: 'Top Up Valorant Points', hasZone: false, hint: 'Contoh Riot ID: Andi#ID01', pass: { name: 'Battlepass Bundle', desc: '1000 VP untuk Battlepass Act aktif', price: 112000 }, logoClass: 'valo-thumb', logoText: 'V', nominals: [ { name: '125 VP', price: 15000, iconVal: '125' }, { name: '420 VP', price: 50000, iconVal: '420' }, { name: '700 VP', price: 80000, iconVal: '700' }, { name: '1375 VP', price: 150000, iconVal: '1375' } ] },
+    coc: { id: 'coc', prefix: 'COC', name: 'Clash of Clans', currency: 'Gems', typeText: 'Top Up Gems', hasZone: false, hint: 'Contoh Player Tag: #9Q2VL8P', pass: { name: 'Gold Pass', desc: 'Boost builder & skin hero bulanan', price: 109000 }, logoClass: 'coc-thumb', logoIcon: 'fa-solid fa-shield-halved', nominals: [ { name: '80 Gems', price: 15000, iconVal: '80' }, { name: '500 Gems', price: 75000, iconVal: '500' }, { name: '1200 Gems', price: 159000, iconVal: '1200' } ] },
+    hsr: { id: 'hsr', prefix: 'HSR', name: 'Honkai: Star Rail', currency: 'Oneiric Shard', typeText: 'Top Up Oneiric Shard', hasZone: true, hint: 'Contoh UID & Server: 809123411 (Asia)', pass: { name: 'Express Supply Pass', desc: '300 Shard + 90 Jade/hari', price: 79000 }, logoClass: 'hsr-thumb', logoIcon: 'fa-solid fa-train', nominals: [ { name: '60 Shard', price: 16000, iconVal: '60' }, { name: '300 Shard', price: 79000, iconVal: '300' }, { name: '980 Shard', price: 249000, iconVal: '980' } ] },
+    codm: { id: 'codm', prefix: 'CODM', name: 'Call of Duty Mobile', currency: 'CP', typeText: 'Top Up CP', hasZone: false, hint: 'Contoh OpenID: 72190844102', pass: { name: 'Battle Pass CP Pack', desc: '320 CP siap aktivasi Battle Pass', price: 50000 }, logoClass: 'codm-thumb', logoIcon: 'fa-solid fa-crosshairs', nominals: [ { name: '31 CP', price: 5000, iconVal: '31' }, { name: '63 CP', price: 10000, iconVal: '63' }, { name: '320 CP', price: 50000, iconVal: '320' } ] }
+};
+
+const vouchersData = {
+    TOPUP20: { code: 'TOPUP20', type: 'percent', value: 0.20, maxDiscount: 40000, minSpend: 100000, label: 'Diskon 20% (maks. Rp 40.000)' },
+    CASH10: { code: 'CASH10', type: 'cashback_points', value: 0.10, maxPoints: 10000, minSpend: 10000, label: 'Cashback 10% Poin Bonus' },
+    EWL2000: { code: 'EWL2000', type: 'flat', value: 2000, minSpend: 20000, label: 'Diskon langsung Rp 2.000' }
+};
+
+const payMethodLabels = {
+    wallet: 'Saldo Wallet',
+    bank: 'Transfer Bank',
+    ewallet: 'E-Wallet',
+    qris: 'QRIS',
+    retail: 'Alfamart / Indomaret',
+    pulsa: 'Pulsa'
+};
+
 const appState = {
     currentScreen: 'screen-beranda',
     walletBalance: 125000,
     bonusPoints: 2500,
-    selectedGame: { id: 'ml', name: 'Mobile Legends', currency: 'Diamond', typeText: 'Top Up Diamond', logoClass: 'ml-thumb', logoText: 'ML' },
+    selectedGame: gamesData.ml,
     selectedNominal: { name: '86 Diamond', price: 20000 },
     selectedPaymentMethod: 'wallet',
+    appliedVoucher: null,
     userId: '123456789',
     zoneId: '9876',
     walletTopupPicked: 20000,
-    transactions: [
-        { game: 'Mobile Legends', item: '86 Diamond', price: 20000, date: '20 Mei 2024, 09:41', status: 'Berhasil', category: 'topup', logoClass: 'ml-thumb', logoContent: '<span class="logo-ml-text">ML</span>' },
-        { game: 'Free Fire', item: '140 Diamond', price: 35000, date: '19 Mei 2024, 21:30', status: 'Berhasil', category: 'topup', logoClass: 'ff-thumb', logoContent: '<i class="fa-solid fa-fire"></i>' },
-        { game: 'PUBG Mobile', item: '60 UC', price: 15000, date: '19 Mei 2024, 18:12', status: 'Berhasil', category: 'topup', logoClass: 'pubg-thumb', logoContent: '<span class="logo-pubg-text">PUBG</span>' },
-        { game: 'Genshin Impact', item: '60 Genesis Crystal', price: 15000, date: '18 Mei 2024, 16:45', status: 'Berhasil', category: 'topup', logoClass: 'genshin-thumb', logoContent: '<i class="fa-solid fa-wand-magic-sparkles"></i>' },
-        { game: 'Mobile Legends', item: '172 Diamond', price: 40000, date: '17 Mei 2024, 10:21', status: 'Gagal', category: 'pembayaran', logoClass: 'ml-thumb', logoContent: '<span class="logo-ml-text">ML</span>' }
-    ]
+    activeHistoryFilter: 'semua',
+    transactions: defaultTransactions.map(t => ({ ...t }))
 };
 
-const gamesData = {
-    ml: { id: 'ml', name: 'Mobile Legends', currency: 'Diamond', typeText: 'Top Up Diamond', logoClass: 'ml-thumb', logoText: 'ML', nominals: [ { name: '86 Diamond', price: 20000, iconVal: '86' }, { name: '172 Diamond', price: 40000, iconVal: '172' }, { name: '257 Diamond', price: 60000, iconVal: '257' }, { name: '514 Diamond', price: 100000, iconVal: '514' }, { name: '1003 Diamond', price: 190000, iconVal: '1003' }, { name: '2010 Diamond', price: 380000, iconVal: '2010' } ] },
-    ff: { id: 'ff', name: 'Free Fire', currency: 'Diamond', typeText: 'Top Up Diamond', logoClass: 'ff-thumb', logoIcon: 'fa-solid fa-fire', nominals: [ { name: '70 Diamond', price: 10000, iconVal: '70' }, { name: '140 Diamond', price: 20000, iconVal: '140' }, { name: '355 Diamond', price: 50000, iconVal: '355' }, { name: '720 Diamond', price: 100000, iconVal: '720' } ] },
-    pubg: { id: 'pubg', name: 'PUBG Mobile', currency: 'UC', typeText: 'Top Up UC', logoClass: 'pubg-thumb', logoText: 'PUBG', nominals: [ { name: '60 UC', price: 15000, iconVal: '60' }, { name: '325 UC', price: 75000, iconVal: '325' }, { name: '660 UC', price: 150000, iconVal: '660' } ] },
-    genshin: { id: 'genshin', name: 'Genshin Impact', currency: 'Genesis Crystal', typeText: 'Top Up Genesis Crystal', logoClass: 'genshin-thumb', logoIcon: 'fa-solid fa-wand-magic-sparkles', nominals: [ { name: '60 Genesis Crystal', price: 16000, iconVal: '60' }, { name: '300 Genesis Crystal', price: 79000, iconVal: '300' } ] },
-    valorant: { id: 'valorant', name: 'Valorant', currency: 'Points', typeText: 'Top Up Points', logoClass: 'valo-thumb', logoText: 'V', nominals: [ { name: '125 VP', price: 15000, iconVal: '125' }, { name: '420 VP', price: 50000, iconVal: '420' } ] },
-    coc: { id: 'coc', name: 'Clash of Clans', currency: 'Gems', typeText: 'Top Up Gems', logoClass: 'coc-thumb', logoIcon: 'fa-solid fa-shield-halved', nominals: [ { name: '80 Gems', price: 15000, iconVal: '80' }, { name: '500 Gems', price: 75000, iconVal: '500' } ] },
-    hsr: { id: 'hsr', name: 'Honkai: Star Rail', currency: 'Oneiric Shard', typeText: 'Top Up Oneiric Shard', logoClass: 'hsr-thumb', logoIcon: 'fa-solid fa-train', nominals: [ { name: '60 Shard', price: 16000, iconVal: '60' }, { name: '300 Shard', price: 79000, iconVal: '300' } ] },
-    codm: { id: 'codm', name: 'Call of Duty Mobile', currency: 'CP', typeText: 'Top Up CP', logoClass: 'codm-thumb', logoIcon: 'fa-solid fa-crosshairs', nominals: [ { name: '31 CP', price: 5000, iconVal: '31' }, { name: '63 CP', price: 10000, iconVal: '63' } ] }
-};
+function saveState() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            walletBalance: appState.walletBalance,
+            bonusPoints: appState.bonusPoints,
+            transactions: appState.transactions,
+            darkMode: document.body.classList.contains('theme-dark')
+        }));
+    } catch (_) {}
+}
+
+function loadState() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.walletBalance === 'number') appState.walletBalance = parsed.walletBalance;
+        if (typeof parsed.bonusPoints === 'number') appState.bonusPoints = parsed.bonusPoints;
+        if (Array.isArray(parsed.transactions) && parsed.transactions.length) appState.transactions = parsed.transactions;
+        if (parsed.darkMode) {
+            document.body.classList.add('theme-dark');
+            syncThemeIcon();
+        }
+    } catch (_) {}
+}
+
+function updateLiveClock() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const el = document.getElementById('liveTime');
+    if (el) el.textContent = `${hh}:${mm}`;
+}
 
 document.addEventListener('DOMContentLoaded', () => {
+    loadState();
+    updateLiveClock();
+    setInterval(updateLiveClock, 30000);
+    renderGameDetailUI(gamesData.ml);
     updateBalanceDisplays();
     renderHistoryList();
-    renderAllGalleryScreens();
+    syncCheckoutTotals();
+
+    // Keyboard shortcuts 1-8 to switch screens
+    const screenOrder = ['screen-beranda', 'screen-pilih-game', 'screen-topup-detail', 'screen-checkout', 'screen-success', 'screen-riwayat', 'screen-promo', 'screen-akun'];
+    document.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+        if (e.key === 'Escape') {
+            closeTopupWalletModal();
+            closeLogoutModal();
+            return;
+        }
+        const num = Number(e.key);
+        if (num >= 1 && num <= 8) {
+            switchMainView('interactive');
+            navigateToScreen(screenOrder[num - 1]);
+        }
+    });
 });
 
-function formatRupiah(amount) { return 'Rp ' + Number(amount).toLocaleString('id-ID'); }
+function formatRupiah(amount) {
+    return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
+}
+
+function formatNumber(n) {
+    return Number(n || 0).toLocaleString('id-ID');
+}
 
 function updateBalanceDisplays() {
     const formatted = formatRupiah(appState.walletBalance);
     ['cardSaldoHome', 'cardSaldoAkun', 'sideWalletBalance', 'payWalletAvailable'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.textContent = formatted;
+    });
+    const pts = formatNumber(appState.bonusPoints);
+    ['sideBonusPoints', 'homeBonusPoints', 'profilePointsBadge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = pts;
     });
 }
 
@@ -1733,9 +2102,14 @@ function switchMainView(mode) {
     }
 }
 
+function openScreenFromGallery(screenId) {
+    switchMainView('interactive');
+    navigateToScreen(screenId);
+}
+
 function navigateToScreen(screenId) {
     appState.currentScreen = screenId;
-    document.querySelectorAll('.app-screen').forEach(scr => scr.classList.remove('active'));
+    document.querySelectorAll('#phoneScreen .app-screen').forEach(scr => scr.classList.remove('active'));
     const target = document.getElementById(screenId);
     if (target) {
         target.classList.add('active');
@@ -1747,21 +2121,26 @@ function navigateToScreen(screenId) {
     if (activeChip) activeChip.classList.add('active');
 }
 
-function selectGameAndNavigate(gameKey) {
-    const game = gamesData[gameKey] || gamesData.ml;
+function renderGameDetailUI(game) {
     appState.selectedGame = game;
     const headerTitle = document.getElementById('detailGameTitle');
     const headerLogo = document.getElementById('detailHeaderLogo');
     const bannerName = document.getElementById('bannerGameName');
     const bannerCurr = document.getElementById('bannerCurrencyType');
     const nomGrid = document.getElementById('nominalGridContainer');
+    const zoneWrap = document.getElementById('zoneFieldWrap');
+    const hintEl = document.getElementById('idInputHint');
+    const passCard = document.getElementById('specialPassCard');
 
     if (headerTitle) headerTitle.textContent = game.name;
     if (bannerName) bannerName.textContent = game.name;
     if (bannerCurr) bannerCurr.textContent = game.typeText;
+    if (zoneWrap) zoneWrap.classList.toggle('hidden', !game.hasZone);
+    if (hintEl) hintEl.innerHTML = `<i class="fa-solid fa-circle-info"></i> ${game.hint}`;
+
     if (headerLogo) {
         headerLogo.className = `mini-logo ${game.logoClass}`;
-        headerLogo.innerHTML = game.logoText ? `<span class="logo-ml-text">${game.logoText}</span>` : `<i class="${game.logoIcon}"></i>`;
+        headerLogo.innerHTML = game.logoText ? `<span class="logo-ml-text" style="font-size:0.72rem;">${game.logoText}</span>` : `<i class="${game.logoIcon}"></i>`;
     }
 
     if (nomGrid && game.nominals) {
@@ -1780,6 +2159,19 @@ function selectGameAndNavigate(gameKey) {
             nomGrid.appendChild(card);
         });
     }
+
+    if (passCard && game.pass) {
+        passCard.classList.remove('selected');
+        document.getElementById('specialPassTitle').textContent = game.pass.name;
+        document.getElementById('specialPassDesc').textContent = game.pass.desc;
+        document.getElementById('specialPassPrice').textContent = formatRupiah(game.pass.price);
+        passCard.onclick = () => selectNominal(passCard, game.pass.name, game.pass.price);
+    }
+}
+
+function selectGameAndNavigate(gameKey) {
+    const game = gamesData[gameKey] || gamesData.ml;
+    renderGameDetailUI(game);
     navigateToScreen('screen-topup-detail');
 }
 
@@ -1789,20 +2181,115 @@ function selectNominal(element, nominalName, price) {
     appState.selectedNominal = { name: nominalName, price: price };
 }
 
+function getPricingBreakdown() {
+    const basePrice = appState.selectedNominal.price;
+    const v = appState.appliedVoucher;
+    let discount = 0;
+    let extraPoints = 0;
+
+    if (v && basePrice >= v.minSpend) {
+        if (v.type === 'percent') {
+            discount = Math.min(Math.round(basePrice * v.value), v.maxDiscount);
+        } else if (v.type === 'flat') {
+            discount = Math.min(v.value, basePrice);
+        } else if (v.type === 'cashback_points') {
+            extraPoints = Math.min(Math.round(basePrice * v.value), v.maxPoints);
+        }
+    }
+    const finalPrice = Math.max(0, basePrice - discount);
+    const basePoints = Math.max(50, Math.round(finalPrice * 0.01));
+    return { basePrice, discount, finalPrice, totalPoints: basePoints + extraPoints };
+}
+
+function syncCheckoutTotals() {
+    const { basePrice, discount, finalPrice } = getPricingBreakdown();
+    document.getElementById('checkoutGameName').textContent = appState.selectedGame.name;
+    document.getElementById('checkoutItemName').textContent = appState.selectedNominal.name;
+    document.getElementById('checkoutPriceText').textContent = formatRupiah(basePrice);
+    document.getElementById('checkoutTotalBottom').textContent = formatRupiah(finalPrice);
+
+    const strikeEl = document.getElementById('checkoutStrikePrice');
+    if (strikeEl) {
+        if (discount > 0) {
+            strikeEl.textContent = formatRupiah(basePrice);
+            strikeEl.classList.remove('hidden');
+        } else {
+            strikeEl.classList.add('hidden');
+        }
+    }
+
+    const tagEl = document.getElementById('voucherAppliedTag');
+    const txtEl = document.getElementById('voucherAppliedText');
+    if (tagEl && txtEl) {
+        if (appState.appliedVoucher) {
+            if (basePrice < appState.appliedVoucher.minSpend) {
+                txtEl.textContent = `${appState.appliedVoucher.code}: min. belanja ${formatRupiah(appState.appliedVoucher.minSpend)}`;
+            } else {
+                txtEl.textContent = `${appState.appliedVoucher.code} aktif — ${appState.appliedVoucher.label}`;
+            }
+            tagEl.classList.remove('hidden');
+        } else {
+            tagEl.classList.add('hidden');
+        }
+    }
+}
+
 function proceedToCheckout() {
-    const uId = document.getElementById('inputUserId')?.value.trim() || '123456789';
-    const zId = document.getElementById('inputZoneId')?.value.trim() || '9876';
+    const uId = document.getElementById('inputUserId')?.value.trim();
+    if (!uId) {
+        showToast('Masukkan User ID Game terlebih dahulu!');
+        document.getElementById('inputUserId')?.focus();
+        return;
+    }
+    const zId = appState.selectedGame.hasZone ? (document.getElementById('inputZoneId')?.value.trim() || '') : '';
     appState.userId = uId;
     appState.zoneId = zId;
 
     const fullId = zId ? `${uId} (${zId})` : uId;
-    document.getElementById('checkoutGameName').textContent = appState.selectedGame.name;
-    document.getElementById('checkoutItemName').textContent = appState.selectedNominal.name;
-    document.getElementById('checkoutPriceText').textContent = formatRupiah(appState.selectedNominal.price);
     document.getElementById('checkoutIdValue').textContent = fullId;
-    document.getElementById('checkoutTotalBottom').textContent = formatRupiah(appState.selectedNominal.price);
-
+    syncCheckoutTotals();
     navigateToScreen('screen-checkout');
+}
+
+function copyCurrentCheckoutId() {
+    const val = document.getElementById('checkoutIdValue')?.textContent || appState.userId;
+    copyText(val);
+}
+
+function applyVoucherFromInput() {
+    const input = document.getElementById('voucherInput');
+    const code = (input?.value || '').trim().toUpperCase();
+    if (!code) {
+        showToast('Ketik kode promo: TOPUP20, CASH10, atau EWL2000');
+        return;
+    }
+    const found = vouchersData[code];
+    if (!found) {
+        showToast(`Kode "${code}" tidak valid`);
+        return;
+    }
+    appState.appliedVoucher = found;
+    syncCheckoutTotals();
+    showToast(`Voucher ${found.code} diterapkan!`);
+}
+
+function useVoucherDirectly(code) {
+    const found = vouchersData[code];
+    if (!found) return;
+    appState.appliedVoucher = found;
+    const input = document.getElementById('voucherInput');
+    if (input) input.value = code;
+    syncCheckoutTotals();
+    showToast(`Voucher ${code} siap dipakai di Checkout!`);
+    navigateToScreen('screen-checkout');
+}
+
+function removeVoucher() {
+    appState.appliedVoucher = null;
+    const input = document.getElementById('voucherInput');
+    if (input) input.value = '';
+    syncCheckoutTotals();
+    showToast('Voucher dihapus');
 }
 
 function changePayMethod(radio) {
@@ -1812,51 +2299,97 @@ function changePayMethod(radio) {
 }
 
 function processPayment() {
-    const price = appState.selectedNominal.price;
-    if (appState.selectedPaymentMethod === 'wallet') {
-        if (appState.walletBalance < price) {
-            showToast('Saldo Wallet tidak cukup! Silakan isi saldo.');
-            openTopupWalletModal();
-            return;
+    const { discount, finalPrice, totalPoints } = getPricingBreakdown();
+    if (appState.selectedPaymentMethod === 'wallet' && appState.walletBalance < finalPrice) {
+        showToast('Saldo Wallet tidak cukup! Silakan isi saldo.');
+        openTopupWalletModal();
+        return;
+    }
+
+    const payBtn = document.getElementById('btnPayNow');
+    if (payBtn) {
+        payBtn.disabled = true;
+        payBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...';
+    }
+
+    setTimeout(() => {
+        if (payBtn) {
+            payBtn.disabled = false;
+            payBtn.innerHTML = '<i class="fa-solid fa-lock"></i> Bayar Sekarang';
         }
-        appState.walletBalance -= price;
+
+        if (appState.selectedPaymentMethod === 'wallet') {
+            appState.walletBalance -= finalPrice;
+        }
+        appState.bonusPoints += totalPoints;
         updateBalanceDisplays();
+
+        const now = new Date();
+        const prefix = appState.selectedGame.prefix || 'GP';
+        const orderId = `${prefix}${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`;
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        const timeFormatted = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}, ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const fullId = appState.zoneId ? `${appState.userId} (${appState.zoneId})` : appState.userId;
+        const payLabel = payMethodLabels[appState.selectedPaymentMethod] || 'Saldo Wallet';
+
+        const newTx = {
+            orderId,
+            game: appState.selectedGame.name,
+            item: appState.selectedNominal.name,
+            price: finalPrice,
+            discount,
+            points: totalPoints,
+            idGame: fullId,
+            payMethod: payLabel,
+            date: timeFormatted,
+            status: 'Berhasil',
+            category: 'topup',
+            logoClass: appState.selectedGame.logoClass,
+            logoContent: appState.selectedGame.logoText ? `<span class="logo-ml-text">${appState.selectedGame.logoText}</span>` : `<i class="${appState.selectedGame.logoIcon || 'fa-solid fa-gem'}"></i>`
+        };
+
+        appState.transactions.unshift(newTx);
+        appState.appliedVoucher = null;
+        const vInput = document.getElementById('voucherInput');
+        if (vInput) vInput.value = '';
+        syncCheckoutTotals();
+        renderHistoryList(appState.activeHistoryFilter);
+        saveState();
+
+        populateReceipt(newTx);
+
+        if (typeof confetti === 'function') {
+            confetti({ particleCount: 75, spread: 68, origin: { y: 0.6 } });
+        }
+        navigateToScreen('screen-success');
+    }, 550);
+}
+
+function populateReceipt(tx) {
+    document.getElementById('successDesc').textContent = `${tx.item} berhasil ditambahkan ke akun ${tx.game} kamu.`;
+    document.getElementById('receiptGameTitle').textContent = tx.game;
+    document.getElementById('receiptItemTitle').textContent = tx.item;
+    document.getElementById('receiptIdGame').textContent = tx.idGame || '123456789 (9876)';
+    document.getElementById('receiptPayMethod').textContent = tx.payMethod || 'Saldo Wallet';
+    document.getElementById('receiptTime').textContent = tx.date;
+    document.getElementById('receiptOrderId').textContent = tx.orderId || 'GP202405200941';
+    document.getElementById('receiptPointsVal').textContent = `+${formatNumber(tx.points || Math.round(tx.price * 0.01))} Poin`;
+    document.getElementById('receiptTotalVal').textContent = formatRupiah(tx.price);
+
+    const discRow = document.getElementById('receiptDiscountRow');
+    const discVal = document.getElementById('receiptDiscountVal');
+    if (discRow && discVal) {
+        if (tx.discount && tx.discount > 0) {
+            discVal.textContent = `-${formatRupiah(tx.discount)}`;
+            discRow.classList.remove('hidden');
+        } else {
+            discRow.classList.add('hidden');
+        }
     }
-
-    const now = new Date();
-    const orderId = `ML${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}`;
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-    const timeFormatted = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}, ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-    const fullId = appState.zoneId ? `${appState.userId} (${appState.zoneId})` : appState.userId;
-
-    appState.transactions.unshift({
-        game: appState.selectedGame.name,
-        item: appState.selectedNominal.name,
-        price: price,
-        date: timeFormatted,
-        status: 'Berhasil',
-        category: 'topup',
-        logoClass: appState.selectedGame.logoClass,
-        logoContent: appState.selectedGame.logoText ? `<span class="logo-ml-text">${appState.selectedGame.logoText}</span>` : `<i class="${appState.selectedGame.logoIcon || 'fa-solid fa-gem'}"></i>`
-    });
-    renderHistoryList();
-
-    document.getElementById('successDesc').textContent = `${appState.selectedNominal.name} berhasil ditambahkan ke akun ${appState.selectedGame.name} kamu.`;
-    document.getElementById('receiptGameTitle').textContent = appState.selectedGame.name;
-    document.getElementById('receiptItemTitle').textContent = appState.selectedNominal.name;
-    document.getElementById('receiptIdGame').textContent = fullId;
-    document.getElementById('receiptTime').textContent = timeFormatted;
-    document.getElementById('receiptOrderId').textContent = orderId;
-    document.getElementById('receiptTotalVal').textContent = formatRupiah(price);
-
-    if (typeof confetti === 'function') {
-        confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
-    }
-
-    navigateToScreen('screen-success');
 }
 
 function filterHistory(category, tabElement) {
+    appState.activeHistoryFilter = category;
     document.querySelectorAll('.filter-tab-bar .tab-chip').forEach(t => t.classList.remove('active'));
     if (tabElement) tabElement.classList.add('active');
     renderHistoryList(category);
@@ -1868,10 +2401,24 @@ function renderHistoryList(filterCategory = 'semua') {
     container.innerHTML = '';
     const filtered = appState.transactions.filter(t => filterCategory === 'semua' || t.category === filterCategory);
 
+    if (filtered.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fa-solid fa-receipt"></i>
+                <p>Belum ada transaksi di kategori ini</p>
+            </div>
+        `;
+        return;
+    }
+
     filtered.forEach(t => {
         const isSuccess = t.status === 'Berhasil';
         const card = document.createElement('div');
         card.className = 'history-card';
+        card.onclick = () => {
+            populateReceipt(t);
+            navigateToScreen('screen-success');
+        };
         card.innerHTML = `
             <div class="h-logo ${t.logoClass}">${t.logoContent}</div>
             <div class="h-info">
@@ -1888,43 +2435,83 @@ function renderHistoryList(filterCategory = 'semua') {
 
 function filterGameList(query) {
     const term = query.toLowerCase().trim();
+    let visible = 0;
     document.querySelectorAll('#gameListItems .game-row-card').forEach(row => {
         const name = row.querySelector('h4')?.textContent.toLowerCase() || '';
-        row.style.display = name.includes(term) ? 'flex' : 'none';
+        const match = name.includes(term);
+        row.style.display = match ? 'flex' : 'none';
+        if (match) visible++;
     });
+    const emptyEl = document.getElementById('gameEmptyState');
+    if (emptyEl) emptyEl.classList.toggle('hidden', visible > 0);
 }
 
 function openTopupWalletModal() { document.getElementById('topupWalletModal')?.classList.add('show'); }
 function closeTopupWalletModal() { document.getElementById('topupWalletModal')?.classList.remove('show'); }
+
 function pickWalletAmount(amount, button) {
     appState.walletTopupPicked = amount;
+    const custom = document.getElementById('customWalletAmt');
+    if (custom) custom.value = '';
     document.querySelectorAll('.wallet-topup-grid .btn-nominal-pick').forEach(b => b.classList.remove('active'));
     button.classList.add('active');
 }
+
 function clearPickedAmount() {
     const custom = document.getElementById('customWalletAmt');
-    if (custom && custom.value) appState.walletTopupPicked = Number(custom.value);
+    if (custom && custom.value) {
+        appState.walletTopupPicked = Number(custom.value);
+        document.querySelectorAll('.wallet-topup-grid .btn-nominal-pick').forEach(b => b.classList.remove('active'));
+    }
 }
+
 function confirmTopupWallet() {
     const custom = document.getElementById('customWalletAmt');
     let amt = (custom && custom.value && Number(custom.value) > 0) ? Number(custom.value) : appState.walletTopupPicked;
+    if (!amt || amt < 10000) {
+        showToast('Minimal isi saldo Rp 10.000');
+        return;
+    }
     appState.walletBalance += amt;
     updateBalanceDisplays();
+    saveState();
     closeTopupWalletModal();
     showToast(`Berhasil isi saldo +${formatRupiah(amt)}!`);
 }
+
 function quickAddSaldo(amt) {
     appState.walletBalance += amt;
     updateBalanceDisplays();
+    saveState();
     showToast(`Saldo bertambah +${formatRupiah(amt)}`);
 }
+
 function resetAppData() {
     appState.walletBalance = 125000;
+    appState.bonusPoints = 2500;
+    appState.appliedVoucher = null;
+    appState.transactions = defaultTransactions.map(t => ({ ...t }));
+    const vInput = document.getElementById('voucherInput');
+    if (vInput) vInput.value = '';
+    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
     updateBalanceDisplays();
-    showToast('Saldo di-reset ke Rp 125.000');
+    syncCheckoutTotals();
+    renderHistoryList('semua');
+    showToast('Saldo, poin & riwayat di-reset ke awal');
 }
-function copyVoucher(code) { copyText(code); showToast(`Kode "${code}" berhasil disalin!`); }
-function copyText(text) { navigator.clipboard?.writeText(text); showToast(`Tersalin: ${text}`); }
+
+function copyVoucher(code) {
+    copyText(code);
+    showToast(`Kode "${code}" berhasil disalin!`);
+}
+
+function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+    }
+    showToast(`Tersalin: ${text}`);
+}
+
 function showToast(msg) {
     const toast = document.getElementById('toastBox');
     const txt = document.getElementById('toastMsg');
@@ -1934,24 +2521,43 @@ function showToast(msg) {
     clearTimeout(window.toastTimer);
     window.toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
 }
+
+function syncThemeIcon() {
+    const icon = document.getElementById('themeIcon');
+    if (!icon) return;
+    const isDark = document.body.classList.contains('theme-dark');
+    icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+}
+
 function toggleDarkMode() {
     document.body.classList.toggle('theme-dark');
-    showToast(document.body.classList.contains('theme-dark') ? 'Mode Gelap' : 'Mode Terang');
+    syncThemeIcon();
+    saveState();
+    showToast(document.body.classList.contains('theme-dark') ? 'Mode Gelap aktif' : 'Mode Terang aktif');
 }
-function confirmLogout() {
-    if (confirm('Keluar dari akun?')) { showToast('Logout berhasil'); navigateToScreen('screen-beranda'); }
+
+function openLogoutModal() { document.getElementById('logoutModal')?.classList.add('show'); }
+function closeLogoutModal() { document.getElementById('logoutModal')?.classList.remove('show'); }
+function confirmLogoutAction() {
+    closeLogoutModal();
+    showToast('Berhasil keluar dari sesi demo');
+    navigateToScreen('screen-beranda');
 }
+
 function renderAllGalleryScreens() {
     const screenIds = ['screen-beranda', 'screen-pilih-game', 'screen-topup-detail', 'screen-checkout', 'screen-success', 'screen-riwayat', 'screen-promo', 'screen-akun'];
+    const timeStr = document.getElementById('liveTime')?.textContent || '09:41';
     screenIds.forEach((srcId, idx) => {
         const target = document.getElementById(`mock-screen-${idx + 1}`);
         const src = document.getElementById(srcId);
         if (target && src) {
+            // Strip duplicate IDs from gallery clones so interactive DOM IDs stay unique
+            const cleanHtml = src.innerHTML.replace(/\sid="[^"]*"/g, '');
             target.innerHTML = `
                 <div class="phone-notch"><div class="camera-lens"></div><div class="speaker-grill"></div></div>
                 <div class="phone-screen">
-                    <div class="status-bar"><span class="time">9:41</span><div class="status-icons"><i class="fa-solid fa-signal"></i><i class="fa-solid fa-wifi"></i><i class="fa-solid fa-battery-full"></i></div></div>
-                    <div class="app-screen active">${src.innerHTML}</div>
+                    <div class="status-bar"><span class="time">${timeStr}</span><div class="status-icons"><i class="fa-solid fa-signal"></i><i class="fa-solid fa-wifi"></i><i class="fa-solid fa-battery-full"></i></div></div>
+                    <div class="app-screen active">${cleanHtml}</div>
                 </div>
             `;
         }

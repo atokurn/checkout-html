@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BALENCIRAGA — Official Online Boutique</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; border-radius: 0px; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+      background-color: #FFFFFF;
+      color: #000000;
+      -webkit-font-smoothing: antialiased;
+    }
+    .brand-wordmark {
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      font-stretch: condensed;
+      text-transform: uppercase;
+    }
+    .nav-micro {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .studio-bg { background-color: #F4F4F4; }
+    .brutal-footer { background-color: #B4B4B4; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes subtleKenBurns {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.035); }
+      100% { transform: scale(1); }
+    }
+    .hero-motion { animation: subtleKenBurns 18s ease-in-out infinite; }
+    .hero-motion.paused { animation-play-state: paused; }
+    .pill-circle { border-radius: 9999px !important; }
+  </style>
+</head>
+<body class="overflow-x-hidden selection:bg-black selection:text-white">
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-white border-b border-black">
+    <div class="hidden lg:grid grid-cols-12 items-center h-12 px-5">
+      <nav class="col-span-5 flex items-center gap-5 nav-micro" aria-label="Primary navigation">
+        <button type="button" data-nav="pdp-lecity" class="hover:underline underline-offset-4">LE CITY HOUSE</button>
+        <button type="button" data-nav="home" class="hover:underline underline-offset-4">GIFTS</button>
+        <button type="button" data-nav="plp-all" class="hover:underline underline-offset-4">NEW ARRIVALS</button>
+        <button type="button" data-nav="plp-bags" class="hover:underline underline-offset-4">BAGS</button>
+        <button type="button" data-nav="plp-bags" class="hover:underline underline-offset-4">WOMEN</button>
+        <button type="button" data-nav="plp-sneakers" class="hover:underline underline-offset-4">MEN</button>
+        <button type="button" data-scroll="discover-house" class="hover:underline underline-offset-4">DISCOVER</button>
+      </nav>
+
+      <div class="col-span-2 text-center">
+        <button type="button" data-nav="home" class="brand-wordmark text-[19px] tracking-[0.06em]">BALENCIRAGA</button>
+      </div>
+
+      <div class="col-span-5 flex items-center justify-end gap-5 nav-micro">
+        <button type="button" id="open-client-services" class="hover:underline underline-offset-4">CLIENT SERVICES</button>
+        <button type="button" id="open-login-btn" class="hover:underline underline-offset-4">LOGIN</button>
+        <button type="button" id="open-search-desktop" aria-label="Search" class="p-1 hover:opacity-60 transition">
+          <i data-lucide="search" class="w-4 h-4 stroke-[1.75]"></i>
+        </button>
+        <button type="button" id="open-wishlist-desktop" aria-label="Wishlist" class="relative p-1 hover:opacity-60 transition">
+          <i data-lucide="heart" class="w-4 h-4 stroke-[1.75]"></i>
+          <span id="wishlist-badge-desktop" class="hidden absolute -top-1 -right-1.5 bg-black text-white text-[9px] font-bold w-3.5 h-3.5 flex items-center justify-center pill-circle">0</span>
+        </button>
+        <button type="button" id="open-bag-desktop" aria-label="Shopping Bag" class="relative p-1 hover:opacity-60 transition">
+          <i data-lucide="shopping-bag" class="w-4 h-4 stroke-[1.75]"></i>
+          <span id="bag-badge-desktop" class="hidden absolute -top-1 -right-1.5 bg-black text-white text-[9px] font-bold w-3.5 h-3.5 flex items-center justify-center pill-circle">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="lg:hidden">
+      <div class="flex items-center justify-between h-12 px-4 border-b border-black">
+        <button type="button" data-nav="home" class="brand-wordmark text-[18px] tracking-[0.05em]">BALENCIRAGA</button>
+        <div class="flex items-center gap-4">
+          <button type="button" id="open-wishlist-mobile" aria-label="Wishlist" class="relative">
+            <i data-lucide="heart" class="w-4 h-4 stroke-[1.75]"></i>
+            <span id="wishlist-badge-mobile" class="hidden absolute -top-1.5 -right-2 bg-black text-white text-[9px] font-bold w-3.5 h-3.5 flex items-center justify-center pill-circle">0</span>
+          </button>
+          <button type="button" id="open-bag-mobile" aria-label="Shopping Bag" class="relative">
+            <i data-lucide="shopping-bag" class="w-4 h-4 stroke-[1.75]"></i>
+            <span id="bag-badge-mobile" class="hidden absolute -top-1.5 -right-2 bg-black text-white text-[9px] font-bold w-3.5 h-3.5 flex items-center justify-center pill-circle">0</span>
+          </button>
+          <button type="button" id="open-mobile-menu" aria-label="Menu">
+            <i data-lucide="menu" class="w-5 h-5 stroke-[1.75]"></i>
+          </button>
+        </div>
+      </div>
+      <div class="flex items-center gap-2.5 h-10 px-4 border-b border-black bg-white">
+        <i data-lucide="search" class="w-4 h-4 stroke-[1.75] shrink-0"></i>
+        <input id="mobile-inline-search" type="text" placeholder="WHAT ARE YOU LOOKING FOR?" class="w-full text-[11px] tracking-wider uppercase outline-none placeholder:text-neutral-500 bg-transparent" />
+      </div>
+      <div class="flex items-center gap-5 h-9 px-4 overflow-x-auto no-scrollbar nav-micro bg-white">
+        <button type="button" data-nav="pdp-lecity" class="shrink-0">LE CITY</button>
+        <button type="button" data-nav="plp-bags" class="shrink-0">BAGS</button>
+        <button type="button" data-nav="plp-sneakers" class="shrink-0">SNEAKERS</button>
+        <button type="button" data-nav="plp-all" class="shrink-0">SPRING 27</button>
+        <button type="button" data-nav="plp-all" class="shrink-0">NEW ARRIVALS</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: HOME ==================== -->
+  <main id="view-home" class="view-section">
+    <section class="relative w-full h-[76vh] min-h-[520px] max-h-[820px] overflow-hidden bg-neutral-900">
+      <img id="hero-gifts-img" data-asset="heroGifts" alt="Gifts Campaign" class="w-full h-full object-cover object-center hero-motion" />
+      <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15"></div>
+      <div class="absolute inset-x-0 bottom-10 sm:bottom-12 flex flex-col items-center text-center px-4">
+        <h1 class="text-white text-xl sm:text-2xl font-bold tracking-[0.14em] uppercase mb-4">GIFTS</h1>
+        <div class="flex items-center gap-2.5">
+          <button type="button" data-nav="plp-sneakers" class="bg-white text-black border border-black px-7 py-2.5 nav-micro hover:bg-black hover:text-white transition">SHOP MEN</button>
+          <button type="button" data-nav="plp-bags" class="bg-white text-black border border-black px-7 py-2.5 nav-micro hover:bg-black hover:text-white transition">SHOP WOMEN</button>
+        </div>
+      </div>
+      <div class="absolute bottom-4 right-4 flex items-center gap-2">
+        <button type="button" id="toggle-hero-motion" aria-label="Pause campaign motion" class="w-7 h-7 bg-white/80 hover:bg-white text-black flex items-center justify-center pill-circle transition">
+          <i data-lucide="pause" class="w-3.5 h-3.5"></i>
+        </button>
+        <button type="button" id="toggle-hero-mute" aria-label="Toggle audio" class="w-7 h-7 bg-white/80 hover:bg-white text-black flex items-center justify-center pill-circle transition">
+          <i data-lucide="volume-x" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </section>
+
+    <section class="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        <button type="button" data-nav="plp-sneakers" class="group text-center">
+          <div class="aspect-[4/5] overflow-hidden studio-bg"><img data-asset="heroSneakers" alt="Boots and Ankle Boots" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" /></div>
+          <div class="mt-2.5 nav-micro group-hover:underline underline-offset-4">BOOTS &amp; ANKLE BOOTS</div>
+        </button>
+        <button type="button" data-nav="plp-all" class="group text-center">
+          <div class="aspect-[4/5] overflow-hidden studio-bg"><img data-asset="perfume" alt="Accessories for Men" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" /></div>
+          <div class="mt-2.5 nav-micro group-hover:underline underline-offset-4">ACCESSORIES FOR MEN</div>
+        </button>
+        <button type="button" data-nav="plp-bags" class="group text-center">
+          <div class="aspect-[4/5] overflow-hidden studio-bg"><img data-asset="bagBlack" alt="Rodeo Bags" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" /></div>
+          <div class="mt-2.5 nav-micro group-hover:underline underline-offset-4">RODEO BAGS</div>
+        </button>
+        <button type="button" data-nav="plp-sneakers" class="group text-center">
+          <div class="aspect-[4/5] overflow-hidden studio-bg"><img data-asset="sneakerBlack" alt="Sneakers for Men" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" /></div>
+          <div class="mt-2.5 nav-micro group-hover:underline underline-offset-4">SNEAKERS FOR MEN</div>
+        </button>
+      </div>
+    </section>
+
+    <section class="relative w-full h-[72vh] min-h-[480px] max-h-[780px] overflow-hidden bg-neutral-900">
+      <img data-asset="heroLeCity" alt="Le City Bags Campaign" class="w-full h-full object-cover object-center" />
+      <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/10"></div>
+      <div class="absolute inset-x-0 bottom-10 sm:bottom-12 flex flex-col items-center text-center px-4">
+        <h2 class="text-white text-xl sm:text-2xl font-bold tracking-[0.14em] uppercase mb-4">LE CITY BAGS</h2>
+        <div class="flex items-center gap-2.5">
+          <button type="button" data-nav="pdp-lecity" class="bg-white text-black border border-black px-7 py-2.5 nav-micro hover:bg-black hover:text-white transition">SHOP LE CITY</button>
+          <button type="button" data-nav="plp-bags" class="bg-white text-black border border-black px-7 py-2.5 nav-micro hover:bg-black hover:text-white transition">DISCOVER LE CITY</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+      <h2 class="text-center text-xs sm:text-sm font-bold tracking-[0.14em] uppercase mb-8">NEW ARRIVALS</h2>
+      <div class="relative">
+        <div id="new-arrivals-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+        <button type="button" id="arrivals-next-btn" aria-label="Cycle new arrivals" class="hidden md:flex absolute -right-4 top-1/2 -translate-y-8 w-8 h-8 bg-white border border-black items-center justify-center hover:bg-black hover:text-white transition">
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <section id="discover-house" class="bg-[#F6F6F6] border-t border-neutral-200 py-16 px-4 sm:px-6">
+      <div class="max-w-5xl mx-auto">
+        <h2 class="text-center text-xs sm:text-sm font-bold tracking-[0.14em] uppercase mb-8">DISCOVER THE HOUSE</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <button type="button" data-nav="plp-all" class="group text-center">
+            <div class="aspect-[4/5] overflow-hidden bg-neutral-200"><img data-asset="heroGifts" alt="Spring 27" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" /></div>
+            <div class="mt-2.5 nav-micro">SPRING 27</div>
+          </button>
+          <button type="button" data-nav="pdp-lecity" class="group text-center">
+            <div class="aspect-[4/5] overflow-hidden bg-neutral-200"><img data-asset="heroLeCity" alt="Le City 25th Anniversary" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" /></div>
+            <div class="mt-2.5 nav-micro">LE CITY 25TH ANNIVERSARY</div>
+          </button>
+          <button type="button" data-nav="plp-sneakers" class="group text-center">
+            <div class="aspect-[4/5] overflow-hidden bg-neutral-200"><img data-asset="heroSneakers" alt="Sneaker Archive" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" /></div>
+            <div class="mt-2.5 nav-micro">THE SNEAKER ARCHIVE</div>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== VIEW 2: CATEGORY / PLP ==================== -->
+  <section id="view-plp" class="view-section hidden">
+    <div class="border-b border-black bg-white">
+      <div class="max-w-7xl mx-auto px-4 h-11 flex items-center gap-5 overflow-x-auto no-scrollbar nav-micro">
+        <button type="button" data-plp-cat="all" class="plp-cat-tab px-2.5 py-1">VIEW ALL</button>
+        <button type="button" data-plp-cat="sneakers" class="plp-cat-tab px-2.5 py-1 border border-black">SNEAKERS</button>
+        <button type="button" data-plp-cat="bags" class="plp-cat-tab px-2.5 py-1">BAGS</button>
+        <button type="button" data-plp-cat="fragrance" class="plp-cat-tab px-2.5 py-1">FRAGRANCE</button>
+      </div>
+    </div>
+
+    <div class="py-8 sm:py-10 text-center px-4">
+      <h1 id="plp-title" class="text-lg sm:text-2xl font-bold tracking-[0.12em] uppercase">SNEAKERS FOR MEN</h1>
+    </div>
+
+    <div class="w-full h-[38vh] min-h-[260px] max-h-[460px] overflow-hidden bg-neutral-900">
+      <img id="plp-banner-img" data-asset="heroSneakers" alt="Category Editorial" class="w-full h-full object-cover object-center" />
+    </div>
+
+    <div id="plp-silhouettes" class="border-b border-black bg-white py-5 px-4">
+      <div class="max-w-5xl mx-auto flex items-center justify-start sm:justify-center gap-6 overflow-x-auto no-scrollbar">
+        <button type="button" data-line="all" class="line-filter-btn flex flex-col items-center gap-1.5 shrink-0 opacity-100">
+          <div class="w-16 h-12 studio-bg flex items-center justify-center p-1 border border-black"><img data-asset="sneakerBlack" alt="All" class="w-full h-full object-contain" /></div>
+          <span class="text-[11px] font-semibold">All</span>
+        </button>
+        <button type="button" data-line="runner" class="line-filter-btn flex flex-col items-center gap-1.5 shrink-0 opacity-70 hover:opacity-100">
+          <div class="w-16 h-12 studio-bg flex items-center justify-center p-1 border border-transparent"><img data-asset="sneakerBlack" alt="Runner" class="w-full h-full object-contain" /></div>
+          <span class="text-[11px]">Runner</span>
+        </button>
+        <button type="button" data-line="lecity" class="line-filter-btn flex flex-col items-center gap-1.5 shrink-0 opacity-70 hover:opacity-100">
+          <div class="w-16 h-12 studio-bg flex items-center justify-center p-1 border border-transparent"><img data-asset="bagBlack" alt="Le City" class="w-full h-full object-contain" /></div>
+          <span class="text-[11px]">Le City</span>
+        </button>
+        <button type="button" data-line="pochette" class="line-filter-btn flex flex-col items-center gap-1.5 shrink-0 opacity-70 hover:opacity-100">
+          <div class="w-16 h-12 studio-bg flex items-center justify-center p-1 border border-transparent"><img data-asset="bagRed" alt="Pochette" class="w-full h-full object-contain" /></div>
+          <span class="text-[11px]">Pochette</span>
+        </button>
+        <button type="button" data-line="parfum" class="line-filter-btn flex flex-col items-center gap-1.5 shrink-0 opacity-70 hover:opacity-100">
+          <div class="w-16 h-12 studio-bg flex items-center justify-center p-1 border border-transparent"><img data-asset="perfume" alt="Parfum" class="w-full h-full object-contain" /></div>
+          <span class="text-[11px]">Parfum</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="border-b border-black bg-white">
+      <div class="max-w-7xl mx-auto px-4 h-11 flex items-center justify-between text-xs">
+        <span id="plp-count" class="font-medium">6 Products</span>
+        <div class="flex items-center gap-5 nav-micro">
+          <label class="flex items-center gap-1.5 cursor-pointer">
+            <span>SORT BY</span>
+            <select id="plp-sort" class="bg-transparent outline-none font-semibold uppercase cursor-pointer">
+              <option value="featured">FEATURED</option>
+              <option value="price-asc">PRICE: LOW TO HIGH</option>
+              <option value="price-desc">PRICE: HIGH TO LOW</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-2 sm:px-4 py-4 pb-16">
+      <div id="plp-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4"></div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 3: PDP ==================== -->
+  <section id="view-pdp" class="view-section hidden">
+    <div class="border-b border-black bg-white">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-9 flex items-center gap-2 nav-micro text-neutral-700">
+        <button type="button" data-nav="home" class="hover:underline">HOME</button>
+        <span>/</span>
+        <button type="button" id="pdp-crumb-cat" data-nav="plp-bags" class="hover:underline">BAGS</button>
+        <span>/</span>
+        <span id="pdp-crumb-name" class="text-black font-bold">LE CITY</span>
+      </div>
+    </div>
+
+    <div class="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12">
+      <div class="lg:col-span-6 p-0 sm:p-4 lg:p-6 space-y-4">
+        <div class="relative studio-bg aspect-square flex items-center justify-center overflow-hidden">
+          <button type="button" id="pdp-wishlist-btn" aria-label="Save to wishlist" class="absolute top-4 right-4 z-10 p-2 hover:scale-110 transition">
+            <i data-lucide="heart" class="w-5 h-5 stroke-[1.6]"></i>
+          </button>
+          <button type="button" id="pdp-prev-img" aria-label="Previous view" class="absolute left-3 top-1/2 -translate-y-1/2 p-2 hover:opacity-60 transition">
+            <i data-lucide="chevron-left" class="w-5 h-5 stroke-[1.5]"></i>
+          </button>
+          <img id="pdp-main-img" data-asset="bagBlack" alt="Product" class="w-full h-full object-contain p-8 transition duration-300" />
+          <button type="button" id="pdp-next-img" aria-label="Next view" class="absolute right-3 top-1/2 -translate-y-1/2 p-2 hover:opacity-60 transition">
+            <i data-lucide="chevron-right" class="w-5 h-5 stroke-[1.5]"></i>
+          </button>
+          <div id="pdp-monogram-preview" class="hidden absolute bottom-10 left-1/2 -translate-x-1/2 bg-black text-white px-3 py-1 text-[10px] font-bold tracking-[0.25em] uppercase">
+            INITIALS: <span id="pdp-monogram-text"></span>
+          </div>
+          <div id="pdp-dots" class="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 bg-black pill-circle"></span>
+            <span class="w-1.5 h-1.5 bg-neutral-300 pill-circle"></span>
+            <span class="w-1.5 h-1.5 bg-neutral-300 pill-circle"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 px-5 sm:px-10 lg:px-14 py-8 lg:py-12 max-w-2xl">
+        <div class="flex items-start justify-between gap-4">
+          <h1 id="pdp-title" class="text-sm sm:text-base font-bold tracking-[0.06em] uppercase">LE CITY BAG MEDIUM IN BLACK</h1>
+          <div id="pdp-price" class="text-sm font-semibold whitespace-nowrap">€ 2,300</div>
+        </div>
+
+        <p id="pdp-description" class="mt-4 text-xs sm:text-[13px] leading-relaxed text-neutral-800"></p>
+
+        <div class="mt-7">
+          <div class="nav-micro text-neutral-600 mb-3">COLORS : <span id="pdp-color-label" class="text-black">BLACK</span></div>
+          <div id="pdp-color-swatches" class="flex items-center gap-2.5"></div>
+        </div>
+
+        <div class="mt-6 py-3.5 border-y border-neutral-200 flex items-center justify-between nav-micro">
+          <span>MATERIALS : <strong id="pdp-material" class="font-bold">TEXTURED LEATHER</strong></span>
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </div>
+
+        <div class="py-4 border-b border-neutral-200">
+          <div class="flex items-center justify-between nav-micro mb-3">
+            <span>OTHER SIZES</span>
+            <i data-lucide="chevron-up" class="w-4 h-4"></i>
+          </div>
+          <div id="pdp-size-grid" class="grid grid-cols-3 gap-2.5 max-w-xs"></div>
+        </div>
+
+        <div class="mt-6 space-y-2.5">
+          <button type="button" id="pdp-add-bag-btn" class="w-full py-3.5 bg-black text-white border border-black nav-micro hover:bg-neutral-800 transition">ADD TO BAG</button>
+          <button type="button" id="pdp-initials-btn" class="w-full py-3 bg-white text-black border border-black nav-micro hover:bg-neutral-100 transition">ADD YOUR INITIALS</button>
+          <div class="text-center pt-1">
+            <button type="button" id="pdp-reserve-btn" class="text-xs underline underline-offset-4 hover:opacity-65 transition">Reserve in store</button>
+          </div>
+        </div>
+
+        <div class="mt-8 border-b border-neutral-200 flex items-center gap-5 overflow-x-auto no-scrollbar nav-micro">
+          <button type="button" data-pdp-tab="details" class="pdp-tab-btn pb-2.5 border-b border-black text-black shrink-0">PRODUCT DETAILS</button>
+          <button type="button" data-pdp-tab="shipping" class="pdp-tab-btn pb-2.5 border-b border-transparent text-neutral-400 hover:text-black shrink-0">FREE SHIPPING, FREE RETURNS</button>
+          <button type="button" data-pdp-tab="packaging" class="pdp-tab-btn pb-2.5 border-b border-transparent text-neutral-400 hover:text-black shrink-0">PACKAGING</button>
+          <button type="button" data-pdp-tab="sustainability" class="pdp-tab-btn pb-2.5 border-b border-transparent text-neutral-400 hover:text-black shrink-0">SUSTAINABILITY</button>
+        </div>
+        <div id="pdp-tab-content" class="py-4 text-xs text-neutral-700 leading-relaxed space-y-1.5"></div>
+
+        <div class="border-y border-neutral-200">
+          <button type="button" id="pdp-dim-toggle" class="w-full py-3.5 flex items-center justify-between nav-micro">
+            <span>DIMENSIONS</span>
+            <i data-lucide="chevron-down" id="pdp-dim-icon" class="w-4 h-4 transition-transform"></i>
+          </button>
+          <div id="pdp-dim-panel" class="hidden pb-4 text-xs text-neutral-700 space-y-1">
+            <p id="pdp-dim-text">&bull; Dimensions: L15.1 x H9.4 x W5.3 inch</p>
+            <p>&bull; Made in Italy</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== BRUTALIST GRAY GRID FOOTER ==================== -->
+  <footer class="brutal-footer border-t border-black text-black">
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 border-b border-black">
+      <div class="p-5 border-b md:border-b-0 border-r border-black space-y-3">
+        <div class="nav-micro font-bold">NEWSLETTER</div>
+        <form id="newsletter-form" class="space-y-2">
+          <input type="email" required placeholder="Subscribe to our newsletter" class="w-full bg-transparent border-b border-black text-[11px] py-1 outline-none placeholder:text-black/70" />
+          <button type="submit" class="nav-micro underline underline-offset-4 hover:opacity-60">SUBSCRIBE</button>
+        </form>
+        <p id="newsletter-msg" class="hidden text-[10px] font-semibold">Subscribed to Balenciraga updates.</p>
+      </div>
+      <div class="p-5 border-b md:border-b-0 lg:border-r border-black space-y-2 text-[11px]">
+        <div class="nav-micro font-bold mb-2">CLIENT SERVICES</div>
+        <div><button type="button" data-info="faq" class="hover:underline">FAQ</button></div>
+        <div><button type="button" data-info="returns" class="hover:underline">Returns</button></div>
+        <div><button type="button" data-info="shipping" class="hover:underline">Shipping</button></div>
+        <div><button type="button" data-info="payment" class="hover:underline">Payment</button></div>
+      </div>
+      <div class="p-5 border-b lg:border-b-0 border-r border-black space-y-2 text-[11px]">
+        <div class="nav-micro font-bold mb-2">THE COMPANY</div>
+        <div><button type="button" data-info="careers" class="hover:underline">Careers</button></div>
+        <div><button type="button" data-info="legal" class="hover:underline">Legal</button></div>
+        <div><button type="button" data-info="privacy" class="hover:underline">Privacy Policy</button></div>
+      </div>
+      <div class="p-5 border-b lg:border-b-0 lg:border-r border-black space-y-2 text-[11px]">
+        <div class="nav-micro font-bold mb-2">FOLLOW US</div>
+        <div><button type="button" data-scroll="discover-house" class="hover:underline">Instagram</button></div>
+        <div><button type="button" data-scroll="discover-house" class="hover:underline">TikTok</button></div>
+        <div><button type="button" data-scroll="discover-house" class="hover:underline">YouTube</button></div>
+      </div>
+      <div class="p-5 border-r border-black space-y-2 text-[11px]">
+        <div class="nav-micro font-bold mb-2">BOUTIQUES</div>
+        <div><button type="button" id="footer-store-btn" class="hover:underline">Find a store nearby</button></div>
+        <div><button type="button" id="footer-appt-btn" class="hover:underline">Book an appointment</button></div>
+      </div>
+      <div class="p-5 space-y-2 text-[11px]">
+        <div class="nav-micro font-bold mb-2">CONTACT US</div>
+        <div>Mon–Sat 9:00–19:00 CET</div>
+        <div class="underline">+33 1 56 52 17 17</div>
+        <div><button type="button" id="footer-email-btn" class="underline">Email Client Services</button></div>
+      </div>
+    </div>
+    <div class="py-3 text-center text-[10px] tracking-widest uppercase">&copy; 2026 BALENCIRAGA</div>
+  </footer>
+
+  <!-- Mobile Drawer, Search Overlay, Side Drawer, Modal, Toast -->
+  <div id="mobile-drawer" class="fixed inset-0 z-50 hidden bg-black/40">
+    <div class="bg-white w-80 max-w-[85vw] h-full border-r border-black p-6 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between pb-4 border-b border-black">
+          <span class="brand-wordmark text-base">BALENCIRAGA</span>
+          <button type="button" id="close-mobile-menu" aria-label="Close"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div class="mt-6 flex flex-col gap-4 nav-micro text-xs">
+          <button type="button" data-nav="home" class="mobile-link text-left py-1 border-b border-neutral-200">GIFTS</button>
+          <button type="button" data-nav="pdp-lecity" class="mobile-link text-left py-1 border-b border-neutral-200">LE CITY HOUSE</button>
+          <button type="button" data-nav="plp-all" class="mobile-link text-left py-1 border-b border-neutral-200">NEW ARRIVALS</button>
+          <button type="button" data-nav="plp-bags" class="mobile-link text-left py-1 border-b border-neutral-200">BAGS</button>
+          <button type="button" data-nav="plp-sneakers" class="mobile-link text-left py-1 border-b border-neutral-200">SNEAKERS FOR MEN</button>
+        </div>
+      </div>
+      <div class="nav-micro text-[10px] text-neutral-600">CLIENT SERVICES &middot; LOGIN</div>
+    </div>
+  </div>
+
+  <div id="search-overlay" class="fixed inset-0 z-50 hidden bg-white/95 backdrop-blur-sm p-6 sm:p-12 overflow-y-auto">
+    <div class="max-w-4xl mx-auto">
+      <div class="flex items-center justify-between border-b border-black pb-3">
+        <div class="flex items-center gap-3 flex-1">
+          <i data-lucide="search" class="w-4 h-4"></i>
+          <input id="overlay-search-input" type="text" placeholder="WHAT ARE YOU LOOKING FOR?" class="w-full text-sm uppercase tracking-wider outline-none bg-transparent" />
+        </div>
+        <button type="button" id="close-search-overlay" aria-label="Close search"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="search-results-grid" class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
+    </div>
+  </div>
+
+  <div id="side-drawer" class="fixed inset-0 z-50 hidden bg-black/40 justify-end">
+    <div class="bg-white w-full max-w-md h-full border-l border-black flex flex-col">
+      <div class="px-6 py-4 border-b border-black flex items-center justify-between">
+        <h3 id="side-drawer-title" class="nav-micro text-xs font-bold">SHOPPING BAG</h3>
+        <button type="button" id="close-side-drawer" aria-label="Close drawer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="side-drawer-body" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+      <div id="side-drawer-footer" class="p-6 border-t border-black bg-white"></div>
+    </div>
+  </div>
+
+  <div id="center-modal" class="fixed inset-0 z-50 hidden bg-black/50 items-center justify-center p-4">
+    <div class="bg-white border border-black max-w-md w-full p-6 relative">
+      <button type="button" id="close-center-modal" aria-label="Close" class="absolute top-4 right-4"><i data-lucide="x" class="w-4 h-4"></i></button>
+      <div id="center-modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-black text-white px-5 py-2.5 nav-micro hidden"></div>
+
+  <script>
+    (function () {
+      if (window.lucide) window.lucide.createIcons();
+
+      function svgUri(svg) {
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      const IMG = {
+        heroGifts: svgUri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60676c"/><stop offset="50%" stop-color="#3c4246"/><stop offset="100%" stop-color="#1e2225"/></linearGradient></defs><rect width="1200" height="680" fill="url(#g1)"/><rect x="440" y="0" width="320" height="680" fill="#7c4f2b"/><rect x="470" y="40" width="260" height="580" fill="#181818"/><rect x="510" y="290" width="180" height="145" fill="#9ea6a8"/><rect x="590" y="290" width="18" height="145" fill="#111"/><rect x="510" y="352" width="180" height="16" fill="#111"/><line x1="440" y1="0" x2="440" y2="680" stroke="#111" stroke-width="6"/><line x1="760" y1="0" x2="760" y2="680" stroke="#111" stroke-width="6"/></svg>'),
+        heroLeCity: svgUri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680"><rect width="1200" height="680" fill="#1d3557"/><path d="M0 0 L520 0 L420 680 L0 680 Z" fill="#27476e"/><path d="M740 0 L1200 0 L1200 680 L840 680 Z" fill="#182b47"/><rect x="370" y="190" width="460" height="270" rx="22" fill="#c1121f" stroke="#780000" stroke-width="6"/><line x1="430" y1="295" x2="770" y2="295" stroke="#222" stroke-width="8"/><circle cx="450" cy="395" r="14" fill="#a8a8a8"/><circle cx="750" cy="395" r="14" fill="#a8a8a8"/></svg>'),
+        heroSneakers: svgUri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680"><rect width="1200" height="680" fill="#e8e4dc"/><rect x="260" y="0" width="310" height="250" fill="#355070"/><rect x="630" y="0" width="310" height="250" fill="#2c4460"/><rect x="280" y="240" width="270" height="330" rx="110" fill="#141414"/><rect x="650" y="240" width="270" height="330" rx="110" fill="#141414"/><path d="M350 280 L480 410 M480 280 L350 410 M720 280 L850 410 M850 280 L720 410" stroke="#e85d04" stroke-width="10" stroke-linecap="round"/></svg>'),
+        bagBlack: svgUri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#F4F4F4"/><path d="M225 220 C225 110, 375 110, 375 220" fill="none" stroke="#111" stroke-width="20"/><rect x="115" y="215" width="370" height="245" rx="18" fill="#161616"/><line x1="210" y1="310" x2="390" y2="310" stroke="#666" stroke-width="6"/><circle cx="170" cy="405" r="12" fill="#999"/><circle cx="430" cy="405" r="12" fill="#999"/></svg>'),
+        bagWhite: svgUri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#F4F4F4"/><path d="M225 220 C225 110, 375 110, 375 220" fill="none" stroke="#dcd8d0" stroke-width="20"/><rect x="115" y="215" width="370" height="245" rx="18" fill="#eceae4" stroke="#cbc6bc" stroke-width="4"/><line x1="210" y1="310" x2="390" y2="310" stroke="#999" stroke-width="6"/><circle cx="170" cy="405" r="12" fill="#aaa"/><circle cx="430" cy="405" r="12" fill="#aaa"/></svg>'),
+        bagRed: svgUri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#F4F4F4"/><path d="M200 290 C210 110, 390 110, 400 290" fill="none" stroke="#9b0d17" stroke-width="14"/><path d="M140 285 Q300 340 460 285 L440 450 Q300 475 160 450 Z" fill="#b80f1a"/><circle cx="215" cy="405" r="10" fill="#bbb"/><circle cx="385" cy="405" r="10" fill="#bbb"/></svg>'),
+        sneakerBlack: svgUri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#F4F4F4"/><path d="M90 385 Q120 300 245 255 L295 215 L360 285 L505 335 Q535 375 505 405 L105 415 Q75 405 90 385 Z" fill="#181818"/><path d="M95 400 L510 392 L495 430 L110 432 Z" fill="#2d2d2d"/></svg>'),
+        perfume: svgUri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#F4F4F4"/><circle cx="300" cy="175" r="56" fill="#d9d9d9" stroke="#999" stroke-width="4"/><rect x="268" y="230" width="64" height="32" fill="#b5a48b"/><rect x="195" y="262" width="210" height="230" rx="6" fill="#e5a123" stroke="#b07b16" stroke-width="8"/></svg>')
+      };
+
+      document.querySelectorAll('[data-asset]').forEach((img) => {
+        const key = img.getAttribute('data-asset');
+        if (IMG[key]) img.src = IMG[key];
+      });
+
+      const PRODUCTS = [
+        {
+          id: 'le-city-medium', name: 'LE CITY BAG MEDIUM IN BLACK', shortName: 'LE CITY BAG MEDIUM', category: 'bags', line: 'lecity', price: 2300, material: 'ARENA LAMBSKIN', hasVideo: true, dimensions: 'L15.1 x H9.4 x W5.3 inch',
+          description: 'Marking the 25th anniversary of Le City, Balenciraga celebrates a House icon whose influence spans generations. Unveiled in the early 2000s, this emblematic House creation swiftly attained cult status, embodying a boldly avant-garde vision and a resolutely urban attitude.',
+          colors: [{ name: 'BLACK', img: IMG.bagBlack }, { name: 'CHALK WHITE', img: IMG.bagWhite }, { name: 'CRIMSON RED', img: IMG.bagRed }],
+          sizes: [{ name: 'Mini', priceDelta: -450, img: IMG.bagBlack }, { name: 'Small', priceDelta: -200, img: IMG.bagBlack }, { name: 'Medium', priceDelta: 0, img: IMG.bagBlack }]
+        },
+        {
+          id: 'parfum-100ml', name: '100 ML EAU DE PARFUM', shortName: '100 ML PARFUM', category: 'fragrance', line: 'parfum', price: 295, material: 'ARCHITECTURAL GLASS', hasVideo: false, dimensions: 'H4.5 x W2.8 x D2.8 inch',
+          description: 'A sculptural amber fragrance housed in a weighty monolithic clear glass flacon topped with a spherical stopper. Warm resinous notes balanced with crisp mineral cedar.',
+          colors: [{ name: 'AMBER', img: IMG.perfume }],
+          sizes: [{ name: '50 ML', priceDelta: -85, img: IMG.perfume }, { name: '100 ML', priceDelta: 0, img: IMG.perfume }]
+        },
+        {
+          id: 'le-city-pochette-red', name: 'LE CITY POCHETTE IN RED', shortName: 'LE CITY POCHETTE', category: 'bags', line: 'pochette', price: 1350, material: 'GLOSSY ARENA LEATHER', hasVideo: true, dimensions: 'L10.2 x H5.5 x W2.7 inch',
+          description: 'Compact silhouette in crinkled crimson Arena lambskin finished with aged-silver stud hardware, braided zipper pulls, and an adjustable shoulder strap.',
+          colors: [{ name: 'CRIMSON RED', img: IMG.bagRed }, { name: 'BLACK', img: IMG.bagBlack }],
+          sizes: [{ name: 'Mini', priceDelta: -150, img: IMG.bagRed }, { name: 'One Size', priceDelta: 0, img: IMG.bagRed }]
+        },
+        {
+          id: 'runner-sneaker-black', name: 'RUNNER SNEAKER IN BLACK', shortName: 'RUNNER SNEAKER', category: 'sneakers', line: 'runner', price: 1090, material: 'TECHNICAL MESH & TPU', hasVideo: true, dimensions: 'Heel height: 2.2 inch',
+          description: 'Deconstructed multi-panel athletic silhouette engineered from technical mesh and layered matte panels with a sculptural distressed sole unit.',
+          colors: [{ name: 'MATTE BLACK', img: IMG.sneakerBlack }],
+          sizes: [{ name: 'EU 40', priceDelta: 0, img: IMG.sneakerBlack }, { name: 'EU 42', priceDelta: 0, img: IMG.sneakerBlack }, { name: 'EU 44', priceDelta: 0, img: IMG.sneakerBlack }]
+        },
+        {
+          id: 'le-city-chalk', name: 'LE CITY BAG MEDIUM IN CHALK', shortName: 'LE CITY CHALK', category: 'bags', line: 'lecity', price: 2300, material: 'ARENA LAMBSKIN', hasVideo: false, dimensions: 'L15.1 x H9.4 x W5.3 inch',
+          description: 'Iconic Le City Medium crafted in crinkled chalk-white Arena lambskin with tonal leather laces and antique silver hardware.',
+          colors: [{ name: 'CHALK WHITE', img: IMG.bagWhite }, { name: 'BLACK', img: IMG.bagBlack }],
+          sizes: [{ name: 'Mini', priceDelta: -450, img: IMG.bagWhite }, { name: 'Small', priceDelta: -200, img: IMG.bagWhite }, { name: 'Medium', priceDelta: 0, img: IMG.bagWhite }]
+        },
+        {
+          id: 'track-orange-lace', name: 'TRACK SNEAKER ORANGE LACE', shortName: 'TRACK SNEAKER', category: 'sneakers', line: 'runner', price: 995, material: 'MESH & NYLON', hasVideo: true, dimensions: 'Heel height: 2.0 inch',
+          description: 'Dynamic layered cage construction in matte black paired with high-contrast crisscrossed orange technical hiking laces.',
+          colors: [{ name: 'BLACK / ORANGE', img: IMG.heroSneakers }],
+          sizes: [{ name: 'EU 41', priceDelta: 0, img: IMG.heroSneakers }, { name: 'EU 42', priceDelta: 0, img: IMG.heroSneakers }, { name: 'EU 43', priceDelta: 0, img: IMG.heroSneakers }]
+        }
+      ];
+
+      const state = { view: 'home', plpCat: 'sneakers', plpLine: 'all', plpSort: 'featured', arrivalsOffset: 0, wishlist: new Set(), bag: [], pdpProduct: PRODUCTS[0], pdpColorIdx: 0, pdpSizeIdx: 2, pdpMonogram: '', pdpTab: 'details' };
+
+      function formatEur(n) { return '€ ' + Number(n).toLocaleString('en-US'); }
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.remove('hidden');
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+      }
+
+      function updateBadges() {
+        const wCount = state.wishlist.size;
+        const bCount = state.bag.reduce((sum, item) => sum + item.qty, 0);
+        ['wishlist-badge-desktop', 'wishlist-badge-mobile'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) { el.textContent = String(wCount); el.classList.toggle('hidden', wCount === 0); }
+        });
+        ['bag-badge-desktop', 'bag-badge-mobile'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) { el.textContent = String(bCount); el.classList.toggle('hidden', bCount === 0); }
+        });
+      }
+
+      function toggleWishlist(prodId, ev) {
+        if (ev) ev.stopPropagation();
+        if (state.wishlist.has(prodId)) { state.wishlist.delete(prodId); showToast('REMOVED FROM WISHLIST'); }
+        else { state.wishlist.add(prodId); showToast('SAVED TO WISHLIST'); }
+        updateBadges(); renderArrivals(); renderPLP(); updatePDPWishlistIcon();
+      }
+
+      function switchView(viewName) {
+        state.view = viewName;
+        document.querySelectorAll('.view-section').forEach((sec) => sec.classList.add('hidden'));
+        const target = document.getElementById('view-' + viewName);
+        if (target) target.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function renderArrivals() {
+        const grid = document.getElementById('new-arrivals-grid');
+        if (!grid) return;
+        const ordered = [];
+        for (let i = 0; i < 4; i++) ordered.push(PRODUCTS[(state.arrivalsOffset + i) % PRODUCTS.length]);
+        grid.innerHTML = ordered.map((p) => {
+          const saved = state.wishlist.has(p.id);
+          return `<div class="group cursor-pointer" data-open-pdp="${p.id}">
+            <div class="relative studio-bg aspect-square flex items-center justify-center p-6 overflow-hidden">
+              <button type="button" data-wish="${p.id}" aria-label="Wishlist" class="absolute top-2.5 right-2.5 z-10 p-1"><i data-lucide="heart" class="w-4 h-4 ${saved ? 'fill-black text-black' : 'text-black'} stroke-[1.6]"></i></button>
+              <img src="${p.colors[0].img}" alt="${p.shortName}" class="w-full h-full object-contain group-hover:scale-105 transition duration-500" />
+            </div>
+            <div class="mt-2.5 text-center nav-micro">${p.shortName}</div>
+            <div class="mt-0.5 text-center text-[11px] text-neutral-600">${formatEur(p.price)}</div>
+          </div>`;
+        }).join('');
+        if (window.lucide) window.lucide.createIcons();
+        bindProductCardEvents(grid);
+      }
+
+      function bindProductCardEvents(container) {
+        container.querySelectorAll('[data-open-pdp]').forEach((card) => card.addEventListener('click', () => openPDP(card.getAttribute('data-open-pdp'))));
+        container.querySelectorAll('[data-wish]').forEach((btn) => btn.addEventListener('click', (e) => toggleWishlist(btn.getAttribute('data-wish'), e)));
+      }
+
+      function openPLP(cat) {
+        state.plpCat = cat || 'all'; state.plpLine = 'all';
+        const titleEl = document.getElementById('plp-title');
+        const bannerEl = document.getElementById('plp-banner-img');
+        if (state.plpCat === 'sneakers') { titleEl.textContent = 'SNEAKERS FOR MEN'; bannerEl.src = IMG.heroSneakers; }
+        else if (state.plpCat === 'bags') { titleEl.textContent = 'LE CITY & HOUSE BAGS'; bannerEl.src = IMG.heroLeCity; }
+        else if (state.plpCat === 'fragrance') { titleEl.textContent = 'FRAGRANCE & OBJECTS'; bannerEl.src = IMG.heroGifts; }
+        else { titleEl.textContent = 'NEW ARRIVALS'; bannerEl.src = IMG.heroGifts; }
+        document.querySelectorAll('.plp-cat-tab').forEach((btn) => {
+          const active = btn.getAttribute('data-plp-cat') === state.plpCat;
+          btn.classList.toggle('border', active); btn.classList.toggle('border-black', active);
+        });
+        renderPLP(); switchView('plp');
+      }
+
+      function renderPLP() {
+        const grid = document.getElementById('plp-grid');
+        const countEl = document.getElementById('plp-count');
+        if (!grid) return;
+        let list = PRODUCTS.filter((p) => (state.plpCat === 'all' || p.category === state.plpCat) && (state.plpLine === 'all' || p.line === state.plpLine));
+        if (state.plpSort === 'price-asc') list = [...list].sort((a, b) => a.price - b.price);
+        if (state.plpSort === 'price-desc') list = [...list].sort((a, b) => b.price - a.price);
+        if (countEl) countEl.textContent = `${list.length} Products`;
+        grid.innerHTML = list.map((p) => {
+          const saved = state.wishlist.has(p.id);
+          return `<div class="group cursor-pointer flex flex-col" data-open-pdp="${p.id}">
+            <div class="relative studio-bg aspect-[4/5] flex items-center justify-center p-6 overflow-hidden">
+              ${p.hasVideo ? '<span class="absolute top-3 left-3 text-black/70"><i data-lucide="video" class="w-4 h-4 stroke-[1.6]"></i></span>' : ''}
+              <button type="button" data-wish="${p.id}" aria-label="Wishlist" class="absolute top-3 right-3 z-10 p-1"><i data-lucide="heart" class="w-4 h-4 ${saved ? 'fill-black text-black' : 'text-black'} stroke-[1.6]"></i></button>
+              <img src="${p.colors[0].img}" alt="${p.shortName}" class="w-full h-full object-contain group-hover:scale-105 transition duration-500" />
+            </div>
+            <div class="pt-3 pb-2 text-center"><div class="nav-micro">${p.shortName}</div><div class="text-xs text-neutral-600 mt-0.5">${formatEur(p.price)}</div></div>
+          </div>`;
+        }).join('');
+        if (window.lucide) window.lucide.createIcons();
+        bindProductCardEvents(grid);
+      }
+
+      function openPDP(prodId) {
+        const prod = PRODUCTS.find((p) => p.id === prodId) || PRODUCTS[0];
+        state.pdpProduct = prod; state.pdpColorIdx = 0; state.pdpSizeIdx = prod.sizes.length - 1; state.pdpMonogram = ''; state.pdpTab = 'details';
+        renderPDP(); switchView('pdp');
+      }
+
+      function updatePDPWishlistIcon() {
+        const btn = document.getElementById('pdp-wishlist-btn');
+        if (!btn) return;
+        const saved = state.wishlist.has(state.pdpProduct.id);
+        btn.innerHTML = `<i data-lucide="heart" class="w-5 h-5 ${saved ? 'fill-black text-black' : 'text-black'} stroke-[1.6]"></i>`;
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function renderPDP() {
+        const p = state.pdpProduct;
+        const color = p.colors[state.pdpColorIdx] || p.colors[0];
+        const size = p.sizes[state.pdpSizeIdx] || p.sizes[0];
+        const finalPrice = p.price + (size.priceDelta || 0);
+        document.getElementById('pdp-crumb-cat').textContent = p.category.toUpperCase();
+        document.getElementById('pdp-crumb-name').textContent = p.shortName;
+        document.getElementById('pdp-title').textContent = `${p.shortName} IN ${color.name}`;
+        document.getElementById('pdp-price').textContent = formatEur(finalPrice);
+        document.getElementById('pdp-description').textContent = p.description;
+        document.getElementById('pdp-color-label').textContent = color.name;
+        document.getElementById('pdp-material').textContent = p.material;
+        document.getElementById('pdp-main-img').src = color.img;
+        document.getElementById('pdp-dim-text').textContent = '• Dimensions: ' + p.dimensions;
+        document.getElementById('pdp-monogram-text').textContent = state.pdpMonogram;
+        document.getElementById('pdp-monogram-preview').classList.toggle('hidden', !state.pdpMonogram);
+
+        const swatchWrap = document.getElementById('pdp-color-swatches');
+        swatchWrap.innerHTML = p.colors.map((c, idx) => `<button type="button" data-pdp-color="${idx}" class="w-16 h-16 studio-bg p-2 border ${idx === state.pdpColorIdx ? 'border-black' : 'border-transparent hover:border-neutral-400'} transition"><img src="${c.img}" alt="${c.name}" class="w-full h-full object-contain" /></button>`).join('');
+        swatchWrap.querySelectorAll('[data-pdp-color]').forEach((btn) => btn.addEventListener('click', () => { state.pdpColorIdx = Number(btn.getAttribute('data-pdp-color')); renderPDP(); }));
+
+        const sizeGrid = document.getElementById('pdp-size-grid');
+        sizeGrid.innerHTML = p.sizes.map((s, idx) => `<button type="button" data-pdp-size="${idx}" class="text-center"><div class="studio-bg aspect-square p-2.5 border ${idx === state.pdpSizeIdx ? 'border-black' : 'border-transparent hover:border-neutral-400'} transition flex items-center justify-center"><img src="${color.img}" alt="${s.name}" class="object-contain transition" style="width:${idx === 0 ? '60%' : idx === 1 ? '76%' : '92%'};" /></div><div class="mt-1.5 text-[11px] ${idx === state.pdpSizeIdx ? 'font-bold text-black' : 'text-neutral-600'}">${s.name}</div></button>`).join('');
+        sizeGrid.querySelectorAll('[data-pdp-size]').forEach((btn) => btn.addEventListener('click', () => { state.pdpSizeIdx = Number(btn.getAttribute('data-pdp-size')); renderPDP(); }));
+
+        renderPDPTab(); updatePDPWishlistIcon();
+      }
+
+      function renderPDPTab() {
+        const el = document.getElementById('pdp-tab-content');
+        const p = state.pdpProduct;
+        const copy = {
+          details: `<p>&bull; A Balenciraga present to gift for the season</p><p>&bull; ${p.material}</p><p>&bull; Aged-silver hardware &bull; Cotton canvas lining</p>`,
+          shipping: `<p>&bull; Complimentary Express Delivery within 2–4 business days</p><p>&bull; Free returns within 30 days using the prepaid courier label</p>`,
+          packaging: `<p>&bull; Delivered in signature Balenciraga grey archival box tied with matte black ribbon</p><p>&bull; Includes organic cotton dustbag</p>`,
+          sustainability: `<p>&bull; Certified tannery leather &amp; responsibly sourced components</p><p>&bull; Designed for longevity with complimentary boutique care guidance</p>`
+        };
+        if (el) el.innerHTML = copy[state.pdpTab] || copy.details;
+        document.querySelectorAll('.pdp-tab-btn').forEach((btn) => {
+          const active = btn.getAttribute('data-pdp-tab') === state.pdpTab;
+          btn.classList.toggle('border-black', active); btn.classList.toggle('text-black', active);
+          btn.classList.toggle('border-transparent', !active); btn.classList.toggle('text-neutral-400', !active);
+        });
+      }
+
+      function openSideDrawer(mode) {
+        const drawer = document.getElementById('side-drawer');
+        const title = document.getElementById('side-drawer-title');
+        const body = document.getElementById('side-drawer-body');
+        const footer = document.getElementById('side-drawer-footer');
+        if (mode === 'bag') {
+          title.textContent = `SHOPPING BAG (${state.bag.reduce((s, i) => s + i.qty, 0)})`;
+          if (state.bag.length === 0) {
+            body.innerHTML = '<p class="text-xs text-neutral-500 uppercase tracking-wider">Your shopping bag is currently empty.</p>';
+            footer.innerHTML = '<button type="button" id="bag-continue" class="w-full py-3 border border-black nav-micro">CONTINUE SHOPPING</button>';
+            document.getElementById('bag-continue').addEventListener('click', closeSideDrawer);
+          } else {
+            body.innerHTML = state.bag.map((item, idx) => `<div class="flex gap-4 pb-4 border-b border-neutral-200"><div class="w-20 h-20 studio-bg p-2 shrink-0"><img src="${item.img}" alt="${item.name}" class="w-full h-full object-contain" /></div><div class="flex-1 text-xs space-y-1"><div class="font-bold uppercase">${item.name}</div><div class="text-neutral-500 uppercase">${item.color} &middot; ${item.size}</div>${item.monogram ? `<div class="text-[10px] font-bold">INITIALS: ${item.monogram}</div>` : ''}<div class="font-semibold pt-1">${formatEur(item.price * item.qty)}</div><div class="flex items-center gap-3 pt-1"><button type="button" data-bag-dec="${idx}" class="w-6 h-6 border border-black">-</button><span>${item.qty}</span><button type="button" data-bag-inc="${idx}" class="w-6 h-6 border border-black">+</button><button type="button" data-bag-rem="${idx}" class="ml-auto text-[10px] underline uppercase">Remove</button></div></div></div>`).join('');
+            const total = state.bag.reduce((s, i) => s + i.price * i.qty, 0);
+            footer.innerHTML = `<div class="flex justify-between text-xs font-bold uppercase mb-4"><span>TOTAL</span><span>${formatEur(total)}</span></div><button type="button" id="bag-checkout-btn" class="w-full py-3.5 bg-black text-white nav-micro hover:bg-neutral-800 transition">PROCEED TO CHECKOUT</button>`;
+            body.querySelectorAll('[data-bag-dec]').forEach((b) => b.addEventListener('click', () => { const i = Number(b.getAttribute('data-bag-dec')); state.bag[i].qty > 1 ? state.bag[i].qty-- : state.bag.splice(i, 1); updateBadges(); openSideDrawer('bag'); }));
+            body.querySelectorAll('[data-bag-inc]').forEach((b) => b.addEventListener('click', () => { state.bag[Number(b.getAttribute('data-bag-inc'))].qty++; updateBadges(); openSideDrawer('bag'); }));
+            body.querySelectorAll('[data-bag-rem]').forEach((b) => b.addEventListener('click', () => { state.bag.splice(Number(b.getAttribute('data-bag-rem')), 1); updateBadges(); openSideDrawer('bag'); }));
+            document.getElementById('bag-checkout-btn').addEventListener('click', () => { state.bag = []; updateBadges(); closeSideDrawer(); showToast('ORDER CONFIRMED — THANK YOU'); });
+          }
+        } else {
+          title.textContent = `WISHLIST (${state.wishlist.size})`;
+          const items = PRODUCTS.filter((p) => state.wishlist.has(p.id));
+          body.innerHTML = items.length ? items.map((p) => `<div class="flex gap-4 pb-4 border-b border-neutral-200 items-center"><div class="w-16 h-16 studio-bg p-2 shrink-0 cursor-pointer" data-wish-open="${p.id}"><img src="${p.colors[0].img}" alt="${p.shortName}" class="w-full h-full object-contain" /></div><div class="flex-1 text-xs"><div class="font-bold uppercase cursor-pointer" data-wish-open="${p.id}">${p.shortName}</div><div class="text-neutral-600 mt-0.5">${formatEur(p.price)}</div></div><button type="button" data-wish-del="${p.id}" class="text-[10px] underline uppercase">Remove</button></div>`).join('') : '<p class="text-xs text-neutral-500 uppercase tracking-wider">No saved items yet.</p>';
+          body.querySelectorAll('[data-wish-open]').forEach((el) => el.addEventListener('click', () => { closeSideDrawer(); openPDP(el.getAttribute('data-wish-open')); }));
+          body.querySelectorAll('[data-wish-del]').forEach((btn) => btn.addEventListener('click', () => { state.wishlist.delete(btn.getAttribute('data-wish-del')); updateBadges(); renderArrivals(); renderPLP(); openSideDrawer('wishlist'); }));
+          footer.innerHTML = '<button type="button" id="wish-close-foot" class="w-full py-3 border border-black nav-micro">CLOSE</button>';
+          document.getElementById('wish-close-foot').addEventListener('click', closeSideDrawer);
+        }
+        drawer.classList.remove('hidden'); drawer.classList.add('flex');
+      }
+
+      function closeSideDrawer() { const d = document.getElementById('side-drawer'); d.classList.add('hidden'); d.classList.remove('flex'); }
+      function openModal(html) { const m = document.getElementById('center-modal'); document.getElementById('center-modal-body').innerHTML = html; m.classList.remove('hidden'); m.classList.add('flex'); }
+      function closeModal() { const m = document.getElementById('center-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+      function renderSearchResults(q) {
+        const grid = document.getElementById('search-results-grid');
+        const term = (q || '').trim().toLowerCase();
+        const matches = PRODUCTS.filter((p) => !term || p.name.toLowerCase().includes(term) || p.category.includes(term));
+        grid.innerHTML = matches.map((p) => `<button type="button" data-search-pick="${p.id}" class="text-left group"><div class="studio-bg aspect-square p-4"><img src="${p.colors[0].img}" alt="${p.shortName}" class="w-full h-full object-contain group-hover:scale-105 transition" /></div><div class="mt-2 nav-micro">${p.shortName}</div><div class="text-xs text-neutral-600">${formatEur(p.price)}</div></button>`).join('') || '<p class="col-span-full text-xs uppercase text-neutral-500">No matching pieces found.</p>';
+        grid.querySelectorAll('[data-search-pick]').forEach((btn) => btn.addEventListener('click', () => { document.getElementById('search-overlay').classList.add('hidden'); openPDP(btn.getAttribute('data-search-pick')); }));
+      }
+
+      document.querySelectorAll('[data-nav]').forEach((btn) => btn.addEventListener('click', () => {
+        document.getElementById('mobile-drawer').classList.add('hidden');
+        const dest = btn.getAttribute('data-nav');
+        if (dest === 'home') switchView('home');
+        else if (dest === 'pdp-lecity') openPDP('le-city-medium');
+        else if (dest === 'plp-sneakers') openPLP('sneakers');
+        else if (dest === 'plp-bags') openPLP('bags');
+        else if (dest === 'plp-all') openPLP('all');
+      }));
+
+      document.querySelectorAll('[data-scroll]').forEach((btn) => btn.addEventListener('click', () => {
+        switchView('home');
+        setTimeout(() => { const t = document.getElementById(btn.getAttribute('data-scroll')); if (t) t.scrollIntoView({ behavior: 'smooth' }); }, 60);
+      }));
+
+      document.querySelectorAll('.plp-cat-tab').forEach((btn) => btn.addEventListener('click', () => openPLP(btn.getAttribute('data-plp-cat'))));
+      document.querySelectorAll('.line-filter-btn').forEach((btn) => btn.addEventListener('click', () => {
+        state.plpLine = btn.getAttribute('data-line');
+        document.querySelectorAll('.line-filter-btn').forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('opacity-100', active); b.classList.toggle('opacity-70', !active);
+          const box = b.querySelector('div');
+          if (box) { box.classList.toggle('border-black', active); box.classList.toggle('border-transparent', !active); }
+        });
+        renderPLP();
+      }));
+
+      document.getElementById('plp-sort').addEventListener('change', (e) => { state.plpSort = e.target.value; renderPLP(); });
+      let heroPaused = false;
+      document.getElementById('toggle-hero-motion').addEventListener('click', (e) => {
+        heroPaused = !heroPaused;
+        document.getElementById('hero-gifts-img').classList.toggle('paused', heroPaused);
+        e.currentTarget.innerHTML = `<i data-lucide="${heroPaused ? 'play' : 'pause'}" class="w-3.5 h-3.5"></i>`;
+        if (window.lucide) window.lucide.createIcons();
+      });
+      let muted = true;
+      document.getElementById('toggle-hero-mute').addEventListener('click', (e) => {
+        muted = !muted;
+        e.currentTarget.innerHTML = `<i data-lucide="${muted ? 'volume-x' : 'volume-2'}" class="w-3.5 h-3.5"></i>`;
+        if (window.lucide) window.lucide.createIcons();
+      });
+      document.getElementById('arrivals-next-btn').addEventListener('click', () => { state.arrivalsOffset = (state.arrivalsOffset + 1) % PRODUCTS.length; renderArrivals(); });
+      document.getElementById('pdp-wishlist-btn').addEventListener('click', () => toggleWishlist(state.pdpProduct.id));
+      document.getElementById('pdp-prev-img').addEventListener('click', () => { const l = state.pdpProduct.colors.length; state.pdpColorIdx = (state.pdpColorIdx - 1 + l) % l; renderPDP(); });
+      document.getElementById('pdp-next-img').addEventListener('click', () => { const l = state.pdpProduct.colors.length; state.pdpColorIdx = (state.pdpColorIdx + 1) % l; renderPDP(); });
+      document.querySelectorAll('.pdp-tab-btn').forEach((btn) => btn.addEventListener('click', () => { state.pdpTab = btn.getAttribute('data-pdp-tab'); renderPDPTab(); }));
+      document.getElementById('pdp-dim-toggle').addEventListener('click', () => { document.getElementById('pdp-dim-panel').classList.toggle('hidden'); document.getElementById('pdp-dim-icon').classList.toggle('rotate-180'); });
+
+      document.getElementById('pdp-add-bag-btn').addEventListener('click', () => {
+        const p = state.pdpProduct, c = p.colors[state.pdpColorIdx] || p.colors[0], s = p.sizes[state.pdpSizeIdx] || p.sizes[0], unitPrice = p.price + (s.priceDelta || 0);
+        const existing = state.bag.find((i) => i.id === p.id && i.color === c.name && i.size === s.name && i.monogram === state.pdpMonogram);
+        if (existing) existing.qty++; else state.bag.push({ id: p.id, name: p.shortName, color: c.name, size: s.name, monogram: state.pdpMonogram, price: unitPrice, img: c.img, qty: 1 });
+        updateBadges(); openSideDrawer('bag');
+      });
+
+      document.getElementById('pdp-initials-btn').addEventListener('click', () => {
+        openModal('<h3 class="nav-micro text-xs font-bold mb-3">PERSONALIZE WITH INITIALS</h3><p class="text-xs text-neutral-600 mb-4">Add up to 3 complimentary hot-stamped letters.</p><input id="mono-input" maxlength="3" value="' + state.pdpMonogram + '" placeholder="E.G. A.B" class="w-full border border-black px-3 py-2.5 text-sm uppercase tracking-[0.25em] outline-none mb-4" /><button type="button" id="mono-save-btn" class="w-full py-3 bg-black text-white nav-micro">APPLY INITIALS</button>');
+        document.getElementById('mono-save-btn').addEventListener('click', () => { state.pdpMonogram = (document.getElementById('mono-input').value || '').trim().toUpperCase(); closeModal(); renderPDP(); showToast(state.pdpMonogram ? `INITIALS "${state.pdpMonogram}" APPLIED` : 'INITIALS CLEARED'); });
+      });
+
+      document.getElementById('pdp-reserve-btn').addEventListener('click', () => {
+        openModal('<h3 class="nav-micro text-xs font-bold mb-3">RESERVE IN STORE</h3><p class="text-xs text-neutral-600 mb-4">Select a flagship boutique to hold <strong>' + state.pdpProduct.shortName + '</strong> for 48 hours.</p><select class="w-full border border-black px-3 py-2.5 text-xs mb-4 bg-white"><option>Paris — 10 Avenue George V</option><option>London — New Bond Street</option><option>Tokyo — Aoyama Flagship</option><option>Singapore — Paragon</option></select><button type="button" id="confirm-reserve-btn" class="w-full py-3 bg-black text-white nav-micro">CONFIRM RESERVATION</button>');
+        document.getElementById('confirm-reserve-btn').addEventListener('click', () => { closeModal(); showToast('IN-STORE RESERVATION CONFIRMED'); });
+      });
+
+      document.getElementById('open-mobile-menu').addEventListener('click', () => document.getElementById('mobile-drawer').classList.remove('hidden'));
+      document.getElementById('close-mobile-menu').addEventListener('click', () => document.getElementById('mobile-drawer').classList.add('hidden'));
+      document.getElementById('open-bag-desktop').addEventListener('click', () => openSideDrawer('bag'));
+      document.getElementById('open-bag-mobile').addEventListener('click', () => openSideDrawer('bag'));
+      document.getElementById('open-wishlist-desktop').addEventListener('click', () => openSideDrawer('wishlist'));
+      document.getElementById('open-wishlist-mobile').addEventListener('click', () => openSideDrawer('wishlist'));
+      document.getElementById('close-side-drawer').addEventListener('click', closeSideDrawer);
+      document.getElementById('side-drawer').addEventListener('click', (e) => { if (e.target.id === 'side-drawer') closeSideDrawer(); });
+      document.getElementById('open-search-desktop').addEventListener('click', () => { document.getElementById('search-overlay').classList.remove('hidden'); renderSearchResults(''); document.getElementById('overlay-search-input').focus(); });
+      document.getElementById('close-search-overlay').addEventListener('click', () => document.getElementById('search-overlay').classList.add('hidden'));
+      document.getElementById('overlay-search-input').addEventListener('input', (e) => renderSearchResults(e.target.value));
+      document.getElementById('mobile-inline-search').addEventListener('focus', () => { document.getElementById('search-overlay').classList.remove('hidden'); renderSearchResults(''); document.getElementById('overlay-search-input').focus(); });
+
+      document.getElementById('open-login-btn').addEventListener('click', () => {
+        openModal('<h3 class="nav-micro text-xs font-bold mb-4">CLIENT ACCOUNT LOGIN</h3><form id="login-form" class="space-y-3"><input type="email" required placeholder="EMAIL ADDRESS" class="w-full border border-black px-3 py-2.5 text-xs outline-none" /><input type="password" required placeholder="PASSWORD" class="w-full border border-black px-3 py-2.5 text-xs outline-none" /><button type="submit" class="w-full py-3 bg-black text-white nav-micro">SIGN IN</button></form>');
+        document.getElementById('login-form').addEventListener('submit', (e) => { e.preventDefault(); closeModal(); showToast('SIGNED IN TO CLIENT ACCOUNT'); });
+      });
+
+      const csHandler = () => {
+        openModal('<h3 class="nav-micro text-xs font-bold mb-3">CLIENT SERVICES</h3><p class="text-xs text-neutral-700 leading-relaxed mb-4">Available Monday to Saturday, 9:00 AM – 7:00 PM CET for styling advice, sizing guidance, and order assistance.</p><button type="button" id="cs-close-ok" class="w-full py-3 bg-black text-white nav-micro">CLOSE</button>');
+        document.getElementById('cs-close-ok').addEventListener('click', closeModal);
+      };
+      ['open-client-services', 'footer-email-btn', 'footer-store-btn', 'footer-appt-btn'].forEach((id) => document.getElementById(id).addEventListener('click', csHandler));
+      document.querySelectorAll('[data-info]').forEach((b) => b.addEventListener('click', csHandler));
+      document.getElementById('newsletter-form').addEventListener('submit', (e) => { e.preventDefault(); document.getElementById('newsletter-msg').classList.remove('hidden'); e.target.reset(); });
+      document.getElementById('close-center-modal').addEventListener('click', closeModal);
+      document.getElementById('center-modal').addEventListener('click', (e) => { if (e.target.id === 'center-modal') closeModal(); });
+
+      renderArrivals();
+      updateBadges();
+    })();
+  </script>
+</body>
+</html>
